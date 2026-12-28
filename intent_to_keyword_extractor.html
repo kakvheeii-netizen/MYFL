@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intent-to-Keyword Extractor — Mesin Kompresi Semantik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#090b10',
+              900: '#0f131a',
+              850: '#141923',
+              800: '#1a212e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for dark mode */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f131a; }
+    ::-webkit-scrollbar-thumb { background: #2d3748; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a5568; }
+    body { background-color: #090b10; color: #e2e8f0; }
+    .fade-in { animation: fadeIn 0.28s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .glass-card {
+      background: rgba(20, 25, 35, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Subtle ambient gradient backdrop -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[720px] h-[360px] bg-emerald-500/10 blur-[120px] rounded-full"></div>
+    <div class="absolute bottom-0 right-0 w-[400px] h-[300px] bg-cyan-500/5 blur-[100px] rounded-full"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-lg shadow-emerald-950/50 transition-all">
+    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-text">Disalin!</span>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+    <!-- 1. Minimalist Header -->
+    <header class="text-center space-y-2.5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium tracking-wide">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        Mesin Kompresi Semantik
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white">
+        Intent-to-Keyword Extractor
+      </h1>
+      <p class="text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
+        Ubah gagasan bebas menjadi maksud inti &amp; kata kunci sasaran tanpa basa-basi.
+      </p>
+    </header>
+
+    <!-- 2. Input & Mode Control Card -->
+    <section class="glass-card rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+      <!-- Mode Toggle -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Mode Pemrosesan</span>
+        <div class="inline-flex p-1 rounded-xl bg-surface-950 border border-slate-800 self-start sm:self-auto" role="group">
+          <button
+            id="mode-local-btn"
+            type="button"
+            onclick="setMode('local')"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Cepat (NLP Lokal)
+          </button>
+          <button
+            id="mode-ai-btn"
+            type="button"
+            onclick="setMode('ai')"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+            AI Semantik (Gemini API)
+          </button>
+        </div>
+      </div>
+
+      <!-- Preset Chips -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs text-slate-500 mr-1">Contoh cepat:</span>
+        <button type="button" onclick="loadPreset('jadwal')" class="px-2.5 py-1 rounded-lg text-xs bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-medium transition">
+          Gunakan Contoh Jadwal
+        </button>
+        <button type="button" onclick="loadPreset('catatan')" class="px-2.5 py-1 rounded-lg text-xs bg-surface-800 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition">
+          Catatan Harian
+        </button>
+        <button type="button" onclick="loadPreset('ide')" class="px-2.5 py-1 rounded-lg text-xs bg-surface-800 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition">
+          Ide Aplikasi
+        </button>
+        <button type="button" onclick="loadPreset('teknis')" class="px-2.5 py-1 rounded-lg text-xs bg-surface-800 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition">
+          Pertanyaan Teknis
+        </button>
+      </div>
+
+      <!-- Textarea -->
+      <div class="relative">
+        <textarea
+          id="input-text"
+          rows="4"
+          placeholder="Tuangkan kalimat panjang, catatan bebas, atau gagasan Anda di sini..."
+          class="w-full rounded-xl bg-surface-950 border border-slate-800 focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/20 text-sm sm:text-base text-slate-100 placeholder-slate-500 p-4 outline-none transition resize-y"
+        ></textarea>
+        <div class="flex items-center justify-between mt-2 text-xs text-slate-500">
+          <span id="input-counter">0 kata · 0 karakter</span>
+          <button type="button" onclick="clearInput()" class="hover:text-slate-300 transition">Bersihkan</button>
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+        <p id="mode-hint" class="text-xs text-slate-400">
+          Berjalan instan secara offline di browser menggunakan algoritma ekstraksi &amp; aturan bahasa Indonesia.
+        </p>
+        <button
+          id="process-btn"
+          type="button"
+          onclick="processExtraction()"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-semibold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+        >
+          <svg id="btn-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          </svg>
+          <span id="btn-label">Proses Ekstraksi</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Output Section -->
+    <section id="output-section" class="hidden space-y-4 fade-in">
+      <!-- Efficiency Bar -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400 font-mono font-bold text-sm" id="compression-badge">
+            0%
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-white">Rasio Kompresi Kata</div>
+            <div id="compression-detail" class="text-xs text-slate-400">0 kata → 0 kata kunci sasaran</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="source-badge" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-surface-800 border border-slate-700 text-slate-300">
+            NLP Lokal
+          </span>
+          <button
+            type="button"
+            onclick="toggleJsonPreview()"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition inline-flex items-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+            </svg>
+            Preview JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- Output Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Kalimat Efisien Card (Most Prominent) -->
+        <div class="glass-card rounded-2xl p-6 space-y-3 md:col-span-2 border-emerald-500/30 bg-emerald-500/5 shadow-lg shadow-emerald-950/30">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Kalimat Efisien (Sasaran Utama)</h2>
+            </div>
+            <button type="button" onclick="copyText(currentResult?.kalimat_efisien || '', 'Kalimat efisien disalin')" class="px-3 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/30 transition">
+              Salin Kalimat
+            </button>
+          </div>
+          <p id="out-kalimat-efisien" class="text-lg sm:text-2xl font-semibold text-white leading-snug tracking-tight">-</p>
+          <p class="text-xs text-slate-400">Maksud inti: <span id="out-intent" class="text-slate-200">-</span></p>
+        </div>
+
+        <!-- Keywords Card -->
+        <div class="glass-card rounded-2xl p-5 space-y-3 md:col-span-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Kata Kunci Sasaran (Keywords)</h2>
+            <button type="button" onclick="copyAllKeywords()" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition">
+              Salin Semua
+            </button>
+          </div>
+          <div id="out-keywords" class="flex flex-wrap gap-2"></div>
+          <p class="text-[11px] text-slate-500">Klik salah satu kata kunci di atas untuk menyalin satuan.</p>
+        </div>
+
+        <!-- Search Query Card -->
+        <div class="glass-card rounded-2xl p-5 space-y-2 md:col-span-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-400">Format Kueri Siap Pakai</h2>
+            <button type="button" onclick="copyText(currentResult?.search_query || '', 'Kueri disalin')" class="text-xs text-slate-400 hover:text-white transition">
+              Salin
+            </button>
+          </div>
+          <div class="p-3 rounded-xl bg-surface-950 border border-slate-800 font-mono text-sm text-amber-200 break-words" id="out-query">
+            -
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional JSON Preview (Simulated Cloudflare Workers Response) -->
+      <div id="json-preview-card" class="hidden glass-card rounded-2xl p-5 space-y-3 fade-in">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Preview JSON API (Cloudflare Workers Format)</h2>
+          </div>
+          <button type="button" onclick="copyJson()" class="text-xs text-cyan-400 hover:text-cyan-300 transition">Salin JSON</button>
+        </div>
+        <pre id="out-json" class="p-4 rounded-xl bg-surface-950 border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed"></pre>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-600 pb-4">
+      Prototipe Frontend &bull; Siap diintegrasikan dengan GitHub, Cloudflare Pages &amp; Workers AI.
+    </footer>
+  </div>
+
+  <script>
+    // ==============================
+    // Configuration & State
+    // ==============================
+    let currentMode = 'local'; // 'local' | 'ai'
+    let currentResult = null;
+
+    const PRESETS = {
+      jadwal: 'aku seperti ingin membuat sebuah jadwla untuk hari ini yang bikin bingung karena jadwalku padat, setidaknya jadwal yang bisa aku gunakan dalam 1 bulan',
+      catatan: 'Sebenarnya aku kepikiran bikin alat yang bisa ngerekap catatan harian yang panjang banget biar nanti pas aku butuh cari ide lama nggak usah baca ulang dari awal, cukup lihat intinya aja.',
+      ide: 'Aku mau membuat website portofolio dan toko produk digital sederhana yang loadingnya super cepat, kodenya otomatis update tiap kali aku simpan ke GitHub, dan datanya disimpan pakai Cloudflare D1 biar hemat biaya.',
+      teknis: 'Bagaimana cara mengatasi error CORS saat frontend di Cloudflare Pages memanggil API backend di Cloudflare Workers yang terhubung ke database SQLite D1?'
+    };
+
+    // Kamus perbaikan typo umum Bahasa Indonesia
+    const TYPO_MAP = {
+      'jadwla': 'jadwal',
+      'jadwl': 'jadwal',
+      'jadwalku': 'jadwal',
+      'prangkat': 'perangkat',
+      'githup': 'github',
+      'cloufire': 'cloudflare',
+      'cloudflre': 'cloudflare',
+      'bikin': 'buat',
+      'ngerekap': 'rekap',
+      'nyari': 'cari',
+      'gimana': 'bagaimana',
+      'pake': 'pakai',
+      'buatkan': 'buat',
+      'aplikas': 'aplikasi',
+      'websit': 'website',
+      'sebuah': ''
+    };
+
+    // Indonesian Stopwords & Filler (filter basa-basi & kata pengisi secara menyeluruh)
+    const STOPWORDS = new Set([
+      'yang','dan','di','ke','dari','pada','dalam','untuk','dengan','adalah','itu','ini','atau','juga','karena',
+      'sebagai','bisa','akan','telah','sudah','saya','aku','kamu','kita','kami','mereka','dia','ia','nya','apa',
+      'siapa','kapan','dimana','bagaimana','mengapa','kenapa','apakah','tidak','nggak','gak','tak','bukan','belum',
+      'hanya','saja','aja','lagi','lebih','sangat','banget','sekali','banyak','sedikit','semua','setiap','beberapa',
+      'seperti','sebenarnya','kayaknya','mungkin','supaya','agar','biar','kalau','jika','ketika','saat','pas','lalu',
+      'kemudian','setelah','sebelum','tapi','tetapi','namun','sedangkan','melainkan','bahwa','pun','lah','kah','tah',
+      'perlu','harus','mau','ingin','hendak','dapat','boleh','jadi','menjadi','buat','membuat','bikin','punya','ada','adanya',
+      'oleh','tentang','mengenai','seputar','antar','antara','tanpa','sampai','hingga','sejak','selama','sambil',
+      'usah','nanti','tadi','sekarang','dulu','lama','baru','cara','hal','sesuatu','tiap','dong','deh','sih','nih','tuh',
+      'sebuah','bingung','padat','setidaknya','gunakan','digunakan','hari','rentang','waktu'
+    ]);
+
+    // ==============================
+    // 1. Local Indonesian NLP Engine (Deduplicated & Sentence Synthesizer)
+    // ==============================
+    function normalizeText(text) {
+      return text
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(w => (Object.prototype.hasOwnProperty.call(TYPO_MAP, w) ? TYPO_MAP[w] : w))
+        .filter(Boolean)
+        .join(' ')
+        .trim();
+    }
+
+    function extractLocalNLP(rawText) {
+      const normalized = normalizeText(rawText);
+
+      // 1. Deteksi rentang waktu (misal: "1 bulan", "2 minggu", "3 hari", "1 tahun")
+      const timeMatch = normalized.match(/\b(\d+\s*(?:hari|minggu|bulan|tahun|jam))\b/i);
+      const timeRange = timeMatch ? timeMatch[1].toLowerCase() : null;
+      const timeWords = new Set(timeRange ? timeRange.split(/\s+/) : []);
+
+      // 2. Tokenisasi & penghapusan stopword + deduplikasi ketat
+      const tokens = normalized.split(/\s+/).filter(Boolean);
+      const uniqueWords = [];
+      const seenWords = new Set();
+
+      for (const word of tokens) {
+        if (word.length < 3) continue;
+        if (STOPWORDS.has(word)) continue;
+        if (timeWords.has(word)) continue;
+        if (/^\d+$/.test(word)) continue;
+        if (seenWords.has(word)) continue;
+        seenWords.add(word);
+        uniqueWords.push(word);
+      }
+
+      // 3. Deteksi aksi/niat utama
+      let action = 'Rancang';
+      if (/\b(membuat|buat|bikin|bangun|membangun|kepikiran)\b/.test(normalized)) {
+        action = 'Buat';
+      } else if (/\b(mengatasi|error|bug|masalah|perbaiki|solusi)\b/.test(normalized)) {
+        action = 'Atasi';
+      } else if (/\b(mencari|cari|bagaimana|cara|panduan)\b/.test(normalized)) {
+        action = 'Cari';
+      } else if (/\b(merencanakan|rencana)\b/.test(normalized)) {
+        action = 'Rencanakan';
+      }
+
+      // 4. Tentukan objek utama & keywords unik tanpa pengulangan kata
+      let kalimat_efisien = '';
+      let keywords = [];
+      let intent = '';
+
+      if (uniqueWords.includes('jadwal') && timeRange) {
+        kalimat_efisien = `${action} program jadwal yang bisa digunakan dalam rentang ${timeRange}`;
+        keywords = ['program jadwal', `rentang ${timeRange}`];
+        intent = `Pembuatan program jadwal untuk penggunaan selama ${timeRange}`;
+      } else {
+        const coreObjects = uniqueWords.slice(0, 3);
+        const corePhrase = coreObjects.join(' ') || 'solusi utama';
+        if (timeRange) {
+          kalimat_efisien = `${action} ${corePhrase} yang bisa digunakan dalam rentang ${timeRange}`;
+          keywords = [...new Set([corePhrase, `rentang ${timeRange}`])];
+          intent = `${action} ${corePhrase} untuk rentang ${timeRange}`;
+        } else {
+          kalimat_efisien = `${action} ${corePhrase} secara efisien`;
+          keywords = coreObjects.length ? [...new Set(coreObjects)] : ['gagasan utama'];
+          intent = `${action} ${corePhrase}`;
+        }
+      }
+
+      // 5. Pastikan keywords benar-benar unik dan tidak mengulang token antar chip
+      const finalKeywords = [];
+      const usedKeywordTokens = new Set();
+      for (const kw of keywords) {
+        const cleanKw = kw.trim();
+        if (!cleanKw) continue;
+        const kwTokens = cleanKw.split(/\s+/);
+        const isDuplicateWord = kwTokens.every(t => usedKeywordTokens.has(t));
+        if (!isDuplicateWord && !finalKeywords.includes(cleanKw)) {
+          finalKeywords.push(cleanKw);
+          kwTokens.forEach(t => usedKeywordTokens.add(t));
+        }
+      }
+
+      const search_query = finalKeywords.join(' ');
+      return {
+        kalimat_efisien,
+        intent,
+        keywords: finalKeywords,
+        search_query
+      };
+    }
+
+    // ==============================
+    // 2. Gemini API Semantic Engine
+    // ==============================
+    async function extractWithGeminiAPI(rawText) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt =
+        "Anda adalah mesin kompresi gagasan Bahasa Indonesia yang sangat ketat. Tugas Anda: baca argumen/kalimat panjang pengguna, perbaiki typo ringan (misal 'jadwla' -> 'jadwal'), pahami maksud utamanya, buang semua basa-basi/kata boros, lalu ubah menjadi 1 kalimat perintah/sasaran yang seefisien mungkin. Contoh: Input 'aku seperti ingin membuat sebuah jadwla untuk hari ini yang bikin bingung karena jadwalku padat, setidaknya jadwal yang bisa aku gunakan dalam 1 bulan' -> kalimat_efisien: 'Buat program jadwal yang bisa digunakan dalam rentang 1 bulan', keywords: ['program jadwal', 'rentang 1 bulan']. Kembalikan JSON murni dengan field: kalimat_efisien (string), intent (string singkat), keywords (array string unik TANPA pengulangan kata), search_query (string).";
+
+      const payload = {
+        contents: [{ parts: [{ text: rawText }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              kalimat_efisien: { type: "STRING" },
+              intent: { type: "STRING" },
+              keywords: { type: "ARRAY", items: { type: "STRING" } },
+              search_query: { type: "STRING" }
+            },
+            propertyOrdering: ["kalimat_efisien", "intent", "keywords", "search_query"]
+          }
+        }
+      };
+
+      const maxRetries = 3;
+      let delay = 1000;
+      for (let attempt = 0; attempt < maxRetries; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          const jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!jsonText) throw new Error('Respon kosong dari AI');
+          return JSON.parse(jsonText);
+        } catch (err) {
+          if (attempt === maxRetries - 1) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    // ==============================
+    // Main Processing Flow
+    // ==============================
+    async function processExtraction() {
+      const rawText = document.getElementById('input-text').value.trim();
+      if (!rawText) {
+        showToast('Masukkan kalimat atau gagasan terlebih dahulu');
+        document.getElementById('input-text').focus();
+        return;
+      }
+
+      setLoading(true);
+      let result = null;
+      let usedMode = currentMode;
+
+      try {
+        if (currentMode === 'ai') {
+          result = await extractWithGeminiAPI(rawText);
+        } else {
+          result = extractLocalNLP(rawText);
+        }
+      } catch (err) {
+        // Fallback smoothly to local NLP if API isn't reachable
+        usedMode = 'local-fallback';
+        result = extractLocalNLP(rawText);
+        showToast('AI tidak terjangkau, dialihkan ke NLP Lokal');
+      } finally {
+        setLoading(false);
+      }
+
+      renderOutput(rawText, result, usedMode);
+    }
+
+    function renderOutput(rawText, result, usedMode) {
+      currentResult = result;
+      const section = document.getElementById('output-section');
+      section.classList.remove('hidden');
+
+      // Metrics: bandingkan jumlah kata input vs kalimat efisien
+      const inputWordCount = rawText.split(/\s+/).filter(Boolean).length;
+      const outputSentence = result.kalimat_efisien || result.intent || '';
+      const outputWordCount = outputSentence.split(/\s+/).filter(Boolean).length;
+      const ratio = inputWordCount > 0
+        ? Math.max(0, Math.round((1 - outputWordCount / inputWordCount) * 100))
+        : 0;
+
+      document.getElementById('compression-badge').textContent = `${ratio}%`;
+      document.getElementById('compression-detail').textContent =
+        `${inputWordCount} kata → ${outputWordCount} kata efisien (${ratio}% lebih ringkas)`;
+
+      const sourceBadge = document.getElementById('source-badge');
+      if (usedMode === 'ai') {
+        sourceBadge.textContent = 'AI Semantik (Gemini)';
+        sourceBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+      } else {
+        sourceBadge.textContent = usedMode === 'local-fallback' ? 'NLP Lokal (Fallback)' : 'NLP Lokal';
+        sourceBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-surface-800 border border-slate-700 text-slate-300';
+      }
+
+      // Kalimat Efisien, Intent & Query
+      document.getElementById('out-kalimat-efisien').textContent = outputSentence || '-';
+      document.getElementById('out-intent').textContent = result.intent || '-';
+      document.getElementById('out-query').textContent = result.search_query || (result.keywords || []).join(' ');
+
+      // Deduplicate keywords defensively for UI rendering
+      const uniqueKeywords = [...new Set((result.keywords || []).map(k => String(k).trim()).filter(Boolean))];
+      const kwContainer = document.getElementById('out-keywords');
+      kwContainer.innerHTML = '';
+      uniqueKeywords.forEach(kw => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/25 text-cyan-200 text-sm font-medium transition cursor-pointer inline-flex items-center gap-1.5';
+        btn.innerHTML = `<span>${escapeHtml(kw)}</span>`;
+        btn.onclick = () => copyText(kw, `"${kw}" disalin`);
+        kwContainer.appendChild(btn);
+      });
+
+      // JSON Preview
+      document.getElementById('out-json').textContent = JSON.stringify({
+        kalimat_efisien: outputSentence,
+        intent: result.intent || '',
+        keywords: uniqueKeywords,
+        search_query: result.search_query || uniqueKeywords.join(' ')
+      }, null, 2);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==============================
+    // UI Helpers & Controls
+    // ==============================
+    function setMode(mode) {
+      currentMode = mode;
+      const localBtn = document.getElementById('mode-local-btn');
+      const aiBtn = document.getElementById('mode-ai-btn');
+      const hint = document.getElementById('mode-hint');
+
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent';
+
+      if (mode === 'local') {
+        localBtn.className = activeCls;
+        aiBtn.className = inactiveCls;
+        hint.textContent = 'Berjalan instan secara offline di browser menggunakan algoritma ekstraksi & aturan bahasa Indonesia.';
+      } else {
+        aiBtn.className = activeCls;
+        localBtn.className = inactiveCls;
+        hint.textContent = 'Menggunakan Gemini API untuk analisis semantik lebih mendalam (otomatis fallback ke NLP Lokal jika gagal).';
+      }
+    }
+
+    function loadPreset(key) {
+      const text = PRESETS[key] || '';
+      if (!text) return;
+      const input = document.getElementById('input-text');
+      input.value = text;
+      updateInputCounter();
+      input.focus();
+    }
+
+    function clearInput() {
+      const input = document.getElementById('input-text');
+      input.value = '';
+      updateInputCounter();
+      input.focus();
+    }
+
+    function updateInputCounter() {
+      const text = document.getElementById('input-text').value;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      document.getElementById('input-counter').textContent = `${words} kata · ${text.length} karakter`;
+    }
+
+    function setLoading(isLoading) {
+      const btn = document.getElementById('process-btn');
+      const label = document.getElementById('btn-label');
+      btn.disabled = isLoading;
+      if (isLoading) {
+        btn.classList.add('opacity-70', 'cursor-not-allowed');
+        label.textContent = 'Memproses...';
+      } else {
+        btn.classList.remove('opacity-70', 'cursor-not-allowed');
+        label.textContent = 'Proses Ekstraksi';
+      }
+    }
+
+    function toggleJsonPreview() {
+      const card = document.getElementById('json-preview-card');
+      card.classList.toggle('hidden');
+    }
+
+    function copyText(text, message = 'Disalin!') {
+      if (!text) return;
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(message);
+      } catch {
+        showToast('Gagal menyalin teks');
+      } finally {
+        document.body.removeChild(temp);
+      }
+    }
+
+    function copyAllKeywords() {
+      const kw = (currentResult?.keywords || []).join(', ');
+      if (kw) copyText(kw, 'Semua kata kunci disalin');
+    }
+
+    function copyJson() {
+      const jsonText = document.getElementById('out-json').textContent;
+      if (jsonText) copyText(jsonText, 'JSON disalin');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2200);
+    }
+
+    // ==============================
+    // Init
+    // ==============================
+    document.getElementById('input-text').addEventListener('input', updateInputCounter);
+  </script>
+</body>
+</html>
