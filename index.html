@@ -1214,8 +1214,8 @@
               <i data-lucide="log-out" class="w-4 h-4"></i> Keluar Akun Google
             </button>
           </div>
-          <button id="btnInstallPwa" type="button" class="hidden w-full py-2 px-3 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
-            <i data-lucide="download" class="w-4 h-4"></i> Instal Aplikasi (PWA)
+          <button id="btnInstallPwa" type="button" class="w-full py-2.5 px-3 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="smartphone" class="w-4 h-4"></i> Instal Aplikasi (HP / PC)
           </button>
         </div>
 
@@ -1559,7 +1559,14 @@
           renderAll();
         },
         showToast: (msg, type) => showToast(msg, type),
-        openConfirm: (title, msg, onOk) => openConfirm(title, msg, onOk)
+        openConfirm: (title, msg, onOk) => openConfirm(title, msg, onOk),
+        resetToEmpty: () => {
+          state = buildEmptyState();
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          activeTab = 'dashboard';
+          showDashWallets = false;
+          renderAll();
+        }
       };
 
       function loadTheme() {
@@ -4136,20 +4143,29 @@
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        if (btnInstall) btnInstall.classList.remove('hidden');
       });
       window.addEventListener('appinstalled', () => {
         deferredPrompt = null;
-        if (btnInstall) btnInstall.classList.add('hidden');
         if (modeBadge) modeBadge.textContent = 'Aplikasi (PWA)';
+        window.__dompetkuBridge && window.__dompetkuBridge.showToast('DompetKu berhasil diinstal!');
       });
       if (btnInstall) {
         btnInstall.addEventListener('click', async () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          deferredPrompt = null;
-          btnInstall.classList.add('hidden');
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            return;
+          }
+          if (isInstalledPWA()) {
+            window.__dompetkuBridge && window.__dompetkuBridge.showToast('DompetKu sudah terinstal sebagai aplikasi.', 'info');
+            return;
+          }
+          window.__dompetkuBridge && window.__dompetkuBridge.openConfirm(
+            'Cara Instal di HP / PC',
+            'Android (Chrome): klik ikon titik tiga (⋮) → "Instal aplikasi" / "Tambahkan ke layar utama".\niPhone (Safari): klik ikon Bagikan → "Tambah ke Layar Utama".\nPC (Chrome/Edge): klik ikon komputer + panah di kanan kolom URL.',
+            function () {}
+          );
         });
       }
 
@@ -4187,6 +4203,17 @@
             req.onerror = () => resolve(null);
           });
         } catch (_) { return null; }
+      }
+      async function idbClear() {
+        try {
+          const db = await openIDB();
+          return await new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(IDB_KEY);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        } catch (_) { return false; }
       }
 
       // --- Google Auth State ---
@@ -4309,8 +4336,9 @@
               function () {}
             );
           } else {
-            setSyncUI('Gagal Sinkron ke Drive', 'error');
-            window.__dompetkuBridge && window.__dompetkuBridge.showToast('Gagal menyimpan ke Drive: ' + (err.message || err), 'error');
+            const detail = (err && err.message) ? err.message : String(err);
+            setSyncUI('Gagal Sinkron: ' + detail, 'error');
+            window.__dompetkuBridge && window.__dompetkuBridge.showToast('Gagal menyimpan ke Drive: ' + detail, 'error');
           }
         }
       }
@@ -4369,8 +4397,9 @@
           }
           setSyncUI('Tersimpan di Drive', 'synced');
         } catch (err) {
-          setSyncUI('Gagal Membaca Drive', 'error');
-          window.__dompetkuBridge && window.__dompetkuBridge.showToast('Error Google Drive: ' + (err.message || err), 'error');
+          const detail = (err && err.message) ? err.message : String(err);
+          setSyncUI('Gagal Membaca Drive: ' + detail, 'error');
+          window.__dompetkuBridge && window.__dompetkuBridge.showToast('Error Google Drive: ' + detail, 'error');
         }
       }
 
@@ -4440,15 +4469,21 @@
       }
 
       if (btnOut) {
-        btnOut.addEventListener('click', () => {
+        btnOut.addEventListener('click', async () => {
+          clearTimeout(debounceTimer);
+          pendingSync = false;
           if (accessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
             window.google.accounts.oauth2.revoke(accessToken, () => {});
           }
           accessToken = null;
           tokenExpiresAt = 0;
           driveFileId = null;
+          await idbClear();
+          if (window.__dompetkuBridge && window.__dompetkuBridge.resetToEmpty) {
+            window.__dompetkuBridge.resetToEmpty();
+          }
           setSyncUI(isInstalledPWA() ? 'Tersimpan di Perangkat (Offline)' : 'Mode Sementara — Login Google / Instal Aplikasi', isInstalledPWA() ? 'local' : 'warning');
-          window.__dompetkuBridge && window.__dompetkuBridge.showToast('Keluar dari akun Google.', 'info');
+          window.__dompetkuBridge && window.__dompetkuBridge.showToast('Keluar akun Google. Saldo & data lokal sudah direset.', 'info');
         });
       }
 
