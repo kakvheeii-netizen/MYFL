@@ -643,9 +643,15 @@
           <button type="button" data-txtype="expense" class="txtype-btn py-2 rounded-lg text-sm font-bold transition">Pengeluaran</button>
           <button type="button" data-txtype="income" class="txtype-btn py-2 rounded-lg text-sm font-bold transition">Pemasukan</button>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Nominal (Rp)</label>
-          <input id="txAmount" type="number" min="1" step="any" required placeholder="Contoh: 50000" class="w-full px-3.5 py-2.5 text-base font-bold tabular-nums rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-bca-500" />
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Nominal (Rp)</label>
+            <input id="txAmount" type="number" min="1" step="any" required placeholder="Contoh: 50000" class="w-full px-3.5 py-2.5 text-base font-bold tabular-nums rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-bca-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Biaya Admin</label>
+            <input id="txAdminFee" type="number" min="0" step="any" value="0" placeholder="0" class="w-full px-2.5 py-2.5 text-sm font-bold tabular-nums rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-bca-500" />
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -965,9 +971,15 @@
             <select id="trTo" required class="w-full px-3 py-2 text-sm rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800"></select>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Nominal (Rp)</label>
-          <input id="trAmount" type="number" min="1" step="any" required placeholder="Contoh: 200000" class="w-full px-3 py-2 text-sm font-bold tabular-nums rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800" />
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Nominal (Rp)</label>
+            <input id="trAmount" type="number" min="1" step="any" required placeholder="Contoh: 200000" class="w-full px-3 py-2 text-sm font-bold tabular-nums rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Admin</label>
+            <input id="trAdminFee" type="number" min="0" step="any" value="0" placeholder="0" class="w-full px-2.5 py-2 text-sm font-bold tabular-nums rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800" />
+          </div>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Tanggal</label>
@@ -1703,17 +1715,18 @@
         let bal = Number(w.initialBalance) || 0;
         for (const tx of state.transactions) {
           const amt = Number(tx.amount) || 0;
+          const fee = Number(tx.adminFee) || 0;
           if (tx.type === 'income' && tx.walletId === walletId) {
-            bal += amt;
+            bal += (amt - fee);
           } else if (tx.type === 'expense' && tx.walletId === walletId) {
-            bal -= amt;
+            bal -= (amt + fee);
           } else if (tx.type === 'transfer') {
             if (tx.fromWalletId) {
-              // Single transfer record model: moves from fromWalletId -> walletId
+              // Single transfer record model: moves from fromWalletId -> walletId (fee deducted from sender)
               if (tx.walletId === walletId) bal += amt;
-              if (tx.fromWalletId === walletId) bal -= amt;
+              if (tx.fromWalletId === walletId) bal -= (amt + fee);
             } else if (tx.walletId === walletId) {
-              bal += tx.direction === 'out' ? -amt : amt;
+              bal += tx.direction === 'out' ? -(amt + fee) : (amt - fee);
             }
           }
         }
@@ -1911,7 +1924,8 @@
         const expenseTxs = mTxs.filter(t => t.type === 'expense' && isCashflowTx(t));
 
         const totalIncome = incomeTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0);
-        const totalExpense = expenseTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const totalAdminFee = mTxs.reduce((s, t) => s + (Number(t.adminFee) || 0), 0);
+        const totalExpense = expenseTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0) + totalAdminFee;
         const net = totalIncome - totalExpense;
         const savingRate = totalIncome > 0 ? Math.round((net / totalIncome) * 100) : 0;
 
@@ -2227,7 +2241,8 @@
                 </td>
                 <td class="px-4 py-3 whitespace-nowrap">${walletBadge}</td>
                 <td class="px-4 py-3 whitespace-nowrap text-right font-extrabold tabular-nums ${amtColor}">
-                  ${state.hideBalance ? 'Rp ••••••' : isTr ? formatIDR(tx.amount) : `${isInc ? '+' : '-'}${formatIDR(tx.amount)}`}
+                  <div>${state.hideBalance ? 'Rp ••••••' : isTr ? formatIDR(tx.amount) : `${isInc ? '+' : '-'}${formatIDR(tx.amount)}`}</div>
+                  ${Number(tx.adminFee) > 0 ? `<div class="text-[10px] font-semibold text-slate-400">Admin: ${displayMoney(tx.adminFee)}</div>` : ''}
                 </td>
                 <td class="px-4 py-3 whitespace-nowrap text-right">
                   ${tx.debtId
@@ -2642,6 +2657,7 @@
           document.getElementById('txCategory').value = editTx.category;
           document.getElementById('txWallet').value = editTx.walletId;
           document.getElementById('txAmount').value = editTx.amount;
+          document.getElementById('txAdminFee').value = Number(editTx.adminFee) || 0;
           document.getElementById('txDate').value = editTx.date;
           document.getElementById('txNote').value = editTx.note || '';
         } else if (prefill) {
@@ -2658,6 +2674,7 @@
           document.getElementById('txId').value = '';
           setTxTypeUI('expense');
           document.getElementById('txAmount').value = '';
+          document.getElementById('txAdminFee').value = '0';
           document.getElementById('txDate').value = todayISO();
           document.getElementById('txNote').value = '';
         }
@@ -2734,8 +2751,9 @@
         const start = document.getElementById('recapStartDate').value;
         const end = document.getElementById('recapEndDate').value;
         const txs = getTransactionsInRange(start, end);
-        const inc = txs.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-        const exp = txs.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const inc = txs.filter(t => t.type === 'income' && isCashflowTx(t)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const feeSum = txs.reduce((s, t) => s + (Number(t.adminFee) || 0), 0);
+        const exp = txs.filter(t => t.type === 'expense' && isCashflowTx(t)).reduce((s, t) => s + (Number(t.amount) || 0), 0) + feeSum;
         const tr = txs.filter(t => t.type === 'transfer').length;
         document.getElementById('recapPreviewBox').innerHTML = `
           <div class="flex justify-between"><span>Periode:</span><strong>${formatDateID(start)} – ${formatDateID(end)}</strong></div>
@@ -2747,8 +2765,9 @@
       }
 
       function openRecapModal() {
-        document.getElementById('recapStartDate').value = txFilterMode === 'range' ? txStartDate : dateInMonth(selectedYear, selectedMonth, 1);
-        document.getElementById('recapEndDate').value = txFilterMode === 'range' ? txEndDate : dateInMonth(selectedYear, selectedMonth, 31);
+        const [ry, rm] = (txYM || ymKey(selectedYear, selectedMonth)).split('-').map(Number);
+        document.getElementById('recapStartDate').value = txFilterMode === 'range' ? txStartDate : dateInMonth(ry, rm - 1, 1);
+        document.getElementById('recapEndDate').value = txFilterMode === 'range' ? txEndDate : dateInMonth(ry, rm - 1, 31);
         updateRecapPreview();
         openModal('modalRecap');
       }
@@ -2757,8 +2776,9 @@
         const start = document.getElementById('recapStartDate').value;
         const end = document.getElementById('recapEndDate').value;
         const txs = getTransactionsInRange(start, end).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-        const inc = txs.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-        const exp = txs.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const inc = txs.filter(t => t.type === 'income' && isCashflowTx(t)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const feeSum = txs.reduce((s, t) => s + (Number(t.adminFee) || 0), 0);
+        const exp = txs.filter(t => t.type === 'expense' && isCashflowTx(t)).reduce((s, t) => s + (Number(t.amount) || 0), 0) + feeSum;
 
         if (window.XLSX) {
           const wb = XLSX.utils.book_new();
@@ -2774,13 +2794,13 @@
           const wsSum = XLSX.utils.aoa_to_sheet(summaryRows);
           XLSX.utils.book_append_sheet(wb, wsSum, 'Ringkasan');
 
-          const dataRows = [['Tanggal', 'Jenis', 'Kategori', 'Dompet / Alur', 'Nominal (Rp)', 'Catatan']];
+          const dataRows = [['Tanggal', 'Jenis', 'Kategori', 'Dompet / Alur', 'Nominal (Rp)', 'Biaya Admin (Rp)', 'Catatan']];
           for (const t of txs) {
             const jenis = t.type === 'income' ? 'Pemasukan' : t.type === 'expense' ? 'Pengeluaran' : 'Transfer Masuk';
             const dompet = t.type === 'transfer' && t.fromWalletId
               ? `${getWalletName(t.fromWalletId)} -> ${getWalletName(t.walletId)}`
               : getWalletName(t.walletId);
-            dataRows.push([t.date, jenis, t.category, dompet, Number(t.amount) || 0, t.note || '']);
+            dataRows.push([t.date, jenis, t.category, dompet, Number(t.amount) || 0, Number(t.adminFee) || 0, t.note || '']);
           }
           const wsData = XLSX.utils.aoa_to_sheet(dataRows);
           XLSX.utils.book_append_sheet(wb, wsData, 'Histori Transaksi');
@@ -2815,8 +2835,9 @@
         const start = document.getElementById('recapStartDate').value;
         const end = document.getElementById('recapEndDate').value;
         const txs = getTransactionsInRange(start, end).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-        const inc = txs.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-        const exp = txs.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const inc = txs.filter(t => t.type === 'income' && isCashflowTx(t)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const feeSum = txs.reduce((s, t) => s + (Number(t.adminFee) || 0), 0);
+        const exp = txs.filter(t => t.type === 'expense' && isCashflowTx(t)).reduce((s, t) => s + (Number(t.amount) || 0), 0) + feeSum;
 
         if (!window.jspdf || !window.jspdf.jsPDF) {
           showToast('Library PDF belum termuat. Coba muat ulang halaman.', 'error');
@@ -3329,10 +3350,12 @@
         const id = document.getElementById('txId').value;
         const amount = Number(document.getElementById('txAmount').value);
         if (!amount || amount <= 0) { showToast('Nominal harus lebih dari 0.', 'error'); return; }
+        const adminFee = Math.max(0, Number(document.getElementById('txAdminFee').value) || 0);
         const txData = {
           id: id || uid('tx'),
           type: currentTxType,
           amount,
+          adminFee,
           category: document.getElementById('txCategory').value,
           walletId: document.getElementById('txWallet').value,
           date: document.getElementById('txDate').value,
@@ -3596,6 +3619,7 @@
         document.getElementById('trTo').innerHTML = opts;
         document.getElementById('trTo').selectedIndex = 1;
         document.getElementById('trAmount').value = '';
+        document.getElementById('trAdminFee').value = '0';
         document.getElementById('trDate').value = todayISO();
         document.getElementById('trNote').value = '';
         openModal('modalTransfer');
@@ -3608,6 +3632,7 @@
         const fromId = document.getElementById('trFrom').value;
         const toId = document.getElementById('trTo').value;
         const amt = Number(document.getElementById('trAmount').value) || 0;
+        const trFee = Math.max(0, Number(document.getElementById('trAdminFee').value) || 0);
         const date = document.getElementById('trDate').value;
         const customNote = document.getElementById('trNote').value.trim();
         if (fromId === toId) { showToast('Rekening asal dan tujuan harus berbeda.', 'error'); return; }
@@ -3620,6 +3645,7 @@
           type: 'transfer',
           direction: 'in',
           amount: amt,
+          adminFee: trFee,
           category: 'Transfer Masuk',
           fromWalletId: fromId,
           walletId: toId,
@@ -4378,9 +4404,12 @@
             return;
           }
           if (remote && currentLocal) {
-            const lt = Date.parse(currentLocal.last_updated || 0) || 0;
+            const localIsEmpty = (!currentLocal.transactions || currentLocal.transactions.length === 0) &&
+              (!currentLocal.debts || currentLocal.debts.length === 0) &&
+              (currentLocal.wallets || []).every(w => (Number(w.initialBalance) || 0) === 0);
+            const lt = localIsEmpty ? 0 : (Date.parse(currentLocal.last_updated || 0) || 0);
             const rt = Date.parse(remote.last_updated || 0) || 0;
-            if (rt > lt) {
+            if (localIsEmpty || rt > lt) {
               if (pwa) await idbSave(remote);
               window.__dompetkuBridge && window.__dompetkuBridge.applyRemoteState(remote);
               window.__dompetkuBridge && window.__dompetkuBridge.showToast('Data diperbarui dari Google Drive.', 'info');
