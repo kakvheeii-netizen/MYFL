@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DompetKu — Pengatur Keuangan Pribadi (Tema BCA)</title>
+  <meta name="theme-color" content="#004e98" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -76,7 +81,10 @@
               <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none truncate">DompetKu</h1>
               <span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-sky-400/25 border border-sky-300/40 text-sky-100">myFinance</span>
             </div>
-            <p class="text-[11px] text-sky-100/85 leading-tight hidden sm:block">Keuangan Pribadi • Tersimpan Lokal di Browser</p>
+            <p id="syncStatusText" class="text-[11px] text-sky-100/90 leading-tight truncate flex items-center gap-1.5">
+              <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-sky-300 shrink-0"></span>
+              <span id="syncStatusLabel">Memeriksa mode...</span>
+            </p>
           </div>
         </div>
 
@@ -1203,6 +1211,28 @@
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto scrollbar-thin flex-1">
+        <!-- Google Drive Sync (BYOS) & PWA Install -->
+        <div class="rounded-2xl border border-blue-200 dark:border-blue-900/60 p-4 space-y-3 bg-blue-50/70 dark:bg-blue-950/35">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold text-bca-900 dark:text-white">Sinkronisasi Google Drive</p>
+              <p id="cloudStatusDesc" class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">Simpan otomatis ke appDataFolder pribadi di Drive Anda.</p>
+            </div>
+            <span id="appModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 text-bca-700 dark:text-sky-300 shrink-0">Web</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnGoogleSignIn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 border border-blue-200 dark:border-slate-700 text-bca-900 dark:text-white text-xs font-bold shadow-sm transition inline-flex items-center justify-center gap-2">
+              <i data-lucide="log-in" class="w-4 h-4 text-bca-600"></i> Masuk dengan Google
+            </button>
+            <button id="btnGoogleSignOut" type="button" class="hidden flex-1 py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-bold transition inline-flex items-center justify-center gap-2">
+              <i data-lucide="log-out" class="w-4 h-4"></i> Keluar Akun Google
+            </button>
+          </div>
+          <button id="btnInstallPwa" type="button" class="hidden w-full py-2 px-3 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i> Instal Aplikasi (PWA)
+          </button>
+        </div>
+
         <!-- Tema Terang / Gelap -->
         <div class="rounded-2xl border border-blue-100 dark:border-slate-800 p-4 flex items-center justify-between gap-3 bg-bca-50/40 dark:bg-slate-800/40">
           <div class="flex items-center gap-3">
@@ -1523,12 +1553,28 @@
       }
 
       function saveState() {
+        state.last_updated = new Date().toISOString();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
           showToast('Penyimpanan lokal browser tidak tersedia.', 'error');
         }
+        if (typeof window.__dompetkuOnSave === 'function') {
+          window.__dompetkuOnSave(state);
+        }
       }
+
+      window.__dompetkuBridge = {
+        getState: () => state,
+        applyRemoteState: (newState) => {
+          if (!newState || !Array.isArray(newState.wallets) || !Array.isArray(newState.transactions)) return;
+          state = migrateState(newState);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderAll();
+        },
+        showToast: (msg, type) => showToast(msg, type),
+        openConfirm: (title, msg, onOk) => openConfirm(title, msg, onOk)
+      };
 
       function loadTheme() {
         try {
@@ -4074,6 +4120,128 @@
       // Init
       renderAll();
     })();
+  </script>
+
+  <script type="module">
+    import { getAppMode, isInstalledPWA, registerServiceWorker, initInstallPrompt, promptInstallPWA } from './js/pwa.js';
+    import { initGoogleAuth, signInGoogle, signOutGoogle, isSignedIn } from './js/auth.js';
+    import { SyncManager } from './js/sync-manager.js';
+
+    const GOOGLE_CLIENT_ID = '862702533693-la4ah8beouhnl23sblktsq7f38084gt2.apps.googleusercontent.com';
+
+    const statusLabel = document.getElementById('syncStatusLabel');
+    const statusDot = document.getElementById('syncStatusDot');
+    const cloudDesc = document.getElementById('cloudStatusDesc');
+    const modeBadge = document.getElementById('appModeBadge');
+    const btnIn = document.getElementById('btnGoogleSignIn');
+    const btnOut = document.getElementById('btnGoogleSignOut');
+    const btnInstall = document.getElementById('btnInstallPwa');
+
+    function setSyncUI(text, kind = 'local') {
+      if (statusLabel) statusLabel.textContent = text;
+      if (cloudDesc) cloudDesc.textContent = text;
+      if (statusDot) {
+        const colorMap = {
+          synced: 'bg-emerald-400',
+          syncing: 'bg-amber-300 animate-pulse',
+          local: 'bg-sky-300',
+          offline: 'bg-amber-400',
+          warning: 'bg-amber-300',
+          error: 'bg-rose-400'
+        };
+        statusDot.className = `w-1.5 h-1.5 rounded-full shrink-0 ${colorMap[kind] || 'bg-sky-300'}`;
+      }
+      if (btnIn && btnOut) {
+        const logged = isSignedIn();
+        btnIn.classList.toggle('hidden', logged);
+        btnOut.classList.toggle('hidden', !logged);
+      }
+    }
+
+    if (modeBadge) {
+      modeBadge.textContent = isInstalledPWA() ? 'Aplikasi (PWA)' : 'Browser Web';
+    }
+
+    registerServiceWorker();
+    initInstallPrompt((canInstall) => {
+      if (btnInstall) btnInstall.classList.toggle('hidden', !canInstall);
+    });
+
+    if (btnInstall) {
+      btnInstall.addEventListener('click', async () => {
+        await promptInstallPWA();
+        btnInstall.classList.add('hidden');
+      });
+    }
+
+    const syncManager = new SyncManager({
+      onStatus: (msg, kind) => setSyncUI(msg, kind),
+      onQuotaFull: (msg) => {
+        window.__dompetkuBridge?.openConfirm(
+          'Google Drive Penuh!',
+          msg + ' Kosongkan ruang di Google Drive Anda agar data dapat disimpan kembali.',
+          () => {}
+        );
+      },
+      onConflictResolved: (winner, remoteData) => {
+        if (winner === 'remote' && remoteData) {
+          window.__dompetkuBridge?.applyRemoteState(remoteData);
+          window.__dompetkuBridge?.showToast('Data diperbarui dari Google Drive (versi lebih baru).', 'info');
+        }
+      },
+      onMigrationPrompt: (localData) => {
+        window.__dompetkuBridge?.openConfirm(
+          'Cadangkan Data Lokal ke Drive?',
+          'Ditemukan data lokal di perangkat ini sedangkan Google Drive Anda masih kosong. Unggah ke Google Drive sekarang?',
+          () => syncManager.pushToDrive(localData)
+        );
+      },
+      onWarning: (msg) => {
+        window.__dompetkuBridge?.showToast(msg, 'info');
+      }
+    });
+
+    window.__dompetkuOnSave = (newState) => {
+      syncManager.save(newState);
+    };
+
+    function bootstrapAuth() {
+      initGoogleAuth({
+        clientId: GOOGLE_CLIENT_ID,
+        onAuthChange: async (info) => {
+          if (info.signedIn) {
+            const loaded = await syncManager.initializeOnLoad();
+            if (loaded) window.__dompetkuBridge?.applyRemoteState(loaded);
+            window.__dompetkuBridge?.showToast('Berhasil terhubung ke Google Drive!');
+          } else {
+            setSyncUI('Login Google dibatalkan / gagal', 'warning');
+          }
+        }
+      });
+    }
+
+    if (window.google?.accounts?.oauth2) {
+      bootstrapAuth();
+    } else {
+      window.addEventListener('load', () => setTimeout(bootstrapAuth, 500));
+    }
+
+    if (btnIn) btnIn.addEventListener('click', () => {
+      try { signInGoogle('consent'); } catch (e) {
+        window.__dompetkuBridge?.showToast('Script Google Login belum siap. Coba lagi sebentar.', 'error');
+      }
+    });
+    if (btnOut) btnOut.addEventListener('click', () => {
+      signOutGoogle(() => {
+        setSyncUI(isInstalledPWA() ? 'Tersimpan di Perangkat (Offline)' : 'Mode Sementara — Login Google / Instal Aplikasi', isInstalledPWA() ? 'local' : 'warning');
+        window.__dompetkuBridge?.showToast('Keluar dari akun Google.', 'info');
+      });
+    });
+
+    // Initial check on startup
+    syncManager.initializeOnLoad().then((loaded) => {
+      if (loaded) window.__dompetkuBridge?.applyRemoteState(loaded);
+    }).catch(() => {});
   </script>
 </body>
 </html>
