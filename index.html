@@ -3497,7 +3497,8 @@
       }
 
       // Tempel URL Cloudflare Worker OCR Anda di sini (kosongkan untuk memakai Tesseract lokal)
-      const OCR_WORKER_URL = 'https://ocr.dompetkuu.workers.dev/';
+      const OCR_WORKER_URL = 'ocr.dompetkuu.workers.dev
+';
 
       function fileToBase64(file) {
         return new Promise((resolve, reject) => {
@@ -3537,7 +3538,14 @@
                 categories: state.categories.map(c => c.name)
               })
             });
-            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            if (!resp.ok) {
+              let detail = 'HTTP ' + resp.status;
+              try {
+                const ej = await resp.json();
+                if (ej && ej.error) detail += ' - ' + ej.error;
+              } catch (_) {}
+              throw new Error(detail);
+            }
             const ai = await resp.json();
             if (myToken !== activeScanToken) return;
 
@@ -3564,7 +3572,8 @@
             return;
           } catch (aiErr) {
             if (myToken !== activeScanToken) return;
-            showToast('AI Vision gagal dihubungi, beralih ke OCR lokal...', 'info');
+            const reason = (aiErr && aiErr.message) ? aiErr.message : 'Koneksi / CORS diblokir';
+            showToast('AI Vision gagal (' + reason + '), beralih ke OCR lokal...', 'info');
           }
         }
 
