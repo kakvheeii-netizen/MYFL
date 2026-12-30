@@ -812,7 +812,7 @@
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div>
               <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Nominal (Rp)</label>
-              <input id="scanResAmount" type="number" min="1" step="any" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold tabular-nums" />
+              <input id="scanResAmount" type="text" inputmode="numeric" data-money="true" placeholder="Contoh: 50.000" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold tabular-nums" />
             </div>
             <div>
               <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Jenis Transaksi</label>
@@ -834,6 +834,7 @@
             <div>
               <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Biaya Admin / Pajak (Rp)</label>
               <input id="scanResAdminFee" type="text" inputmode="numeric" data-money="true" value="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold tabular-nums" />
+              <p id="scanResTotalPreview" class="hidden mt-1 text-[11px] font-bold text-bca-700 dark:text-sky-300 tabular-nums"></p>
             </div>
             <div>
               <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Tanggal</label>
@@ -1724,7 +1725,7 @@
         const el = document.getElementById(id);
         if (!el) return;
         const n = Math.max(0, Math.round(Number(num) || 0));
-        el.value = n > 0 ? formatMoneyDots(n) : (id === 'txAdminFee' || id === 'trAdminFee' || id === 'goalSaved' || id === 'walletInitial' || id === 'debtPaid' ? '0' : '');
+        el.value = n > 0 ? formatMoneyDots(n) : (id === 'txAdminFee' || id === 'trAdminFee' || id === 'scanResAdminFee' || id === 'goalSaved' || id === 'walletInitial' || id === 'debtPaid' ? '0' : '');
       }
 
       function formatIDR(num) {
@@ -3226,7 +3227,7 @@
 
       function cleanReceiptLine(line) {
         return String(line || '')
-          .replace(/[@#$~^|©®™*`]+/g, ' ')
+          .replace(/[@#$~^|§©®™*`]+/g, ' ')
           .replace(/\s{2,}/g, ' ')
           .trim();
       }
@@ -3237,99 +3238,175 @@
         const rawLines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
 
         const parseMoneyToken = str => {
-          const clean = str.replace(/rp\.?/gi, '').replace(/\s+/g, '').replace(/@/g, '');
+          const clean = String(str || '').replace(/rp\.?|idr/gi, '').replace(/\s+/g, '').replace(/@/g, '');
           const noCents = clean.replace(/[.,]00$/, '');
           const digits = noCents.replace(/[^\d]/g, '');
           const n = Number(digits);
           return (n >= 1 && n <= 999999999) ? n : 0;
         };
+
+        // Fix OCR quirk where '@' before unit price is misread as '8' (e.g. "1 x 851.082 51.082" -> "1 x 51.082 51.082")
+        const fixCorruptedUnitPrice = (qty, unitStr, totalStr) => {
+          const unitNum = parseMoneyToken(unitStr);
+          const totalNum = parseMoneyToken(totalStr);
+          if (unitNum > 0 && totalNum > 0 && qty > 0) {
+            const unitDigits = String(unitNum);
+            const expectedUnit = Math.round(totalNum / qty);
+            const expDigits = String(expectedUnit);
+            // If OCR prepended '8' (or '9'/'6') from '@' symbol
+            if (unitDigits.length === expDigits.length + 1 && /^[896]/.test(unitDigits) && unitDigits.slice(1) === expDigits) {
+              return { unitNum: expectedUnit, totalNum, wasFixed: true };
+            }
+            if (Math.abs((unitNum * qty) - totalNum) > Math.max(500, totalNum * 0.25) && totalNum < unitNum) {
+              return { unitNum: expectedUnit, totalNum, wasFixed: true };
+            }
+          }
+          return { unitNum, totalNum, wasFixed: false };
+        };
+
+        // Sanitize lines where OCR turned '@' into '8' inside qty x unit total lines
+        const cleanLines = rawLines.map(line => {
+          const m = line.match(/^([^0-9A-Za-z]*)(\d+)\s*[xX*]\s*@?([\d.,]+)\s+([\d.,]+)/);
+          if (m) {
+            const qty = Number(m[2]) || 1;
+            const fixed = fixCorruptedUnitPrice(qty, m[3], m[4]);
+            if (fixed.wasFixed) {
+              return `${qty} x ${formatMoneyDots(fixed.unitNum)} ${formatMoneyDots(fixed.totalNum)}`;
+            }
+          }
+          return line;
+        });
+
         const extractMoneyAll = str => {
           if (/telp|tlp|phone|hp|wa\b|npwp|kode\s*struk|no\.\s*order|instagram|email|ver\./i.test(str)) return [];
-          const matches = str.match(/(?:rp\.?\s*)?\d{1,3}(?:[.,]\d{3})+(?:[.,]00)?|\brp\.?\s*\d{3,9}\b/gi) || [];
+          const matches = str.match(/(?:(?:rp\.?|idr)\s*)?\d{1,3}(?:[.,]\d{3})+(?:[.,]00)?|\b(?:rp\.?|idr)\s*\d{3,9}\b/gi) || [];
           return matches.map(parseMoneyToken).filter(n => n >= 100);
         };
+
+        // 0. Special handling for Slip Gaji / Payroll (supports multi-column lines like "Total Gaji IDR 3,518,258 Total Fasilitas IDR 16,200")
+        const isPayrollSlip = /total\s*gaji|total\s*potongan|total\s*transfer|slip\s*gaji|payroll|gaji\s*bersih|take\s*home/i.test(lower);
+        let payrollTransfer = 0, payrollGaji = 0, payrollPotongan = 0, payrollFasilitas = 0;
+        if (isPayrollSlip) {
+          const flat = cleanLines.join(' ');
+          const grabAfter = re => {
+            const m = flat.match(re);
+            return m ? parseMoneyToken(m[1]) : 0;
+          };
+          payrollTransfer = grabAfter(/total\s*transfer\s*(?:rp\.?|idr)?\s*([\d.,]{3,})/i)
+            || grabAfter(/(?:gaji\s*bersih|take\s*home(?:\s*pay)?|net\s*pay)\s*(?:rp\.?|idr)?\s*([\d.,]{3,})/i);
+          payrollGaji = grabAfter(/total\s*gaji\s*(?:rp\.?|idr)?\s*([\d.,]{3,})/i);
+          payrollPotongan = grabAfter(/total\s*potongan\s*(?:rp\.?|idr)?\s*([\d.,]{3,})/i);
+          payrollFasilitas = grabAfter(/total\s*fasilitas\s*(?:rp\.?|idr)?\s*([\d.,]{3,})/i);
+        }
 
         // 1. Parse Subtotal, Total, Service Charge, PPN/VAT, Pembulatan, Diskon
         let total = 0, subtotal = 0, serviceCharge = 0, ppnTax = 0, rounding = 0, totalDiscount = 0;
         const taxIncludedHint = /sudah\s*termasuk\s*ppn|termasuk\s*ppn|dpp|vat\s*base|include\s*tax/i.test(lower);
 
-        for (const l of rawLines) {
+        let extraPctFees = 0;
+        for (let idx = 0; idx < cleanLines.length; idx++) {
+          const l = cleanLines[idx];
+          const nextL = cleanLines[idx + 1] || '';
           const ll = l.toLowerCase();
           const nums = extractMoneyAll(l);
+          const nextNums = (!nums.length && !/[a-zA-Z]{4,}/.test(nextL)) ? extractMoneyAll(nextL) : [];
+          const effNums = nums.length ? nums : nextNums;
           const smallTail = l.match(/(\d{1,3})\s*$/);
 
-          if (/subtotal|sub\s*total/i.test(ll) && nums.length) {
-            subtotal = Math.max(subtotal, ...nums);
-          } else if (/service\s*charge/i.test(ll) && nums.length) {
-            serviceCharge += Math.max(...nums);
-          } else if (/\bppn\b|vat\s*amount|\bpajak\b|\btax\b/i.test(ll) && !/base|termasuk|sudah/i.test(ll) && nums.length) {
-            ppnTax += Math.max(...nums);
-          } else if (/pembulatan|rounding/i.test(ll)) {
-            if (nums.length) rounding += nums[nums.length - 1];
+          if (/sub\s*t[o0]ta[l1i]|subt[o0]ta[l1i]/i.test(ll) && effNums.length) {
+            subtotal = Math.max(subtotal, ...effNums);
+          } else if (/serv[il1u]ce|s\.?\s*char[gq]e|biaya\s*layanan|layanan/i.test(ll) && effNums.length) {
+            serviceCharge += Math.max(...effNums);
+          } else if (/\bpp[nh]\b|\bpfn\b|\bp[pb][nm]\b|vat\s*amount|\bpajak\b|\btax\b|\bpb\s*1\b/i.test(ll) && !/base|termasuk|sudah|dpp/i.test(ll) && effNums.length) {
+            ppnTax += Math.max(...effNums);
+          } else if (/pembul[ae]tan|round[il1]ng/i.test(ll)) {
+            if (effNums.length) rounding += effNums[effNums.length - 1];
             else if (smallTail) rounding += Number(smallTail[1]) || 0;
-          } else if (/total\s*saving|hemat|total\s*diskon/i.test(ll) && nums.length) {
-            totalDiscount = Math.max(totalDiscount, ...nums);
-          } else if (/(grand\s*total|total\s*sales|total\s*bayar|total\s*belanja|total\s*tagihan|total\s*\(rp\)|^total\b)/i.test(ll) && !/subtotal|sub\s*total|saving|kembalian|kembali|change|cash/i.test(ll) && nums.length) {
-            total = Math.max(total, ...nums);
+          } else if (/total\s*saving|hemat|total\s*diskon/i.test(ll) && effNums.length) {
+            totalDiscount = Math.max(totalDiscount, ...effNums);
+          } else if (!isPayrollSlip && /(grand\s*t[o0]ta[l1i]|total\s*sales|total\s*bayar|total\s*belanja|total\s*tagihan|total\s*\(rp\)|\bt[o0]ta[l1i]?\b)/i.test(ll) && !/sub\s*t[o0]ta|subt[o0]ta|saving|kembalian|kembali|change|cash|disc|diskon/i.test(ll) && effNums.length) {
+            total = Math.max(total, ...effNums);
+          } else if (!isPayrollSlip && !taxIncludedHint && /\(?\s*(?:5|10|11|12|15|20)\s*%\s*\)?/.test(ll) && !/disc|diskon|hemat|saving|promo|cashback/i.test(ll) && effNums.length) {
+            // Catch fee/tax lines like "(5%) 8.138" or "(10%) 17.091" even when OCR scrambled the label word
+            extraPctFees += Math.max(...effNums);
           }
         }
-        if (!total) {
-          const allNums = rawLines.flatMap(extractMoneyAll);
-          if (allNums.length) total = Math.max(...allNums);
+
+        // 2. Parse Multi-Item Details (supports all real receipt patterns + OCR noise before qty)
+        const items = [];
+        let itemsSum = 0;
+        if (!isPayrollSlip) {
+          for (let i = 0; i < rawLines.length; i++) {
+            const cur = rawLines[i];
+            const next = rawLines[i + 1] || '';
+
+            // Skip metadata/footer/summary lines
+            if (/^(subtotal|sub\s*total|total|cash|tunai|change|kembalian|kembali|service|ppn|vat|dpp|pembulatan|purchase|npwp|tanggal|kasir|tamu|no\.|kode|email|wa\s|insta|pos\s|download|thank|bkp|item\s*name|dine\s*in|take\s*away)/i.test(cur)) continue;
+
+            // Pattern A (Rustic Market): line i = item name, line i+1 = "[@] 1 x @51.082   51.082 [§]"
+            const pA = next.match(/^[^0-9A-Za-z]*(\d+)\s*[xX*]\s*@?([\d.,]+)(?:\s+([\d.,]+))?/);
+            if (pA && /[a-zA-Z]{2,}/.test(cur)) {
+              const qty = Number(pA[1]) || 1;
+              const fixed = pA[3] ? fixCorruptedUnitPrice(qty, pA[2], pA[3]) : { unitNum: parseMoneyToken(pA[2]), totalNum: parseMoneyToken(pA[2]) };
+              const lineTotal = fixed.totalNum;
+              const cleanName = cleanReceiptLine(cur);
+              if (cleanName && lineTotal >= 100) {
+                items.push(`${cleanName} ${qty}x ${formatIDR(lineTotal)}`);
+                itemsSum += lineTotal;
+                i++;
+                continue;
+              }
+            }
+
+            // Pattern B (Circle K / Guardian): single line "ULTRA MILK 1 7,000 7,000" or "3129509 MNGS JGMN 1 16.500"
+            const pB = cur.match(/^(?:\d{5,}\s+)?([A-Za-z][A-Za-z0-9\s\/\-\.]+?)\s+(\d{1,2})\s+([\d.,]{3,})(?:\s+([\d.,]{3,}))?$/);
+            if (pB) {
+              const cleanName = cleanReceiptLine(pB[1]);
+              const qty = Number(pB[2]) || 1;
+              const lineTotal = parseMoneyToken(pB[4] || pB[3]);
+              if (cleanName && lineTotal >= 100 && !/desember|januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november/i.test(cleanName)) {
+                let itemStr = `${cleanName} ${qty}x ${formatIDR(lineTotal)}`;
+                const discMatch = next.match(/-\s*([\d.,]{3,})/);
+                if (discMatch) {
+                  const disc = parseMoneyToken(discMatch[1]);
+                  if (disc > 0) itemStr += ` (disc -${formatIDR(disc)})`;
+                }
+                items.push(itemStr);
+                itemsSum += lineTotal;
+                continue;
+              }
+            }
+          }
+        }
+
+        const extraFees = serviceCharge + ppnTax + rounding + extraPctFees;
+        if (isPayrollSlip) {
+          total = payrollTransfer || payrollGaji || Math.max(0, ...cleanLines.flatMap(extractMoneyAll));
+        } else if (!total) {
+          if (subtotal > 0) total = subtotal + extraFees;
+          else if (itemsSum > 0) total = itemsSum + extraFees;
+          else {
+            const allNums = cleanLines.flatMap(extractMoneyAll);
+            if (allNums.length) total = Math.max(...allNums);
+          }
         }
 
         // Determine amount vs adminFee (avoid double counting when PPN is already included!)
         let adminFee = 0;
         let amount = total;
-        const extraFees = serviceCharge + ppnTax + rounding;
-        if (!taxIncludedHint && subtotal > 0 && extraFees > 0 && Math.abs((subtotal + extraFees) - total) <= 500) {
-          // Example: Rustic Market (Subtotal 162.768 + Service 8.138 + PPN 17.091 + Pembulatan 3 = Total 188.000)
-          amount = subtotal;
-          adminFee = extraFees;
-        } else if (!taxIncludedHint && serviceCharge > 0) {
-          amount = Math.max(0, total - serviceCharge);
-          adminFee = serviceCharge;
-        }
-
-        // 2. Parse Multi-Item Details (supports all 3 real receipt patterns!)
-        const items = [];
-        for (let i = 0; i < rawLines.length; i++) {
-          const cur = rawLines[i];
-          const next = rawLines[i + 1] || '';
-
-          // Skip metadata/footer/summary lines
-          if (/^(subtotal|sub\s*total|total|cash|tunai|change|kembalian|kembali|service|ppn|vat|dpp|pembulatan|purchase|npwp|tanggal|kasir|tamu|no\.|kode|email|wa\s|insta|pos\s|download|thank|bkp|item\s*name|dine\s*in|take\s*away)/i.test(cur)) continue;
-
-          // Pattern A (Rustic Market): line i = item name, line i+1 = "1 x @51.082   51.082"
-          const pA = next.match(/^(\d+)\s*[xX*]\s*@?([\d.,]+)(?:\s+([\d.,]+))?/);
-          if (pA && /[a-zA-Z]{2,}/.test(cur)) {
-            const qty = Number(pA[1]) || 1;
-            const lineTotal = parseMoneyToken(pA[3] || pA[2]);
-            const cleanName = cleanReceiptLine(cur);
-            if (cleanName && lineTotal >= 100) {
-              items.push(`${cleanName} ${qty}x ${formatIDR(lineTotal)}`);
-              i++;
-              continue;
-            }
-          }
-
-          // Pattern B (Circle K / Guardian): single line "ULTRA MILK 1 7,000 7,000" or "3129509 MNGS JGMN 1 16.500"
-          const pB = cur.match(/^(?:\d{5,}\s+)?([A-Za-z][A-Za-z0-9\s\/\-\.]+?)\s+(\d{1,2})\s+([\d.,]{3,})(?:\s+([\d.,]{3,}))?$/);
-          if (pB) {
-            const cleanName = cleanReceiptLine(pB[1]);
-            const qty = Number(pB[2]) || 1;
-            const lineTotal = parseMoneyToken(pB[4] || pB[3]);
-            if (cleanName && lineTotal >= 100 && !/desember|januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november/i.test(cleanName)) {
-              let itemStr = `${cleanName} ${qty}x ${formatIDR(lineTotal)}`;
-              // Check if next line has negative discount like "-5.500"
-              const discMatch = next.match(/-\s*([\d.,]{3,})/);
-              if (discMatch) {
-                const disc = parseMoneyToken(discMatch[1]);
-                if (disc > 0) itemStr += ` (disc -${formatIDR(disc)})`;
-              }
-              items.push(itemStr);
-              continue;
-            }
+        if (!isPayrollSlip && !taxIncludedHint) {
+          const baseAmount = subtotal > 0 ? subtotal : (itemsSum > 0 ? itemsSum : 0);
+          if (baseAmount > 0 && extraFees > 0 && Math.abs((baseAmount + extraFees) - total) <= 500) {
+            // Exact match: Subtotal/Items (162.768) + Service (8.138) + PPN (17.091) + Pembulatan (3) = Total (188.000)
+            amount = baseAmount;
+            adminFee = extraFees;
+          } else if (baseAmount > 0 && total > baseAmount && (total - baseAmount) <= Math.round(baseAmount * 0.40)) {
+            // Fallback when OCR missed or garbled a tax/service label, but Total > Subtotal/Items cleanly
+            amount = baseAmount;
+            adminFee = total - baseAmount;
+          } else if (serviceCharge > 0 && total > serviceCharge) {
+            amount = Math.max(0, total - serviceCharge);
+            adminFee = serviceCharge;
           }
         }
 
@@ -3391,22 +3468,44 @@
         else if (dmY2) date = `20${dmY2[3]}-${String(dmY2[2]).padStart(2, '0')}-${String(dmY2[1]).padStart(2, '0')}`;
         else if (idMatch && idMonthMap[idMatch[2]]) date = `${idMatch[3]}-${String(idMonthMap[idMatch[2]]).padStart(2, '0')}-${String(idMatch[1]).padStart(2, '0')}`;
 
-        // 7. Build clean detailed note (merchant + all items + fees/tax + discount)
-        const merchantLine = rawLines
-          .map(cleanReceiptLine)
-          .find(l => /[a-zA-Z]{3,}/.test(l) && !/npwp|jl\.|jalan|gedung|lantai|provinsi|struk|receipt|order|tanggal|kasir|tamu|selamat|terima/i.test(l));
+        // 7. Build clean detailed note (slip gaji OR merchant + all items + fees/tax + discount)
         const parts = [];
-        if (merchantLine) parts.push(merchantLine.slice(0, 40));
-        if (items.length) parts.push(items.join(', '));
-        const feeDetails = [];
-        if (serviceCharge > 0) feeDetails.push(`Service ${formatIDR(serviceCharge)}`);
-        if (ppnTax > 0) feeDetails.push(`${taxIncludedHint ? 'incl. ' : ''}PPN ${formatIDR(ppnTax)}`);
-        if (rounding > 0) feeDetails.push(`Pembulatan ${formatIDR(rounding)}`);
-        if (totalDiscount > 0) feeDetails.push(`Diskon -${formatIDR(totalDiscount)}`);
-        if (feeDetails.length) parts.push(`[${feeDetails.join(', ')}]`);
+        if (isPayrollSlip) {
+          parts.push('Slip Gaji');
+          if (payrollGaji > 0) parts.push(`Total Gaji ${formatIDR(payrollGaji)}`);
+          if (payrollFasilitas > 0) parts.push(`Fasilitas ${formatIDR(payrollFasilitas)}`);
+          if (payrollPotongan > 0) parts.push(`Potongan ${formatIDR(payrollPotongan)}`);
+          if (payrollTransfer > 0) parts.push(`Transfer ${formatIDR(payrollTransfer)}`);
+        } else {
+          const merchantLine = rawLines
+            .map(cleanReceiptLine)
+            .find(l => /[a-zA-Z]{3,}/.test(l) && !/npwp|jl\.|jalan|gedung|lantai|provinsi|struk|receipt|order|tanggal|kasir|tamu|selamat|terima/i.test(l));
+          if (merchantLine) parts.push(merchantLine.slice(0, 40));
+          if (items.length) parts.push(items.join(', '));
+          const feeDetails = [];
+          if (serviceCharge > 0) feeDetails.push(`Service ${formatIDR(serviceCharge)}`);
+          if (ppnTax > 0) feeDetails.push(`${taxIncludedHint ? 'incl. ' : ''}PPN ${formatIDR(ppnTax)}`);
+          if (rounding > 0) feeDetails.push(`Pembulatan ${formatIDR(rounding)}`);
+          if (extraPctFees > 0) feeDetails.push(`Pajak/Service ${formatIDR(extraPctFees)}`);
+          if (adminFee > 0 && extraFees === 0) feeDetails.push(`Pajak/Layanan ${formatIDR(adminFee)}`);
+          if (totalDiscount > 0) feeDetails.push(`Diskon -${formatIDR(totalDiscount)}`);
+          if (feeDetails.length) parts.push(`[${feeDetails.join(', ')}]`);
+        }
 
         const note = (parts.join(' • ') || 'Scan nota').slice(0, 600);
         return { amount, adminFee, type, category, walletId, date, note };
+      }
+
+      // Tempel URL Cloudflare Worker OCR Anda di sini (kosongkan untuk memakai Tesseract lokal)
+      const OCR_WORKER_URL = '';
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(reader.error || new Error('Gagal membaca gambar'));
+          reader.readAsDataURL(file);
+        });
       }
 
       async function handleScanFile(file) {
@@ -3421,6 +3520,53 @@
         document.getElementById('scanProgressBar').style.width = '5%';
         document.getElementById('scanPercentText').textContent = '5%';
         document.getElementById('scanStatusText').textContent = 'Mengoptimalkan gambar nota...';
+
+        // 1. Coba AI Vision via Cloudflare Worker jika URL sudah diisi & perangkat sedang online
+        if (OCR_WORKER_URL && navigator.onLine) {
+          try {
+            document.getElementById('scanProgressBar').style.width = '30%';
+            document.getElementById('scanPercentText').textContent = '30%';
+            document.getElementById('scanStatusText').textContent = 'Menganalisis nota dengan AI Vision...';
+            const imageBase64 = await fileToBase64(file);
+            const resp = await fetch(OCR_WORKER_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                imageBase64,
+                mimeType: file.type || 'image/jpeg',
+                categories: state.categories.map(c => c.name)
+              })
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const ai = await resp.json();
+            if (myToken !== activeScanToken) return;
+
+            document.getElementById('scanProgressBar').style.width = '100%';
+            document.getElementById('scanPercentText').textContent = '100%';
+            document.getElementById('scanStatusText').textContent = 'Selesai dibaca (AI Vision)!';
+
+            const availCats = state.categories.map(c => c.name);
+            const safeType = ai.type === 'income' ? 'income' : 'expense';
+            const safeCat = availCats.includes(ai.category)
+              ? ai.category
+              : (safeType === 'income' ? (getIncomeCats()[0] || availCats[0]) : (getExpenseCats()[0] || availCats[0]));
+
+            setMoneyInputValue('scanResAmount', Math.max(0, Math.round(Number(ai.amount) || 0)));
+            setMoneyInputValue('scanResAdminFee', Math.max(0, Math.round(Number(ai.adminFee) || 0)));
+            document.getElementById('scanResType').value = safeType;
+            document.getElementById('scanResCategory').value = safeCat;
+            document.getElementById('scanResWallet').value = state.wallets[0] ? state.wallets[0].id : '';
+            document.getElementById('scanResDate').value = /^\d{4}-\d{2}-\d{2}$/.test(ai.date || '') ? ai.date : todayISO();
+            document.getElementById('scanResNote').value = String(ai.note || 'Scan nota AI').slice(0, 600);
+            document.getElementById('scanRawText').textContent = String(ai.rawText || '(Dibaca langsung oleh AI Vision)');
+            updateScanTotalPreview();
+            document.getElementById('scanResultBox').classList.remove('hidden');
+            return;
+          } catch (aiErr) {
+            if (myToken !== activeScanToken) return;
+            showToast('AI Vision gagal dihubungi, beralih ke OCR lokal...', 'info');
+          }
+        }
 
         let rawText = '';
         try {
@@ -3463,8 +3609,24 @@
         document.getElementById('scanResDate').value = parsed.date;
         document.getElementById('scanResNote').value = parsed.note;
         document.getElementById('scanRawText').textContent = rawText || '(Tidak ada teks terdeteksi)';
+        updateScanTotalPreview();
         document.getElementById('scanResultBox').classList.remove('hidden');
       }
+
+      function updateScanTotalPreview() {
+        const el = document.getElementById('scanResTotalPreview');
+        if (!el) return;
+        const amt = parseMoneyInput(document.getElementById('scanResAmount').value);
+        const fee = parseMoneyInput(document.getElementById('scanResAdminFee').value);
+        if (fee > 0 && amt > 0) {
+          el.textContent = `Total keluar: ${formatIDR(amt + fee)}`;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      }
+      document.getElementById('scanResAmount').addEventListener('input', updateScanTotalPreview);
+      document.getElementById('scanResAdminFee').addEventListener('input', updateScanTotalPreview);
 
       // EVENT LISTENERS
       loadTheme();
