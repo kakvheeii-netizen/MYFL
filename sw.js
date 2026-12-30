@@ -1,49 +1,131 @@
-const CACHE_NAME = 'dompetku-shell-v1';
-const APP_SHELL = [
+/* DompetKu Service Worker — Full Offline Support (Local + CDN Cache) */
+const CACHE_NAME = 'dompetku-offline-v1';
+
+const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './js/pwa.js',
-  './js/storage-idb.js',
-  './js/auth.js',
-  './js/drive-storage.js',
-  './js/sync-manager.js'
+  './icon-192.png',
+  './icon-512.png'
+];
+
+const CDN_ASSETS = [
+  'https://cdn.tailwindcss.com/3.4.17',
+  'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
+  'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js',
+  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js',
+  'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js',
+  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'
+];
+
+const CACHEABLE_HOSTS = [
+  'cdn.tailwindcss.com',
+  'cdn.jsdelivr.net',
+  'unpkg.com',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com'
+];
+
+const BYPASS_HOSTS = [
+  'accounts.google.com',
+  'www.googleapis.com',
+  'oauth2.googleapis.com'
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
-  );
-  self.skipWaiting();
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    // Cache local core files first
+    await Promise.allSettled(
+      CORE_ASSETS.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => {}))
+    );
+    // Cache external CDN libraries (ignore individual failures so install never blocks)
+    await Promise.allSettled(
+      CDN_ASSETS.map(async (url) => {
+        try {
+          const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
+          if (res && (res.ok || res.type === 'opaque')) {
+            await cache.put(url, res);
+          }
+        } catch (_) {
+          try {
+            const opaque = await fetch(url, { mode: 'no-cors', credentials: 'omit' });
+            if (opaque) await cache.put(url, opaque);
+          } catch (__) {}
+        }
+      })
+    );
+    self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+    );
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  // Jangan cache API Google Drive / OAuth
-  if (request.url.includes('googleapis.com') || request.url.includes('accounts.google.com')) {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (_) {
     return;
   }
-  event.respondWith(
-    caches.match(request).then((cached) => {
+
+  // Always bypass Google OAuth, Google Drive API, and Worker OCR endpoints
+  if (BYPASS_HOSTS.includes(url.hostname) || url.pathname.startsWith('/api/')) {
+    return;
+  }
+
+  // Navigation requests (opening index.html): network-first, fallback to cached index.html
+  if (req.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req);
+        if (fresh && fresh.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put('./index.html', fresh.clone());
+        }
+        return fresh;
+      } catch (_) {
+        const cached = (await caches.match(req)) || (await caches.match('./index.html')) || (await caches.match('./'));
+        if (cached) return cached;
+        return new Response('Offline — buka aplikasi sekali saat online agar tersimpan di perangkat.', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      }
+    })());
+    return;
+  }
+
+  // Same-origin static files & known CDN libraries: cache-first + runtime caching
+  const isSameOrigin = url.origin === self.location.origin;
+  const isKnownCdn = CACHEABLE_HOSTS.includes(url.hostname);
+  if (isSameOrigin || isKnownCdn) {
+    event.respondWith((async () => {
+      const cached = await caches.match(req, { ignoreSearch: false });
       if (cached) return cached;
-      return fetch(request)
-        .then((res) => {
-          if (request.method === 'GET' && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match('./index.html'));
-    })
-  );
+      try {
+        const fresh = await fetch(req);
+        if (fresh && (fresh.ok || fresh.type === 'opaque')) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put(req, fresh.clone());
+        }
+        return fresh;
+      } catch (_) {
+        return new Response('', { status: 504, statusText: 'Offline' });
+      }
+    })());
+  }
 });
