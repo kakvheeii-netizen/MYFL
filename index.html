@@ -4851,6 +4851,9 @@
   <script>
     (function () {
       const GOOGLE_CLIENT_ID = '862702533693-la4ah8beouhnl23sblktsq7f38084gt2.apps.googleusercontent.com';
+      // Tempel URL Cloudflare Worker Auth (contoh: 'https://auth.dompetkuu.workers.dev') agar tidak perlu login ulang tiap 1 jam
+      const AUTH_WORKER_URL = '';
+      const SESSION_TOKEN_KEY = 'dompetku_session_token';
       const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
       const DB_FILENAME = 'app_database.json';
       const DRIVE_API = 'https://www.googleapis.com/drive/v3';
@@ -4942,8 +4945,11 @@
       let accessToken = null;
       let tokenExpiresAt = 0;
       let driveFileId = null;
+      let lastRemoteModifiedTime = 0;
+      let isPulling = false;
       let debounceTimer = null;
       let pendingSync = false;
+      const SESSION_FLAG_KEY = 'dompetku_was_logged_in';
 
       function isSignedIn() {
         return Boolean(accessToken && Date.now() < tokenExpiresAt);
@@ -4990,7 +4996,7 @@
         throw new Error((payload && payload.error && payload.error.message) || ('Drive API Error ' + res.status));
       }
 
-      async function findDatabaseFileId(token) {
+      async function findDatabaseFileMeta(token) {
         const params = new URLSearchParams({
           spaces: 'appDataFolder',
           q: "name = '" + DB_FILENAME + "' and trashed = false",
@@ -5002,17 +5008,23 @@
         });
         if (!res.ok) await handleDriveError(res);
         const data = await res.json();
-        return (data.files && data.files[0]) ? data.files[0].id : null;
+        return (data.files && data.files[0]) ? data.files[0] : null;
+      }
+
+      async function findDatabaseFileId(token) {
+        const meta = await findDatabaseFileMeta(token);
+        return meta ? meta.id : null;
       }
 
       async function readFromDrive(token) {
-        const fid = await findDatabaseFileId(token);
-        if (!fid) return { fileId: null, data: null };
-        const res = await fetch(DRIVE_API + '/files/' + fid + '?alt=media', {
+        const meta = await findDatabaseFileMeta(token);
+        if (!meta) return { fileId: null, modifiedTime: 0, data: null };
+        const res = await fetch(DRIVE_API + '/files/' + meta.id + '?alt=media', {
           headers: { Authorization: 'Bearer ' + token }
         });
         if (!res.ok) await handleDriveError(res);
-        return { fileId: fid, data: await res.json() };
+        const mt = Date.parse(meta.modifiedTime || 0) || 0;
+        return { fileId: meta.id, modifiedTime: mt, data: await res.json() };
       }
 
       async function writeToDrive(token, payloadData) {
@@ -5043,6 +5055,9 @@
         if (!res.ok) await handleDriveError(res);
         const saved = await res.json();
         driveFileId = saved.id || fid;
+        if (saved.modifiedTime) {
+          lastRemoteModifiedTime = Date.parse(saved.modifiedTime) || Date.now();
+        }
         return saved;
       }
 
@@ -5080,6 +5095,17 @@
         const logged = isSignedIn();
 
         if (!logged && !pwa) {
+          let hadSession = false;
+          try { hadSession = localStorage.getItem(SESSION_FLAG_KEY) === '1'; } catch (_) {}
+          if (hadSession) {
+            try { localStorage.removeItem(SESSION_FLAG_KEY); } catch (_) {}
+            await idbClear();
+            if (window.__dompetkuBridge && window.__dompetkuBridge.resetToEmpty) {
+              window.__dompetkuBridge.resetToEmpty();
+            }
+            setSyncUI('Sesi berakhir — Login Google untuk memuat data', 'warning');
+            return;
+          }
           setSyncUI('Mode Sementara — Login Google / Instal Aplikasi', 'warning');
           return;
         }
@@ -5095,8 +5121,9 @@
 
         setSyncUI('Menyinkronkan dengan Drive...', 'syncing');
         try {
-          const { fileId, data: remote } = await readFromDrive(accessToken);
+          const { fileId, modifiedTime, data: remote } = await readFromDrive(accessToken);
           driveFileId = fileId;
+          if (modifiedTime) lastRemoteModifiedTime = modifiedTime;
           const currentLocal = local || (window.__dompetkuBridge ? window.__dompetkuBridge.getState() : null);
 
           if (!remote && currentLocal) {
@@ -5165,13 +5192,101 @@
       };
 
       window.addEventListener('online', () => {
-        if (isSignedIn() && pendingSync && window.__dompetkuBridge) {
-          pushToDrive(window.__dompetkuBridge.getState());
+        if (isSignedIn()) {
+          if (pendingSync && window.__dompetkuBridge) pushToDrive(window.__dompetkuBridge.getState());
+          else pullLatestFromDrive();
         }
       });
       window.addEventListener('offline', () => {
         setSyncUI(isInstalledPWA() ? 'Tersimpan di Perangkat (Offline)' : 'Offline — Data Tidak Tersimpan Permanen', 'offline');
       });
+
+      // --- Persistent OAuth helper (Cloudflare Worker refresh_token) ---
+      let codeClient = null;
+      let isRefreshingAuth = false;
+
+      async function refreshSessionFromWorker() {
+        if (!AUTH_WORKER_URL || !navigator.onLine || isRefreshingAuth) return false;
+        let savedSession = '';
+        try { savedSession = localStorage.getItem(SESSION_TOKEN_KEY) || ''; } catch (_) {}
+        if (!savedSession) return false;
+        isRefreshingAuth = true;
+        try {
+          const res = await fetch(AUTH_WORKER_URL.replace(/\/+$/, '') + '/refresh', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ session_token: savedSession })
+          });
+          if (!res.ok) {
+            if (res.status === 401) {
+              try { localStorage.removeItem(SESSION_TOKEN_KEY); } catch (_) {}
+            }
+            return false;
+          }
+          const tok = await res.json();
+          if (!tok || !tok.access_token) return false;
+          accessToken = tok.access_token;
+          tokenExpiresAt = Date.now() + (Number(tok.expires_in || 3600) * 1000) - 60000;
+          try { localStorage.setItem(SESSION_FLAG_KEY, '1'); } catch (_) {}
+          return true;
+        } catch (_) {
+          return false;
+        } finally {
+          isRefreshingAuth = false;
+        }
+      }
+
+      async function completeLoginSuccess() {
+        try { localStorage.setItem(SESSION_FLAG_KEY, '1'); } catch (_) {}
+        setSyncUI('Terhubung ke Google Drive...', 'syncing');
+        await initSyncOnLoad();
+        if (window.__dompetkuBridge && window.__dompetkuBridge.getState) {
+          const st = window.__dompetkuBridge.getState();
+          if (st && !st.hideBalance) {
+            st.hideBalance = true;
+            window.__dompetkuBridge.applyRemoteState(st);
+          }
+        }
+        window.__dompetkuBridge && window.__dompetkuBridge.showToast('Berhasil masuk! Saldo otomatis disembunyikan.');
+      }
+
+      function ensureCodeClient() {
+        if (codeClient) return true;
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) return false;
+        codeClient = window.google.accounts.oauth2.initCodeClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: DRIVE_SCOPE,
+          ux_mode: 'popup',
+          redirect_uri: 'postmessage',
+          callback: async (resp) => {
+            if (resp.error || !resp.code) {
+              setSyncUI('Login Google dibatalkan / gagal', 'warning');
+              window.__dompetkuBridge && window.__dompetkuBridge.showToast('Login gagal: ' + (resp.error || 'kode kosong'), 'error');
+              return;
+            }
+            setSyncUI('Menyimpan sesi login...', 'syncing');
+            try {
+              const exRes = await fetch(AUTH_WORKER_URL.replace(/\/+$/, '') + '/exchange', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: resp.code })
+              });
+              const tok = await exRes.json();
+              if (!exRes.ok || !tok.access_token) throw new Error(tok.error || ('HTTP ' + exRes.status));
+              accessToken = tok.access_token;
+              tokenExpiresAt = Date.now() + (Number(tok.expires_in || 3600) * 1000) - 60000;
+              if (tok.session_token) {
+                try { localStorage.setItem(SESSION_TOKEN_KEY, tok.session_token); } catch (_) {}
+              }
+              await completeLoginSuccess();
+            } catch (err) {
+              setSyncUI('Gagal masuk via Auth Worker', 'error');
+              window.__dompetkuBridge && window.__dompetkuBridge.showToast('Login gagal: ' + (err.message || err), 'error');
+            }
+          }
+        });
+        return true;
+      }
 
       // --- Init Google Identity Services reliably ---
       function ensureTokenClient() {
@@ -5188,6 +5303,7 @@
             }
             accessToken = resp.access_token;
             tokenExpiresAt = Date.now() + (Number(resp.expires_in || 3600) * 1000) - 60000;
+            try { localStorage.setItem(SESSION_FLAG_KEY, '1'); } catch (_) {}
             setSyncUI('Terhubung ke Google Drive...', 'syncing');
             await initSyncOnLoad();
             // Auto-hide nominal & balance immediately after login for privacy
@@ -5206,6 +5322,15 @@
 
       if (btnIn) {
         btnIn.addEventListener('click', () => {
+          if (AUTH_WORKER_URL) {
+            if (!ensureCodeClient()) {
+              window.__dompetkuBridge && window.__dompetkuBridge.showToast('Sedang memuat layanan Google Login... coba klik lagi dalam 2 detik.', 'info');
+              setTimeout(() => { if (ensureCodeClient()) codeClient.requestCode(); }, 1200);
+              return;
+            }
+            codeClient.requestCode();
+            return;
+          }
           if (!ensureTokenClient()) {
             window.__dompetkuBridge && window.__dompetkuBridge.showToast('Sedang memuat layanan Google Login... coba klik lagi dalam 2 detik.', 'info');
             setTimeout(() => {
@@ -5217,8 +5342,48 @@
         });
       }
 
-      // Pantau kedaluwarsa token (~1 jam) saat tab kembali aktif atau tiap 60 detik
-      function checkTokenValidity() {
+      // Sinkronisasi balik near-realtime dari Google Drive (PC <-> Mobile)
+      async function pullLatestFromDrive() {
+        if (!isSignedIn() || !navigator.onLine || pendingSync || isPulling || document.hidden) return;
+        isPulling = true;
+        try {
+          const meta = await findDatabaseFileMeta(accessToken);
+          if (!meta) return;
+          driveFileId = meta.id;
+          const remoteMt = Date.parse(meta.modifiedTime || 0) || 0;
+          if (remoteMt > 0 && remoteMt <= lastRemoteModifiedTime) return;
+          const res = await fetch(DRIVE_API + '/files/' + meta.id + '?alt=media', {
+            headers: { Authorization: 'Bearer ' + accessToken }
+          });
+          if (!res.ok) await handleDriveError(res);
+          const remote = await res.json();
+          const currentLocal = window.__dompetkuBridge ? window.__dompetkuBridge.getState() : null;
+          const lt = currentLocal ? (Date.parse(currentLocal.last_updated || 0) || 0) : 0;
+          const rt = remote ? (Date.parse(remote.last_updated || 0) || 0) : 0;
+          lastRemoteModifiedTime = remoteMt || rt;
+          if (remote && rt > lt && !pendingSync) {
+            if (isInstalledPWA()) await idbSave(remote);
+            window.__dompetkuBridge && window.__dompetkuBridge.applyRemoteState(remote);
+            setSyncUI('Tersimpan di Drive', 'synced');
+          }
+        } catch (err) {
+          if (err && err.code === 'authExpired') {
+            accessToken = null;
+            tokenExpiresAt = 0;
+            setSyncUI('Sesi Google Habis — Login Ulang', 'warning');
+            window.__dompetkuBridge && window.__dompetkuBridge.showToast(err.message, 'warning');
+          }
+        } finally {
+          isPulling = false;
+        }
+      }
+
+      // Pantau kedaluwarsa token (~1 jam) & sinkronisasi otomatis saat tab aktif atau tiap 20 detik
+      async function checkTokenValidity() {
+        if (AUTH_WORKER_URL && accessToken && (tokenExpiresAt - Date.now() < 180000)) {
+          const ok = await refreshSessionFromWorker();
+          if (ok) return;
+        }
         if (accessToken && Date.now() >= tokenExpiresAt) {
           accessToken = null;
           tokenExpiresAt = 0;
@@ -5227,20 +5392,43 @@
         }
       }
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) checkTokenValidity();
+        if (!document.hidden) {
+          checkTokenValidity();
+          pullLatestFromDrive();
+        }
       });
-      setInterval(checkTokenValidity, 60000);
+      window.addEventListener('focus', () => {
+        checkTokenValidity();
+        pullLatestFromDrive();
+      });
+      setInterval(() => {
+        checkTokenValidity();
+        pullLatestFromDrive();
+      }, 20000);
 
       if (btnOut) {
         btnOut.addEventListener('click', async () => {
           clearTimeout(debounceTimer);
           pendingSync = false;
-          if (accessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
+          let oldSession = '';
+          try { oldSession = localStorage.getItem(SESSION_TOKEN_KEY) || ''; } catch (_) {}
+          if (AUTH_WORKER_URL && (oldSession || accessToken)) {
+            fetch(AUTH_WORKER_URL.replace(/\/+$/, '') + '/logout', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ session_token: oldSession, access_token: accessToken })
+            }).catch(() => {});
+          } else if (accessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
             window.google.accounts.oauth2.revoke(accessToken, () => {});
           }
           accessToken = null;
           tokenExpiresAt = 0;
           driveFileId = null;
+          lastRemoteModifiedTime = 0;
+          try {
+            localStorage.removeItem(SESSION_FLAG_KEY);
+            localStorage.removeItem(SESSION_TOKEN_KEY);
+          } catch (_) {}
           await idbClear();
           if (window.__dompetkuBridge && window.__dompetkuBridge.resetToEmpty) {
             window.__dompetkuBridge.resetToEmpty();
@@ -5290,8 +5478,13 @@
         setSyncUI(isInstalledPWA() ? 'Tersimpan di Perangkat (Offline)' : 'Mode Sementara — Login Google / Instal Aplikasi', isInstalledPWA() ? 'local' : 'warning');
       };
 
-      // Run initial status check immediately!
-      initSyncOnLoad();
+      // Run initial status check (silently restore persistent session via Auth Worker if configured!)
+      (async () => {
+        if (AUTH_WORKER_URL && navigator.onLine) {
+          await refreshSessionFromWorker();
+        }
+        initSyncOnLoad();
+      })();
     })();
   </script>
 </body>
