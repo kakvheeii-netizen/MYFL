@@ -190,16 +190,9 @@
 
       <!-- TAB 1: DASHBOARD -->
       <section id="tab-dashboard" class="space-y-5 animate-fade">
-        <!-- Pengingat Terlambat / H-3 Jatuh Tempo -->
-        <div id="dashboardReminderBanner" class="hidden rounded-2xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/90 dark:bg-rose-950/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div class="flex items-start gap-2.5 min-w-0">
-            <i data-lucide="bell-ring" class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"></i>
-            <p id="dashboardReminderText" class="text-xs font-semibold text-rose-900 dark:text-rose-200 leading-relaxed"></p>
-          </div>
-          <div class="flex flex-wrap gap-1.5 shrink-0">
-            <button id="btnReminderDebts" type="button" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">Cek Utang/Piutang</button>
-            <button id="btnReminderGoals" type="button" class="hidden px-3 py-1.5 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-[11px] font-bold transition">Cek Target</button>
-          </div>
+        <!-- Pengingat Terlambat / H-3 Jatuh Tempo & Anggaran Melebihi Batas -->
+        <div id="dashboardReminderBanner" class="hidden rounded-2xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/90 dark:bg-rose-950/40 px-4 py-3 space-y-1.5">
+          <div id="dashboardReminderList" class="space-y-1.5"></div>
         </div>
         <!-- Total Keseluruhan Saldo Hero Card (myBCA Style) -->
         <div class="rounded-3xl bca-gradient text-white p-5 sm:p-6 shadow-lg shadow-blue-900/20 relative overflow-hidden">
@@ -2049,48 +2042,51 @@
 
       function renderDashboardReminder() {
         const banner = document.getElementById('dashboardReminderBanner');
-        const txt = document.getElementById('dashboardReminderText');
-        const btnD = document.getElementById('btnReminderDebts');
-        const btnG = document.getElementById('btnReminderGoals');
-        if (!banner || !txt) return;
+        const list = document.getElementById('dashboardReminderList');
+        if (!banner || !list) return;
         const todayStr = todayISO();
+        const currentYM = todayStr.slice(0, 7);
         const soonDate = new Date(todayStr + 'T00:00:00');
         soonDate.setDate(soonDate.getDate() + 3);
         const soonStr = `${soonDate.getFullYear()}-${String(soonDate.getMonth() + 1).padStart(2, '0')}-${String(soonDate.getDate()).padStart(2, '0')}`;
 
-        let overdueDebts = 0, soonDebts = 0;
+        let dueDebts = 0;
         (state.debts || []).forEach(d => {
           const rem = getDebtRemaining(d);
           if (rem <= 0 || !d.dueDate) return;
-          if (d.dueDate < todayStr) overdueDebts++;
-          else if (d.dueDate <= soonStr) soonDebts++;
+          if (d.dueDate <= soonStr) dueDebts++;
         });
-        let overdueGoals = 0, soonGoals = 0;
+        let dueGoals = 0;
         (state.goals || []).forEach(g => {
           if (g.saved >= g.target || !g.deadline) return;
-          if (g.deadline < todayStr) overdueGoals++;
-          else if (g.deadline <= soonStr) soonGoals++;
+          if (g.deadline <= soonStr) dueGoals++;
+        });
+        let overBudgets = 0;
+        const monthExpenseTxs = (state.transactions || []).filter(t => t.type === 'expense' && isCashflowTx(t) && (t.date || '').startsWith(currentYM));
+        Object.entries(state.budgets || {}).forEach(([cat, monthlyLimit]) => {
+          const limit = Number(monthlyLimit) || 0;
+          if (limit <= 0) return;
+          const spent = monthExpenseTxs.filter(t => t.category === cat).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+          if (spent > limit) overBudgets++;
         });
 
-        const parts = [];
-        if (overdueDebts > 0) parts.push(`${overdueDebts} utang/piutang terlambat`);
-        if (soonDebts > 0) parts.push(`${soonDebts} utang/piutang jatuh tempo ≤3 hari`);
-        if (overdueGoals > 0) parts.push(`${overdueGoals} target tabungan terlambat`);
-        if (soonGoals > 0) parts.push(`${soonGoals} target tabungan jatuh tempo ≤3 hari`);
+        const rows = [];
+        const dueParts = [];
+        if (dueDebts > 0) dueParts.push(`${dueDebts} utang/piutang`);
+        if (dueGoals > 0) dueParts.push(`${dueGoals} target tabungan`);
+        if (dueParts.length > 0) {
+          rows.push(`<p class="flex items-center gap-2 text-xs font-semibold text-rose-900 dark:text-rose-200 leading-relaxed"><i data-lucide="bell-ring" class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0"></i><span>Jatuh tempo: ${dueParts.join(', ')}</span></p>`);
+        }
+        if (overBudgets > 0) {
+          rows.push(`<p class="flex items-center gap-2 text-xs font-semibold text-rose-900 dark:text-rose-200 leading-relaxed"><i data-lucide="bell-ring" class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0"></i><span>Melebihi batas: ${overBudgets} anggaran</span></p>`);
+        }
 
-        if (parts.length === 0) {
+        if (rows.length === 0) {
+          list.innerHTML = '';
           banner.classList.add('hidden');
           return;
         }
-        txt.textContent = 'Pengingat jatuh tempo: ' + parts.join(' • ') + '.';
-        if (btnD) {
-          btnD.classList.toggle('hidden', overdueDebts + soonDebts === 0);
-          btnD.onclick = () => switchTab('debts');
-        }
-        if (btnG) {
-          btnG.classList.toggle('hidden', overdueGoals + soonGoals === 0);
-          btnG.onclick = () => switchTab('budgets');
-        }
+        list.innerHTML = rows.join('');
         banner.classList.remove('hidden');
       }
 
