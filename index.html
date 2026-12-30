@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DompetKu — Pengatur Keuangan Pribadi (Tema BCA)</title>
+  <title>DompetKu — Pengatur Keuangan Pribadi</title>
   <meta name="theme-color" content="#004e98" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
@@ -190,6 +190,17 @@
 
       <!-- TAB 1: DASHBOARD -->
       <section id="tab-dashboard" class="space-y-5 animate-fade">
+        <!-- Pengingat Terlambat / H-3 Jatuh Tempo -->
+        <div id="dashboardReminderBanner" class="hidden rounded-2xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/90 dark:bg-rose-950/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <i data-lucide="bell-ring" class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"></i>
+            <p id="dashboardReminderText" class="text-xs font-semibold text-rose-900 dark:text-rose-200 leading-relaxed"></p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 shrink-0">
+            <button id="btnReminderDebts" type="button" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">Cek Utang/Piutang</button>
+            <button id="btnReminderGoals" type="button" class="hidden px-3 py-1.5 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-[11px] font-bold transition">Cek Target</button>
+          </div>
+        </div>
         <!-- Total Keseluruhan Saldo Hero Card (myBCA Style) -->
         <div class="rounded-3xl bca-gradient text-white p-5 sm:p-6 shadow-lg shadow-blue-900/20 relative overflow-hidden">
           <div class="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-white/10 pointer-events-none"></div>
@@ -386,7 +397,7 @@
 
               <div class="inline-flex p-1 rounded-xl bg-blue-50 dark:bg-slate-800 text-xs font-semibold">
                 <button type="button" data-tx-mode="month" class="tx-mode-btn px-3 py-1.5 rounded-lg transition">1 Bulan</button>
-                <button type="button" data-tx-mode="range" class="tx-mode-btn px-3 py-1.5 rounded-lg transition">Rentang Tanggal (Maks. 3 Thn)</button>
+                <button type="button" data-tx-mode="range" class="tx-mode-btn px-3 py-1.5 rounded-lg transition">Rentang Tanggal (Maks. 1 Thn)</button>
               </div>
               <input id="txMonthPicker" type="month" aria-label="Pilih bulan histori" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/60 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-bca-500" />
             </div>
@@ -409,7 +420,7 @@
               <span class="font-bold text-bca-800 dark:text-sky-300">Sampai:</span>
               <input id="txEndDate" type="date" aria-label="Tanggal akhir histori" class="px-2.5 py-1.5 text-xs rounded-lg border border-blue-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-bca-500" />
             </div>
-            <p class="text-[11px] text-slate-600 dark:text-slate-400">Rentang pencarian histori dibatasi maksimal <strong>3 tahun</strong>.</p>
+            <p class="text-[11px] text-slate-600 dark:text-slate-400">Rentang pencarian histori dibatasi maksimal <strong>1 tahun</strong>.</p>
           </div>
 
           <!-- Filters -->
@@ -655,7 +666,7 @@
             <input id="txAmount" type="text" inputmode="numeric" data-money="true" min="1" step="any" required placeholder="Contoh: 5.000" class="w-full px-3.5 py-2.5 text-base font-bold tabular-nums rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-bca-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Biaya Admin</label>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Biaya Admin / Pajak</label>
             <input id="txAdminFee" type="text" inputmode="numeric" data-money="true" min="0" step="any" value="0" placeholder="0" class="w-full px-2.5 py-2.5 text-sm font-bold tabular-nums rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-bca-500" />
           </div>
         </div>
@@ -678,7 +689,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Catatan (opsional)</label>
-          <input id="txNote" type="text" maxlength="120" placeholder="Misal: Makan siang di warung" class="w-full px-3 py-2 text-sm rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-bca-500" />
+          <textarea id="txNote" rows="2" maxlength="600" placeholder="Misal: Makan siang / rincian item nota" class="w-full px-3 py-2 text-sm rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-bca-500 resize-y"></textarea>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" data-close="modalTx" class="px-4 py-2 text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
@@ -757,16 +768,35 @@
         </button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto scrollbar-thin">
-        <label id="scanDropZone" class="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl border-2 border-dashed border-blue-300 dark:border-slate-700 bg-bca-50/70 dark:bg-slate-800/40 hover:bg-blue-50 dark:hover:bg-slate-800 cursor-pointer transition text-center">
-          <div class="w-12 h-12 rounded-2xl bg-bca-600 text-white flex items-center justify-center shadow-sm pointer-events-none">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <label id="scanDropZone" class="sm:col-span-2 flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border-2 border-dashed border-blue-300 dark:border-slate-700 bg-bca-50/70 dark:bg-slate-800/40 hover:bg-blue-50 dark:hover:bg-slate-800 cursor-pointer transition text-center">
+            <div class="w-10 h-10 rounded-xl bg-bca-600 text-white flex items-center justify-center shadow-sm pointer-events-none">
+              <i data-lucide="upload" class="w-5 h-5"></i>
+            </div>
+            <div class="pointer-events-none">
+              <p class="text-xs font-bold text-bca-900 dark:text-white">Tarik &amp; Lepas atau Pilih Foto</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400">JPG, PNG, WEBP</p>
+            </div>
+            <input id="scanFileInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="btnOpenLiveCamera" type="button" class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl bg-bca-600 hover:bg-bca-700 text-white shadow-sm transition text-center">
             <i data-lucide="camera" class="w-6 h-6"></i>
+            <span class="text-xs font-bold leading-tight">Buka Kamera Langsung</span>
+          </button>
+        </div>
+
+        <!-- Live Camera Preview -->
+        <div id="scanCameraWrap" class="hidden rounded-2xl overflow-hidden border border-blue-200 dark:border-slate-700 bg-black relative">
+          <video id="scanCameraVideo" autoplay playsinline muted class="w-full max-h-64 object-cover"></video>
+          <div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-3 px-4">
+            <button id="btnCaptureCamera" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-lg inline-flex items-center gap-1.5">
+              <i data-lucide="aperture" class="w-4 h-4"></i> Ambil Foto
+            </button>
+            <button id="btnStopCamera" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-white text-xs font-semibold shadow-lg">
+              Tutup
+            </button>
           </div>
-          <div class="pointer-events-none">
-            <p class="text-sm font-bold text-bca-900 dark:text-white">Tarik &amp; Lepas Foto Nota, atau Klik untuk Pilih</p>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Mendukung Drag &amp; Drop • JPG, PNG, WEBP</p>
-          </div>
-          <input id="scanFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
-        </label>
+        </div>
 
         <div id="scanPreviewWrap" class="hidden rounded-xl overflow-hidden border border-blue-100 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 max-h-48 flex items-center justify-center">
           <img id="scanPreviewImg" alt="Pratinjau nota" class="max-h-48 w-auto object-contain" />
@@ -809,13 +839,17 @@
           </div>
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div>
+              <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Biaya Admin / Pajak (Rp)</label>
+              <input id="scanResAdminFee" type="text" inputmode="numeric" data-money="true" value="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold tabular-nums" />
+            </div>
+            <div>
               <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Tanggal</label>
               <input id="scanResDate" type="date" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
             </div>
-            <div>
-              <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Catatan</label>
-              <input id="scanResNote" type="text" placeholder="Hasil scan nota" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
-            </div>
+          </div>
+          <div class="text-xs">
+            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Rincian Item &amp; Catatan</label>
+            <textarea id="scanResNote" rows="3" maxlength="600" placeholder="Hasil rincian item nota" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 resize-y leading-snug"></textarea>
           </div>
           <details class="text-[11px] text-slate-500 dark:text-slate-400">
             <summary class="cursor-pointer font-semibold">Lihat teks mentah hasil OCR</summary>
@@ -996,7 +1030,7 @@
           <input id="trNote" type="text" maxlength="100" placeholder="Contoh: Top up e-wallet" class="w-full px-3 py-2 text-sm rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800" />
         </div>
         <div class="rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 px-3 py-2 text-[11px] text-bca-800 dark:text-sky-200">
-          Pemindahan dana hanya menggeser saldo antar dompet dan tercatat sebagai <strong>Transfer Masuk</strong> pada histori transaksi.
+          Pemindahan dana hanya menggeser saldo antar dompet dan tercatat sebagai <strong>Pindah Dana</strong> pada histori transaksi.
         </div>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" data-close="modalTransfer" class="px-4 py-2 text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-700">Batal</button>
@@ -1240,12 +1274,10 @@
               <i data-lucide="log-out" class="w-4 h-4"></i> Keluar Akun Google
             </button>
           </div>
-          <button id="btnInstallPwa" type="button" class="w-full py-2.5 px-3 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
+          <a id="btnDownloadApk" href="https://github.com/kakvheeii-netizen/MYFL/releases/download/v0.013/DompetKu.apk" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
             <i data-lucide="smartphone" class="w-4 h-4"></i> Instal Aplikasi (HP / PC)
-          </button>
-          <a id="btnDownloadApk" href="https://github.com/kakvheeii-netizen/MYFL/releases/download/v0.013/DompetKu.apk" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
-            <i data-lucide="download" class="w-4 h-4"></i> Download APK Android
           </a>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">File <code>.apk</code> khusus <strong>Android</strong>. Pengguna <strong>PC (Chrome/Edge)</strong> atau <strong>iPhone (Safari)</strong> dapat menginstal lewat ikon instal / <em>Tambah ke Layar Utama</em> di menu browser.</p>
         </div>
 
         <!-- Tema Terang / Gelap -->
@@ -1312,39 +1344,51 @@
         </div>
       </div>
 
-      <!-- DEDICATED PANDUAN / FAQ SUB-VIEW -->
+      <!-- DEDICATED PANDUAN / FAQ SUB-VIEW (11 TOPIK LENGKAP) -->
       <div id="settingsFaqView" class="hidden p-5 space-y-2.5 overflow-y-auto scrollbar-thin flex-1">
         <details open class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">1. Memulai, Login Google &amp; Sinkronisasi Drive</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Buka <strong>Pengaturan → Masuk dengan Google</strong>. Semua data tersimpan otomatis di folder tersembunyi <code>appDataFolder</code> pada Google Drive pribadimu (<em>Bring Your Own Storage</em>), sehingga aman dipakai lintas PC &amp; HP.</p>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">1. Analogi Alur Sistem Keuangan DompetKu</summary>
+          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Bayangkan <strong>Dompet</strong> seperti <em>amplop uang</em> (BCA, GoPay, Tunai). <strong>Transaksi</strong> adalah keluar-masuk uang asli (gaji, makan, belanja) yang mengurangi/menambah isi amplop. <strong>Pindah Dana</strong> hanya menggeser uang dari satu amplop ke amplop lain (bukan penghasilan/pengeluaran). <strong>Anggaran &amp; Target</strong> adalah batas/celengan rencana. <strong>Utang/Piutang</strong> adalah pinjaman sementara yang mengubah isi amplop secara realtime namun dipisahkan dari statistik Pemasukan/Pengeluaran murni.</p>
         </details>
         <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">2. Cara Mencatat Transaksi &amp; Biaya Admin</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Tekan <strong>Catat Transaksi</strong> di sebelah judul halaman. Isi nominal (otomatis berformat titik ribuan), pilih kategori &amp; dompet, serta isi <strong>Biaya Admin</strong> bila ada. Pada pengeluaran saldo terpotong <em>nominal + admin</em>, pada pemasukan masuk <em>nominal − admin</em>.</p>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">2. Panduan Login Google &amp; Sinkronisasi Drive</summary>
+          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Buka <strong>Pengaturan → Masuk dengan Google</strong> dan setujui izin akses Google Drive. Data disimpan otomatis (<em>auto-save</em> dengan jeda 2,5 detik) ke folder tersembunyi <code>appDataFolder</code> dengan nama file <code>app_database.json</code>. Saldo otomatis disembunyikan saat baru login demi privasi.</p>
         </details>
         <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">3. Mengelola Utang, Piutang &amp; Cicilan</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Pilih tab <strong>Utang / Piutang</strong> di dalam modal Catat Transaksi. <strong>Utang</strong> menambah saldo, <strong>Piutang</strong> mengurangi saldo. Jatuh tempo wajib diisi dan item yang lewat tanggal akan tampil paling atas dengan lencana merah <strong>Terlambat</strong>. Untuk koreksi atau hapus cicilan tertentu, klik tombol <strong>Riwayat</strong> atau <strong>Kelola</strong>.</p>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">3. Panduan Instalasi APK (Android) &amp; PWA (PC/HP)</summary>
+          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Di <strong>Android</strong>, tekan <strong>Pengaturan → Instal Aplikasi (HP / PC)</strong> untuk mengunduh <code>DompetKu.apk</code> lalu instal seperti aplikasi biasa. Di <strong>PC (Chrome/Edge)</strong>, klik ikon instal aplikasi di pojok kanan bar alamat URL. Setiap pembaruan kode di GitHub akan otomatis tampil di aplikasi tanpa instal ulang.</p>
         </details>
         <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">4. Alur Pindah Dana Antar Dompet</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Gunakan tombol <strong>Pindah Dana</strong> untuk memindahkan saldo antar rekening/e-wallet. Transfer tercatat sebagai <strong>Transfer Masuk</strong> di histori dan <strong>tidak memengaruhi</strong> KPI Pemasukan, Pengeluaran, maupun Anggaran (kecuali biaya adminnya bila diisi).</p>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">4. Panduan Mulai Mencatat: Menu Dompet</summary>
+          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Tambahkan semua rekening bank, e-wallet, dan uang tunai di menu <strong>Dompet → Tambah Dompet</strong> beserta saldo awalnya. Tiap dompet baru otomatis mendapat motif biru elegan acak. Saldo awal hanya bisa diisi saat pembuatan baru agar saldo tetap konsisten.</p>
         </details>
         <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">5. Anggaran Proporsional &amp; Target Tabungan</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Batas anggaran minimal adalah <strong>Rp 100</strong> per kategori. Saat memilih <strong>Rentang Tanggal</strong> (maks. 1 tahun), batas anggaran bulanan otomatis dikalikan proporsional dengan jumlah bulan agar persentase tetap akurat.</p>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">5. Panduan Menu Transaksi &amp; Biaya Admin / Pajak</summary>
+          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Klik <strong>Catat Transaksi</strong> di sebelah judul halaman. Isi nominal (format titik otomatis) dan <strong>Biaya Admin / Pajak</strong> bila ada. Histori menampilkan 1 bulan secara bawaan dan bisa dicari dalam rentang tanggal maksimal <strong>1 tahun</strong>.</p>
         </details>
         <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">6. Tips Scan / Foto Nota (OCR)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Tekan <strong>Scan Nota</strong> lalu tarik &amp; lepas (<em>drag &amp; drop</em>) atau unggah foto struk yang terang dan tidak buram. Jika dipakai dari mode edit transaksi, hasil scan akan meminta konfirmasi penggantian agar tidak membuat transaksi ganda.</p>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">6. Panduan Pindah Dana Antar Dompet</summary>
+          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Gunakan tombol <strong>Pindah Dana</strong> di <strong>Ringkasan</strong> atau <strong>Dompet</strong> untuk top-up e-wallet atau tarik tunai. Saldo rekening asal berkurang (termasuk biaya admin jika diisi) dan rekening tujuan bertambah, tercatat sebagai <strong>Pindah Dana</strong> tanpa memengaruhi KPI Pemasukan/Pengeluaran.</p>
         </details>
         <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">7. Rekap PDF/Excel &amp; Pemulihan Data</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Unduh laporan lewat tombol <strong>Rekap</strong>. Format <strong>Excel (.xlsx)</strong> paling disarankan sebagai cadangan karena menyimpan sheet <code>Data_Backup</code> lengkap. Untuk memulihkan, buka <strong>Pengaturan → Pilih File Rekap PDF / Excel</strong>.</p>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">7. Panduan Anggaran &amp; Target Tabungan</summary>
+          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Atur batas belanja per kategori minimal <strong>Rp 100</strong>. Saat memilih <strong>Rentang Tanggal</strong> (maks. 1 tahun), batas otomatis disesuaikan proporsional jumlah bulan. Pada <strong>Target Tabungan</strong>, target yang melewati tenggat waktu otomatis berlabel merah <strong>Terlambat</strong> dan diurutkan paling atas.</p>
         </details>
         <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">8. Privasi Saldo, Logout &amp; Reset Total</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Setelah login Google, nominal &amp; saldo otomatis disembunyikan demi privasi (klik ikon mata di pojok kanan atas untuk membukanya). Saat keluar akun, saldo lokal otomatis dibersihkan ke Rp 0. Gunakan <strong>Hapus Semua Data &amp; Reset</strong> jika ingin menghapus total seluruh cache &amp; backup Drive.</p>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">8. Panduan Utang &amp; Piutang</summary>
+          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Buka <strong>Catat Transaksi → Utang / Piutang</strong>. Jatuh tempo wajib diisi; item lewat tanggal otomatis diberi lencana merah <strong>Terlambat</strong>. Transaksi utang/piutang di Histori terkunci dan dikelola satu pintu lewat tombol <strong>Kelola / Riwayat</strong>.</p>
+        </details>
+        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">9. Panduan Scan Nota &amp; Kamera Langsung</summary>
+          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Klik <strong>Scan Nota</strong> lalu pilih <strong>Buka Kamera Langsung</strong>, tarik &amp; lepas (<em>drag &amp; drop</em>), atau unggah foto struk yang terang dan tegak lurus. Sistem otomatis membaca rincian item (qty &amp; harga), pajak/service charge, serta diskon agar bisa langsung masuk ke catatan.</p>
+        </details>
+        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">10. Panduan Pulihkan Data Backup (PDF / Excel)</summary>
+          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Unduh laporan lewat tombol <strong>Rekap</strong>. Format <strong>Excel (.xlsx)</strong> paling direkomendasikan karena memuat sheet <code>Data_Backup</code> lengkap. Untuk memulihkan, buka <strong>Pengaturan → Pilih File Rekap PDF / Excel</strong>.</p>
+        </details>
+        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">11. Panduan Hapus Semua Data &amp; Reset</summary>
+          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Tombol merah <strong>Reset Aplikasi ke Kondisi Awal</strong> di Pengaturan akan menghapus seluruh data lokal, cache offline, file <code>app_database.json</code> di Drive (jika sedang login), mengeluarkan akun Google, dan mengembalikan saldo ke Rp 0.</p>
         </details>
         <button id="btnFaqBackBottom" type="button" class="w-full mt-2 py-2.5 rounded-xl border border-blue-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-bca-50 text-bca-700 dark:text-sky-300 text-xs font-bold transition">
           ← Kembali ke Pengaturan
@@ -1388,6 +1432,14 @@
         'Tunai': 'from-[#0f766e] to-[#14b8a6]',
         'Investasi': 'from-[#1e40af] to-[#3b82f6]'
       };
+      const WALLET_MOTIFS = [
+        { grad: 'from-[#002c60] via-[#004e98] to-[#0077c8]', overlay: 'background-image: radial-gradient(circle at 88% 18%, rgba(255,255,255,0.18) 0%, transparent 45%);' },
+        { grad: 'from-[#00356b] via-[#005caa] to-[#0284c7]', overlay: 'background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 10px, transparent 10px, transparent 22px);' },
+        { grad: 'from-[#001e42] via-[#004080] to-[#0066ae]', overlay: 'background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px); background-size: 16px 16px;' },
+        { grad: 'from-[#003a75] via-[#0066ae] to-[#0ea5e9]', overlay: 'background-image: linear-gradient(120deg, rgba(255,255,255,0.14) 0%, transparent 40%, rgba(125,211,252,0.16) 100%);' },
+        { grad: 'from-[#002b5c] via-[#00509e] to-[#0369a1]', overlay: 'background-image: linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px); background-size: 24px 24px;' },
+        { grad: 'from-[#004080] via-[#0066ae] to-[#38bdf8]', overlay: 'background-image: radial-gradient(ellipse at 10% 90%, rgba(255,255,255,0.16) 0%, transparent 50%);' }
+      ];
 
       const MONTH_NAMES = [
         'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -1754,7 +1806,7 @@
       let txEndDate = todayISO();
       let budgetStartDate = dateInMonth(selectedYear, selectedMonth, 1);
       let budgetEndDate = todayISO();
-      const MAX_HISTORY_DAYS = 1096;
+      const MAX_HISTORY_DAYS = 366;
       const MAX_BUDGET_DAYS = 366;
       let dashYM = ymKey(selectedYear, selectedMonth);
       let txYM = ymKey(selectedYear, selectedMonth);
@@ -1933,7 +1985,7 @@
       function updateNavUI() {
         const titleMap = {
           dashboard: ['Ringkasan Keuangan', 'Pantau saldo realtime, rekening, serta arus kas pribadimu.'],
-          transactions: ['Jurnal Transaksi Real Time', 'Histori 1 bulan atau rentang tanggal (maks. 3 tahun), filter, edit & rekap.'],
+          transactions: ['Jurnal Transaksi Real Time', 'Histori 1 bulan atau rentang tanggal (maks. 1 tahun), filter, edit & rekap.'],
           budgets: ['Anggaran & Target', 'Atur batas belanja sesuai rentang tanggal dan progres tabungan.'],
           wallets: ['Dompet & Rekening', 'Kelola saldo rekening bank, e-wallet, dan uang tunai.'],
           debts: ['Utang & Piutang', 'Pantau kewajiban utang, tagihan piutang, dan cicilan secara realtime.']
@@ -1985,7 +2037,7 @@
         if (btnCatLbl) btnCatLbl.textContent = `Edit Kategori (${catNames.length})`;
         catSel.innerHTML = `<option value="all">Semua Kategori (${catNames.length})</option>` +
           catNames.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') +
-          `<option value="Transfer Masuk">Transfer Masuk</option>`;
+          `<option value="Transfer Masuk">Pindah Dana</option>`;
         catSel.value = (catNames.includes(prevCat) || prevCat === 'Transfer Masuk') ? prevCat : 'all';
 
         const walSel = document.getElementById('txFilterWallet');
@@ -1995,7 +2047,55 @@
         walSel.value = state.wallets.some(w => w.id === prevWal) ? prevWal : 'all';
       }
 
+      function renderDashboardReminder() {
+        const banner = document.getElementById('dashboardReminderBanner');
+        const txt = document.getElementById('dashboardReminderText');
+        const btnD = document.getElementById('btnReminderDebts');
+        const btnG = document.getElementById('btnReminderGoals');
+        if (!banner || !txt) return;
+        const todayStr = todayISO();
+        const soonDate = new Date(todayStr + 'T00:00:00');
+        soonDate.setDate(soonDate.getDate() + 3);
+        const soonStr = `${soonDate.getFullYear()}-${String(soonDate.getMonth() + 1).padStart(2, '0')}-${String(soonDate.getDate()).padStart(2, '0')}`;
+
+        let overdueDebts = 0, soonDebts = 0;
+        (state.debts || []).forEach(d => {
+          const rem = getDebtRemaining(d);
+          if (rem <= 0 || !d.dueDate) return;
+          if (d.dueDate < todayStr) overdueDebts++;
+          else if (d.dueDate <= soonStr) soonDebts++;
+        });
+        let overdueGoals = 0, soonGoals = 0;
+        (state.goals || []).forEach(g => {
+          if (g.saved >= g.target || !g.deadline) return;
+          if (g.deadline < todayStr) overdueGoals++;
+          else if (g.deadline <= soonStr) soonGoals++;
+        });
+
+        const parts = [];
+        if (overdueDebts > 0) parts.push(`${overdueDebts} utang/piutang terlambat`);
+        if (soonDebts > 0) parts.push(`${soonDebts} utang/piutang jatuh tempo ≤3 hari`);
+        if (overdueGoals > 0) parts.push(`${overdueGoals} target tabungan terlambat`);
+        if (soonGoals > 0) parts.push(`${soonGoals} target tabungan jatuh tempo ≤3 hari`);
+
+        if (parts.length === 0) {
+          banner.classList.add('hidden');
+          return;
+        }
+        txt.textContent = 'Pengingat jatuh tempo: ' + parts.join(' • ') + '.';
+        if (btnD) {
+          btnD.classList.toggle('hidden', overdueDebts + soonDebts === 0);
+          btnD.onclick = () => switchTab('debts');
+        }
+        if (btnG) {
+          btnG.classList.toggle('hidden', overdueGoals + soonGoals === 0);
+          btnG.onclick = () => switchTab('budgets');
+        }
+        banner.classList.remove('hidden');
+      }
+
       function renderDashboard() {
+        renderDashboardReminder();
         const mTxs = getDashboardFilteredTxs();
         // Transfer & Utang/Piutang MUST NOT affect Pemasukan or Pengeluaran KPIs
         const incomeTxs = mTxs.filter(t => t.type === 'income' && isCashflowTx(t));
@@ -2113,7 +2213,7 @@
                     <i data-lucide="${iconName}" class="w-4 h-4"></i>
                   </div>
                   <div class="min-w-0">
-                    <p class="text-sm font-bold truncate">${escapeHtml(isTr ? 'Transfer Masuk' : tx.category)}</p>
+                    <p class="text-sm font-bold truncate">${escapeHtml(isTr ? 'Pindah Dana' : tx.category)}</p>
                     <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(subLabel)} • ${formatDateID(tx.date)}</p>
                   </div>
                 </div>
@@ -2320,7 +2420,7 @@
               ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 dark:bg-sky-950/60 text-bca-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">${escapeHtml(tx.fromWalletId ? `${getWalletName(tx.fromWalletId)} → ` : '')}${escapeHtml(getWalletName(tx.walletId))}</span>`
               : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-bca-50 dark:bg-slate-800 text-bca-800 dark:text-slate-300">${escapeHtml(getWalletName(tx.walletId))}</span>`;
             const catLabel = isTr
-              ? `<span class="inline-flex items-center gap-1 text-bca-700 dark:text-sky-300 font-bold"><i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i> Transfer Masuk</span>`
+              ? `<span class="inline-flex items-center gap-1 text-bca-700 dark:text-sky-300 font-bold"><i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i> Pindah Dana</span>`
               : `<div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-sm">${escapeHtml(tx.category)}</span>${tx.debtId ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 dark:bg-blue-950/60 text-bca-700 dark:text-sky-300 border border-blue-200 dark:border-blue-800">${tx.debtRole === 'payment' ? 'Cicilan' : 'Utang/Piutang'}</span>` : ''}</div>`;
             return `
               <tr class="hover:bg-bca-50/50 dark:hover:bg-slate-800/40 transition">
@@ -2413,13 +2513,26 @@
         if (!state.goals.length) {
           goalsGrid.innerHTML = `<div class="col-span-full py-8 text-center text-sm text-slate-400 border border-dashed border-blue-200 dark:border-slate-700 rounded-2xl">Belum ada target tabungan.</div>`;
         } else {
-          goalsGrid.innerHTML = state.goals.map(g => {
+          const todayGoalStr = todayISO();
+          const isGoalOverdue = g => g.saved < g.target && g.deadline && g.deadline < todayGoalStr;
+          const sortedGoals = [...state.goals].sort((a, b) => {
+            const oa = isGoalOverdue(a) ? 0 : 1;
+            const ob = isGoalOverdue(b) ? 0 : 1;
+            if (oa !== ob) return oa - ob;
+            return (a.deadline || '9999-12-31').localeCompare(b.deadline || '9999-12-31');
+          });
+          goalsGrid.innerHTML = sortedGoals.map(g => {
             const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
             const done = g.saved >= g.target;
+            const overdue = isGoalOverdue(g);
             return `
-              <div class="rounded-2xl border border-blue-100 dark:border-slate-800 p-4 bg-bca-50/40 dark:bg-slate-800/30 space-y-3 flex flex-col">
+              <div class="rounded-2xl border ${overdue ? 'border-rose-400 dark:border-rose-700 ring-1 ring-rose-200 dark:ring-rose-900/50' : 'border-blue-100 dark:border-slate-800'} p-4 bg-bca-50/40 dark:bg-slate-800/30 space-y-3 flex flex-col">
                 <div class="flex items-start justify-between gap-2">
                   <div>
+                    <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                      ${overdue ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-600 text-white">Terlambat</span>` : ''}
+                      ${done ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-600 text-white">Tercapai</span>` : ''}
+                    </div>
                     <h4 class="font-bold text-sm text-bca-900 dark:text-white">${escapeHtml(g.name)}</h4>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400">${g.deadline ? `Target: ${formatDateID(g.deadline)}` : 'Tanpa tenggat waktu'}</p>
                   </div>
@@ -2453,13 +2566,15 @@
           grid.innerHTML = `<div class="col-span-full py-10 text-center text-sm text-slate-400">Belum ada dompet.</div>`;
           return;
         }
-        grid.innerHTML = state.wallets.map(w => {
+        grid.innerHTML = state.wallets.map((w, idx) => {
           const bal = getWalletBalance(w.id);
-          const grad = WALLET_COLORS[w.type] || WALLET_COLORS['Bank'];
+          const motifIdx = typeof w.motifIndex === 'number' ? w.motifIndex % WALLET_MOTIFS.length : idx % WALLET_MOTIFS.length;
+          const motif = WALLET_MOTIFS[motifIdx] || WALLET_MOTIFS[0];
 
           return `
-            <div class="rounded-2xl p-5 text-white bg-gradient-to-br ${grad} shadow-md flex flex-col justify-between min-h-[160px] relative overflow-hidden">
-              <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10"></div>
+            <div class="rounded-2xl p-5 text-white bg-gradient-to-br ${motif.grad} shadow-md flex flex-col justify-between min-h-[150px] relative overflow-hidden">
+              <div class="absolute inset-0 pointer-events-none" style="${motif.overlay}"></div>
+              <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10 pointer-events-none"></div>
               <div class="flex items-start justify-between relative z-10">
                 <div>
                   <span class="text-[11px] font-bold uppercase tracking-wider text-sky-100/90">${escapeHtml(w.type)}</span>
@@ -2738,6 +2853,7 @@
           if (prefill.category) populateTxCategoryOptions(currentTxType, prefill.category);
           if (prefill.walletId) document.getElementById('txWallet').value = prefill.walletId;
           setMoneyInputValue('txAmount', prefill.amount || editTx.amount);
+          setMoneyInputValue('txAdminFee', prefill.adminFee ?? editTx.adminFee ?? 0);
           document.getElementById('txDate').value = prefill.date || editTx.date;
           document.getElementById('txNote').value = prefill.note || editTx.note || '';
         } else if (editTx) {
@@ -2757,6 +2873,7 @@
           if (prefill.category) populateTxCategoryOptions(currentTxType, prefill.category);
           if (prefill.walletId) document.getElementById('txWallet').value = prefill.walletId;
           setMoneyInputValue('txAmount', prefill.amount || 0);
+          setMoneyInputValue('txAdminFee', prefill.adminFee || 0);
           document.getElementById('txDate').value = prefill.date || todayISO();
           document.getElementById('txNote').value = prefill.note || '';
         } else {
@@ -2849,7 +2966,8 @@
           <div class="flex justify-between"><span>Periode:</span><strong>${formatDateID(start)} – ${formatDateID(end)}</strong></div>
           <div class="flex justify-between"><span>Jumlah Transaksi:</span><strong>${txs.length} data (${tr} pindah dana)</strong></div>
           <div class="flex justify-between"><span>Total Pemasukan:</span><strong class="text-emerald-600 dark:text-emerald-400">${formatIDR(inc)}</strong></div>
-          <div class="flex justify-between"><span>Total Pengeluaran:</span><strong class="text-rose-600 dark:text-rose-400">${formatIDR(exp)}</strong></div>
+          <div class="flex justify-between"><span>Total Biaya Admin / Pajak:</span><strong class="text-slate-700 dark:text-slate-200">${formatIDR(feeSum)}</strong></div>
+          <div class="flex justify-between"><span>Total Pengeluaran (incl. admin):</span><strong class="text-rose-600 dark:text-rose-400">${formatIDR(exp)}</strong></div>
           <div class="flex justify-between pt-1.5 border-t border-blue-200 dark:border-slate-700"><span>Arus Kas Bersih:</span><strong class="${inc - exp >= 0 ? 'text-bca-700 dark:text-sky-300' : 'text-rose-600'}">${formatIDR(inc - exp)}</strong></div>
         `;
       }
@@ -2884,9 +3002,9 @@
           const wsSum = XLSX.utils.aoa_to_sheet(summaryRows);
           XLSX.utils.book_append_sheet(wb, wsSum, 'Ringkasan');
 
-          const dataRows = [['Tanggal', 'Jenis', 'Kategori', 'Dompet / Alur', 'Nominal (Rp)', 'Biaya Admin (Rp)', 'Catatan']];
+          const dataRows = [['Tanggal', 'Jenis', 'Kategori', 'Dompet / Alur', 'Nominal (Rp)', 'Biaya Admin / Pajak (Rp)', 'Catatan']];
           for (const t of txs) {
-            const jenis = t.type === 'income' ? 'Pemasukan' : t.type === 'expense' ? 'Pengeluaran' : 'Transfer Masuk';
+            const jenis = t.type === 'income' ? 'Pemasukan' : t.type === 'expense' ? 'Pengeluaran' : 'Pindah Dana';
             const dompet = t.type === 'transfer' && t.fromWalletId
               ? `${getWalletName(t.fromWalletId)} -> ${getWalletName(t.walletId)}`
               : getWalletName(t.walletId);
@@ -2921,7 +3039,25 @@
         }
       }
 
-      function exportRecapPdf() {
+      function loadAppIconDataUrl() {
+        return new Promise(resolve => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            try {
+              const c = document.createElement('canvas');
+              c.width = img.naturalWidth || 192;
+              c.height = img.naturalHeight || 192;
+              c.getContext('2d').drawImage(img, 0, 0);
+              resolve(c.toDataURL('image/png'));
+            } catch (_) { resolve(null); }
+          };
+          img.onerror = () => resolve(null);
+          img.src = './icon-192.png';
+        });
+      }
+
+      async function exportRecapPdf() {
         const start = document.getElementById('recapStartDate').value;
         const end = document.getElementById('recapEndDate').value;
         const txs = getTransactionsInRange(start, end).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
@@ -2933,6 +3069,7 @@
           showToast('Library PDF belum termuat. Coba muat ulang halaman.', 'error');
           return;
         }
+        const iconDataUrl = await loadAppIconDataUrl();
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
         try {
@@ -2946,39 +3083,64 @@
             keywords: `DOMPETKU_BACKUP_B64:${b64}:END_DOMPETKU`
           });
         } catch (err) { /* ignore metadata encoding error */ }
-        doc.setFillColor(0, 61, 121);
-        doc.rect(0, 0, 595, 76, 'F');
-        doc.setTextColor(255, 255, 255);
-        doc.setFontSize(18);
-        doc.setFont('helvetica', 'bold');
-        doc.text('DompetKu — Rekap Histori Keuangan', 40, 36);
-        doc.setFontSize(10);
-        doc.setFont('helvetica', 'normal');
-        doc.text(`Periode: ${formatDateID(start)} s/d ${formatDateID(end)}`, 40, 56);
 
+        doc.setFillColor(0, 53, 107);
+        doc.rect(0, 0, 595, 76, 'F');
+        let textX = 40;
+        if (iconDataUrl) {
+          try {
+            doc.addImage(iconDataUrl, 'PNG', 36, 17, 42, 42);
+            textX = 90;
+          } catch (_) {}
+        }
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(16);
+        doc.setFont('helvetica', 'bold');
+        doc.text('DompetKu — Rekap Histori Keuangan', textX, 36);
+        doc.setFontSize(9.5);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Periode: ${formatDateID(start)} s/d ${formatDateID(end)}`, textX, 54);
+
+        // Summary box (2 rows cleanly spaced, zero overflow)
+        doc.setFillColor(240, 247, 255);
+        doc.roundedRect(36, 90, 523, 44, 6, 6, 'F');
         doc.setTextColor(15, 23, 42);
-        doc.setFontSize(10);
-        doc.text(`Total Pemasukan: ${formatIDR(inc)}`, 40, 102);
-        doc.text(`Total Pengeluaran: ${formatIDR(exp)}`, 210, 102);
-        doc.text(`Arus Kas Bersih: ${formatIDR(inc - exp)}`, 390, 102);
+        doc.setFontSize(8.5);
+        doc.setFont('helvetica', 'bold');
+        doc.text(`Total Pemasukan: ${formatIDR(inc)}`, 48, 108);
+        doc.text(`Total Pengeluaran: ${formatIDR(exp)}`, 230, 108);
+        doc.text(`Total Biaya Admin / Pajak: ${formatIDR(feeSum)}`, 48, 124);
+        doc.text(`Arus Kas Bersih: ${formatIDR(inc - exp)}`, 230, 124);
+        doc.text(`Saldo Saat Ini: ${formatIDR(getTotalBalance())}`, 410, 116);
 
         const body = txs.map(t => [
           formatDateID(t.date),
-          t.type === 'income' ? 'Pemasukan' : t.type === 'expense' ? 'Pengeluaran' : 'Transfer Masuk',
-          t.category,
+          t.type === 'income' ? 'Masuk' : t.type === 'expense' ? 'Keluar' : 'Transfer',
+          t.category || '-',
           t.type === 'transfer' && t.fromWalletId ? `${getWalletName(t.fromWalletId)} -> ${getWalletName(t.walletId)}` : getWalletName(t.walletId),
           formatIDR(t.amount),
+          Number(t.adminFee) > 0 ? formatIDR(t.adminFee) : '-',
           t.note || '-'
         ]);
 
         doc.autoTable({
-          startY: 120,
-          head: [['Tanggal', 'Jenis', 'Kategori', 'Dompet', 'Nominal', 'Catatan']],
+          startY: 148,
+          margin: { left: 36, right: 36 },
+          tableWidth: 523,
+          head: [['Tanggal', 'Jenis', 'Kategori', 'Dompet', 'Nominal', 'Admin', 'Rincian / Catatan']],
           body,
-          styles: { fontSize: 8.5, cellPadding: 5 },
-          headStyles: { fillColor: [0, 102, 174], textColor: 255, fontStyle: 'bold' },
-          alternateRowStyles: { fillColor: [240, 247, 255] },
-          columnStyles: { 4: { halign: 'right' } }
+          styles: { fontSize: 7.2, cellPadding: 3.5, overflow: 'linebreak', valign: 'top' },
+          headStyles: { fillColor: [0, 102, 174], textColor: 255, fontStyle: 'bold', fontSize: 7.5 },
+          alternateRowStyles: { fillColor: [244, 249, 255] },
+          columnStyles: {
+            0: { cellWidth: 56 },
+            1: { cellWidth: 44 },
+            2: { cellWidth: 74 },
+            3: { cellWidth: 76 },
+            4: { cellWidth: 66, halign: 'right' },
+            5: { cellWidth: 52, halign: 'right' },
+            6: { cellWidth: 155 }
+          }
         });
 
         doc.save(`rekap-dompetku-${start}_sd_${end}.pdf`);
@@ -2989,8 +3151,21 @@
       let lastScanPreviewUrl = null;
       let activeScanToken = 0;
 
+      let activeCameraStream = null;
+      function stopLiveCamera() {
+        if (activeCameraStream) {
+          activeCameraStream.getTracks().forEach(t => t.stop());
+          activeCameraStream = null;
+        }
+        const vid = document.getElementById('scanCameraVideo');
+        if (vid) vid.srcObject = null;
+        const wrap = document.getElementById('scanCameraWrap');
+        if (wrap) wrap.classList.add('hidden');
+      }
+
       function resetScanModal() {
         activeScanToken++;
+        stopLiveCamera();
         if (lastScanPreviewUrl) {
           try { URL.revokeObjectURL(lastScanPreviewUrl); } catch (e) {}
           lastScanPreviewUrl = null;
@@ -3053,48 +3228,125 @@
         });
       }
 
+      function cleanReceiptLine(line) {
+        return String(line || '')
+          .replace(/[@#$~^|©®™*`]+/g, ' ')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      }
+
       function parseReceiptText(raw) {
         const text = raw || '';
         const lower = text.toLowerCase();
-        const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
+        const rawLines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
 
-        // 1. Detect Nominal accurately (handles Rp 50.000, Rp50.000,00, 50,000.00, ignores phone/date-like numbers)
         const parseMoneyToken = str => {
-          const clean = str.replace(/rp\.?/gi, '').replace(/\s+/g, '');
-          // Strip trailing decimal cents like ,00 or .00
+          const clean = str.replace(/rp\.?/gi, '').replace(/\s+/g, '').replace(/@/g, '');
           const noCents = clean.replace(/[.,]00$/, '');
           const digits = noCents.replace(/[^\d]/g, '');
           const n = Number(digits);
-          return (n >= 500 && n <= 999999999) ? n : 0;
+          return (n >= 1 && n <= 999999999) ? n : 0;
         };
-        const extractNumbers = str => {
-          if (/telp|tlp|phone|hp|wa\b|npwp|id transaksi|no\.\s*ref/i.test(str)) return [];
-          const matches = str.match(/(?:rp\.?\s*)?\d{1,3}(?:[.,]\d{3})+(?:[.,]00)?|\brp\.?\s*\d{4,9}\b/gi) || [];
-          return matches.map(parseMoneyToken).filter(Boolean);
+        const extractMoneyAll = str => {
+          if (/telp|tlp|phone|hp|wa\b|npwp|kode\s*struk|no\.\s*order|instagram|email|ver\./i.test(str)) return [];
+          const matches = str.match(/(?:rp\.?\s*)?\d{1,3}(?:[.,]\d{3})+(?:[.,]00)?|\brp\.?\s*\d{3,9}\b/gi) || [];
+          return matches.map(parseMoneyToken).filter(n => n >= 100);
         };
 
-        const grandLines = lines.filter(l => /grand\s*total|total\s*bayar|total\s*belanja|total\s*tagihan|jumlah\s*bayar|\btotal\b/i.test(l) && !/subtotal|sub\s*total|kembalian|kembali|change|hemat|diskon/i.test(l));
-        const fallbackLines = lines.filter(l => /jumlah|bayar|tagihan|nominal|amount|debit|kredit/i.test(l) && !/kembalian|kembali|change/i.test(l));
-        let amount = 0;
-        const gNums = grandLines.flatMap(extractNumbers);
-        const fNums = fallbackLines.flatMap(extractNumbers);
-        if (gNums.length) amount = Math.max(...gNums);
-        else if (fNums.length) amount = Math.max(...fNums);
-        else {
-          const allNums = lines.flatMap(extractNumbers);
-          if (allNums.length) amount = Math.max(...allNums);
+        // 1. Parse Subtotal, Total, Service Charge, PPN/VAT, Pembulatan, Diskon
+        let total = 0, subtotal = 0, serviceCharge = 0, ppnTax = 0, rounding = 0, totalDiscount = 0;
+        const taxIncludedHint = /sudah\s*termasuk\s*ppn|termasuk\s*ppn|dpp|vat\s*base|include\s*tax/i.test(lower);
+
+        for (const l of rawLines) {
+          const ll = l.toLowerCase();
+          const nums = extractMoneyAll(l);
+          const smallTail = l.match(/(\d{1,3})\s*$/);
+
+          if (/subtotal|sub\s*total/i.test(ll) && nums.length) {
+            subtotal = Math.max(subtotal, ...nums);
+          } else if (/service\s*charge/i.test(ll) && nums.length) {
+            serviceCharge += Math.max(...nums);
+          } else if (/\bppn\b|vat\s*amount|\bpajak\b|\btax\b/i.test(ll) && !/base|termasuk|sudah/i.test(ll) && nums.length) {
+            ppnTax += Math.max(...nums);
+          } else if (/pembulatan|rounding/i.test(ll)) {
+            if (nums.length) rounding += nums[nums.length - 1];
+            else if (smallTail) rounding += Number(smallTail[1]) || 0;
+          } else if (/total\s*saving|hemat|total\s*diskon/i.test(ll) && nums.length) {
+            totalDiscount = Math.max(totalDiscount, ...nums);
+          } else if (/(grand\s*total|total\s*sales|total\s*bayar|total\s*belanja|total\s*tagihan|total\s*\(rp\)|^total\b)/i.test(ll) && !/subtotal|sub\s*total|saving|kembalian|kembali|change|cash/i.test(ll) && nums.length) {
+            total = Math.max(total, ...nums);
+          }
+        }
+        if (!total) {
+          const allNums = rawLines.flatMap(extractMoneyAll);
+          if (allNums.length) total = Math.max(...allNums);
         }
 
-        // 2. Detect Type
+        // Determine amount vs adminFee (avoid double counting when PPN is already included!)
+        let adminFee = 0;
+        let amount = total;
+        const extraFees = serviceCharge + ppnTax + rounding;
+        if (!taxIncludedHint && subtotal > 0 && extraFees > 0 && Math.abs((subtotal + extraFees) - total) <= 500) {
+          // Example: Rustic Market (Subtotal 162.768 + Service 8.138 + PPN 17.091 + Pembulatan 3 = Total 188.000)
+          amount = subtotal;
+          adminFee = extraFees;
+        } else if (!taxIncludedHint && serviceCharge > 0) {
+          amount = Math.max(0, total - serviceCharge);
+          adminFee = serviceCharge;
+        }
+
+        // 2. Parse Multi-Item Details (supports all 3 real receipt patterns!)
+        const items = [];
+        for (let i = 0; i < rawLines.length; i++) {
+          const cur = rawLines[i];
+          const next = rawLines[i + 1] || '';
+
+          // Skip metadata/footer/summary lines
+          if (/^(subtotal|sub\s*total|total|cash|tunai|change|kembalian|kembali|service|ppn|vat|dpp|pembulatan|purchase|npwp|tanggal|kasir|tamu|no\.|kode|email|wa\s|insta|pos\s|download|thank|bkp|item\s*name|dine\s*in|take\s*away)/i.test(cur)) continue;
+
+          // Pattern A (Rustic Market): line i = item name, line i+1 = "1 x @51.082   51.082"
+          const pA = next.match(/^(\d+)\s*[xX*]\s*@?([\d.,]+)(?:\s+([\d.,]+))?/);
+          if (pA && /[a-zA-Z]{2,}/.test(cur)) {
+            const qty = Number(pA[1]) || 1;
+            const lineTotal = parseMoneyToken(pA[3] || pA[2]);
+            const cleanName = cleanReceiptLine(cur);
+            if (cleanName && lineTotal >= 100) {
+              items.push(`${cleanName} ${qty}x ${formatIDR(lineTotal)}`);
+              i++;
+              continue;
+            }
+          }
+
+          // Pattern B (Circle K / Guardian): single line "ULTRA MILK 1 7,000 7,000" or "3129509 MNGS JGMN 1 16.500"
+          const pB = cur.match(/^(?:\d{5,}\s+)?([A-Za-z][A-Za-z0-9\s\/\-\.]+?)\s+(\d{1,2})\s+([\d.,]{3,})(?:\s+([\d.,]{3,}))?$/);
+          if (pB) {
+            const cleanName = cleanReceiptLine(pB[1]);
+            const qty = Number(pB[2]) || 1;
+            const lineTotal = parseMoneyToken(pB[4] || pB[3]);
+            if (cleanName && lineTotal >= 100 && !/desember|januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november/i.test(cleanName)) {
+              let itemStr = `${cleanName} ${qty}x ${formatIDR(lineTotal)}`;
+              // Check if next line has negative discount like "-5.500"
+              const discMatch = next.match(/-\s*([\d.,]{3,})/);
+              if (discMatch) {
+                const disc = parseMoneyToken(discMatch[1]);
+                if (disc > 0) itemStr += ` (disc -${formatIDR(disc)})`;
+              }
+              items.push(itemStr);
+              continue;
+            }
+          }
+        }
+
+        // 3. Detect Type
         const isIncome = /gaji|payroll|bonus|transfer\s*masuk|dana\s*masuk|kredit\s*masuk|berhasil\s*diterima|cashback|dividen|refund/i.test(lower);
         const type = isIncome ? 'income' : 'expense';
 
-        // 3. Detect Category (broad Indonesian receipt vocabulary)
+        // 4. Detect Category
         const rules = [
-          { kw: /makan|minum|kopi|coffee|resto|warung|cafe|bakery|indomaret|alfamart|alfamidi|superindo|hypermart|supermarket|mart|ayam|nasi|bakso|mie|teh|pizza|burger|starbucks|fore|kopi\s*kenangan|mcd|kfc|hokben/i, cat: 'Makanan & Minuman' },
+          { kw: /makan|minum|kopi|coffee|resto|warung|cafe|bakery|indomaret|alfamart|alfamidi|circle\s*k|circleka|superindo|hypermart|supermarket|mart|milk|chicken|katsu|sangria|parmigiana|ayam|nasi|bakso|mie|teh|pizza|burger|starbucks|fore|mcd|kfc|hokben|rustic/i, cat: 'Makanan & Minuman' },
           { kw: /bensin|pertamina|pertalite|pertamax|shell|spbu|grab|gojek|ojol|parkir|tol|kereta|kai|pesawat|tiket|bus|taxi|bluebird|transport/i, cat: 'Transportasi' },
           { kw: /pln|listrik|pdam|air|indihome|wifi|telkom|telkomsel|xl|indosat|tri|smartfren|bpjs|pulsa|paket\s*data|token|tagihan|internet|biznet/i, cat: 'Tagihan & Utilitas' },
-          { kw: /apotek|kimia\s*farma|k24|klinik|rumah\s*sakit|dokter|obat|vitamin|laboratorium|sehat|kesehatan|medis|halodoc/i, cat: 'Kesehatan' },
+          { kw: /apotek|kimia\s*farma|guardian|k24|klinik|rumah\s*sakit|dokter|obat|vitamin|soap|pwdr|laboratorium|sehat|kesehatan|medis|halodoc/i, cat: 'Kesehatan' },
           { kw: /shopee|tokopedia|lazada|blibli|mall|baju|sepatu|belanja|uniqlo|zara|store|outlet|mr\.?\s*diy|miniso|ikea|ace\s*hardware/i, cat: 'Belanja' },
           { kw: /bioskop|cinema|xxi|cgv|netflix|spotify|game|hiburan|wisata|hotel|tiket\.com|traveloka|karaoke/i, cat: 'Hiburan' },
           { kw: /kuliah|sekolah|kursus|buku|gramedia|spp|pendidikan|les|udemy/i, cat: 'Pendidikan' },
@@ -3108,7 +3360,7 @@
           if (r.kw.test(lower) && availableNames.includes(r.cat)) { category = r.cat; break; }
         }
 
-        // 4. Detect Wallet
+        // 5. Detect Wallet
         let walletId = state.wallets[0] ? state.wallets[0].id : '';
         for (const w of state.wallets) {
           if (lower.includes(w.name.toLowerCase())) { walletId = w.id; break; }
@@ -3122,7 +3374,7 @@
           [/mandiri|livin/i, /mandiri/i],
           [/\bbri\b|brimo/i, /bri/i],
           [/\bbni\b/i, /bni/i],
-          [/tunai|cash/i, /tunai|cash/i]
+          [/\bcash\b|tunai/i, /tunai|cash/i]
         ];
         for (const [textRe, nameRe] of walletHints) {
           if (textRe.test(lower)) {
@@ -3131,23 +3383,34 @@
           }
         }
 
-        // 5. Detect Date (supports DD/MM/YYYY, YYYY-MM-DD, and Indonesian month names like 28 Des 2026)
+        // 6. Detect Date (supports DD/MM/YY, DD/MM/YYYY, YYYY-MM-DD, and Indonesian month names)
         let date = todayISO();
         const ymD = text.match(/(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-        const dmY = text.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/);
+        const dmY4 = text.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/);
+        const dmY2 = text.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})\b/);
         const idMonthMap = { jan:1, januari:1, feb:2, februari:2, mar:3, maret:3, apr:4, april:4, mei:5, jun:6, juni:6, jul:7, juli:7, agu:8, agt:8, agustus:8, sep:9, sept:9, september:9, okt:10, oktober:10, nov:11, november:11, des:12, desember:12 };
         const idMatch = lower.match(/(\d{1,2})\s+(jan(?:uari)?|feb(?:ruari)?|mar(?:et)?|apr(?:il)?|mei|jun(?:i)?|jul(?:i)?|agu(?:stus)?|agt|sep(?:t(?:ember)?)?|okt(?:ober)?|nov(?:ember)?|des(?:ember)?)\s+(20\d{2})/);
         if (ymD) date = `${ymD[1]}-${String(ymD[2]).padStart(2, '0')}-${String(ymD[3]).padStart(2, '0')}`;
-        else if (dmY) date = `${dmY[3]}-${String(dmY[2]).padStart(2, '0')}-${String(dmY[1]).padStart(2, '0')}`;
-        else if (idMatch && idMonthMap[idMatch[2]]) {
-          date = `${idMatch[3]}-${String(idMonthMap[idMatch[2]]).padStart(2, '0')}-${String(idMatch[1]).padStart(2, '0')}`;
-        }
+        else if (dmY4) date = `${dmY4[3]}-${String(dmY4[2]).padStart(2, '0')}-${String(dmY4[1]).padStart(2, '0')}`;
+        else if (dmY2) date = `20${dmY2[3]}-${String(dmY2[2]).padStart(2, '0')}-${String(dmY2[1]).padStart(2, '0')}`;
+        else if (idMatch && idMonthMap[idMatch[2]]) date = `${idMatch[3]}-${String(idMonthMap[idMatch[2]]).padStart(2, '0')}-${String(idMatch[1]).padStart(2, '0')}`;
 
-        // 6. Pick clean merchant/note line (skip punctuation/tiny lines)
-        const merchantLine = lines.find(l => /[a-zA-Z]{3,}/.test(l) && !/^[-=_*]+$/.test(l) && !/struk|receipt|selamat|terima\s*kasih/i.test(l));
-        const note = (merchantLine || 'Scan nota').trim().slice(0, 60);
+        // 7. Build clean detailed note (merchant + all items + fees/tax + discount)
+        const merchantLine = rawLines
+          .map(cleanReceiptLine)
+          .find(l => /[a-zA-Z]{3,}/.test(l) && !/npwp|jl\.|jalan|gedung|lantai|provinsi|struk|receipt|order|tanggal|kasir|tamu|selamat|terima/i.test(l));
+        const parts = [];
+        if (merchantLine) parts.push(merchantLine.slice(0, 40));
+        if (items.length) parts.push(items.join(', '));
+        const feeDetails = [];
+        if (serviceCharge > 0) feeDetails.push(`Service ${formatIDR(serviceCharge)}`);
+        if (ppnTax > 0) feeDetails.push(`${taxIncludedHint ? 'incl. ' : ''}PPN ${formatIDR(ppnTax)}`);
+        if (rounding > 0) feeDetails.push(`Pembulatan ${formatIDR(rounding)}`);
+        if (totalDiscount > 0) feeDetails.push(`Diskon -${formatIDR(totalDiscount)}`);
+        if (feeDetails.length) parts.push(`[${feeDetails.join(', ')}]`);
 
-        return { amount, type, category, walletId, date, note };
+        const note = (parts.join(' • ') || 'Scan nota').slice(0, 600);
+        return { amount, adminFee, type, category, walletId, date, note };
       }
 
       async function handleScanFile(file) {
@@ -3196,7 +3459,8 @@
         document.getElementById('scanStatusText').textContent = 'Selesai dibaca!';
 
         const parsed = parseReceiptText(rawText);
-        document.getElementById('scanResAmount').value = parsed.amount || '';
+        setMoneyInputValue('scanResAmount', parsed.amount || 0);
+        setMoneyInputValue('scanResAdminFee', parsed.adminFee || 0);
         document.getElementById('scanResType').value = parsed.type;
         document.getElementById('scanResCategory').value = parsed.category;
         document.getElementById('scanResWallet').value = parsed.walletId;
@@ -3329,7 +3593,8 @@
 
       document.getElementById('btnApplyScan').addEventListener('click', () => {
         const prefill = {
-          amount: Number(document.getElementById('scanResAmount').value) || '',
+          amount: parseMoneyInput(document.getElementById('scanResAmount').value) || '',
+          adminFee: parseMoneyInput(document.getElementById('scanResAdminFee').value) || 0,
           type: document.getElementById('scanResType').value,
           category: document.getElementById('scanResCategory').value,
           walletId: document.getElementById('scanResWallet').value,
@@ -3382,13 +3647,13 @@
       document.getElementById('txStartDate').addEventListener('change', e => {
         const res = clampMaxThreeYears(e.target.value, txEndDate, 'start');
         txStartDate = res.start; txEndDate = res.end;
-        if (res.clamped) showToast('Rentang histori dibatasi maksimal 3 tahun.', 'info');
+        if (res.clamped) showToast('Rentang histori dibatasi maksimal 1 tahun.', 'info');
         renderTransactions(); if (window.lucide) lucide.createIcons();
       });
       document.getElementById('txEndDate').addEventListener('change', e => {
         const res = clampMaxThreeYears(txStartDate, e.target.value, 'end');
         txStartDate = res.start; txEndDate = res.end;
-        if (res.clamped) showToast('Rentang histori dibatasi maksimal 3 tahun.', 'info');
+        if (res.clamped) showToast('Rentang histori dibatasi maksimal 1 tahun.', 'info');
         renderTransactions(); if (window.lucide) lucide.createIcons();
       });
 
@@ -3672,7 +3937,8 @@
             id: uid('w'),
             name: document.getElementById('walletName').value.trim(),
             type: document.getElementById('walletType').value,
-            initialBalance: parseMoneyInput(document.getElementById('walletInitial').value)
+            initialBalance: parseMoneyInput(document.getElementById('walletInitial').value),
+            motifIndex: Math.floor(Math.random() * WALLET_MOTIFS.length)
           });
           showToast('Dompet baru ditambahkan.');
         }
@@ -4033,14 +4299,14 @@
         const res = clampMaxThreeYears(e.target.value, debtLunasEnd, 'start');
         debtLunasStart = res.start; debtLunasEnd = res.end;
         debtLunasShowAll = true;
-        if (res.clamped) showToast('Rentang tanggal lunas dibatasi maksimal 3 tahun.', 'info');
+        if (res.clamped) showToast('Rentang tanggal lunas dibatasi maksimal 1 tahun.', 'info');
         renderDebts(); if (window.lucide) lucide.createIcons();
       });
       document.getElementById('debtLunasEnd').addEventListener('change', e => {
         const res = clampMaxThreeYears(debtLunasStart, e.target.value, 'end');
         debtLunasStart = res.start; debtLunasEnd = res.end;
         debtLunasShowAll = true;
-        if (res.clamped) showToast('Rentang tanggal lunas dibatasi maksimal 3 tahun.', 'info');
+        if (res.clamped) showToast('Rentang tanggal lunas dibatasi maksimal 1 tahun.', 'info');
         renderDebts(); if (window.lucide) lucide.createIcons();
       });
       document.getElementById('btnDebtLunasReset').addEventListener('click', () => {
@@ -4323,6 +4589,42 @@
         });
       });
 
+      // Live Camera Capture for Scan Nota
+      document.getElementById('btnOpenLiveCamera').addEventListener('click', async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Kamera tidak tersedia di browser ini. Silakan pilih file foto.', 'info');
+          document.getElementById('scanFileInput').click();
+          return;
+        }
+        try {
+          stopLiveCamera();
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+          activeCameraStream = stream;
+          const vid = document.getElementById('scanCameraVideo');
+          vid.srcObject = stream;
+          document.getElementById('scanCameraWrap').classList.remove('hidden');
+          if (window.lucide) lucide.createIcons();
+        } catch (err) {
+          showToast('Izin kamera ditolak. Silakan pilih foto dari galeri.', 'error');
+        }
+      });
+      document.getElementById('btnStopCamera').addEventListener('click', stopLiveCamera);
+      document.getElementById('btnCaptureCamera').addEventListener('click', () => {
+        const vid = document.getElementById('scanCameraVideo');
+        if (!vid || !vid.videoWidth) return;
+        const c = document.createElement('canvas');
+        c.width = vid.videoWidth;
+        c.height = vid.videoHeight;
+        c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
+        stopLiveCamera();
+        c.toBlob(blob => {
+          if (blob) {
+            const file = new File([blob], `nota-${todayISO()}.jpg`, { type: 'image/jpeg' });
+            handleScanFile(file);
+          }
+        }, 'image/jpeg', 0.92);
+      });
+
       // Init
       renderAll();
     })();
@@ -4346,7 +4648,6 @@
       const modeBadge = document.getElementById('appModeBadge');
       const btnIn = document.getElementById('btnGoogleSignIn');
       const btnOut = document.getElementById('btnGoogleSignOut');
-      const btnInstall = document.getElementById('btnInstallPwa');
 
       // --- PWA Detection & Install Prompt ---
       function isInstalledPWA() {
@@ -4370,25 +4671,6 @@
         if (modeBadge) modeBadge.textContent = 'Aplikasi (PWA)';
         window.__dompetkuBridge && window.__dompetkuBridge.showToast('DompetKu berhasil diinstal!');
       });
-      if (btnInstall) {
-        btnInstall.addEventListener('click', async () => {
-          if (deferredPrompt) {
-            deferredPrompt.prompt();
-            await deferredPrompt.userChoice;
-            deferredPrompt = null;
-            return;
-          }
-          if (isInstalledPWA()) {
-            window.__dompetkuBridge && window.__dompetkuBridge.showToast('DompetKu sudah terinstal sebagai aplikasi.', 'info');
-            return;
-          }
-          window.__dompetkuBridge && window.__dompetkuBridge.openConfirm(
-            'Cara Instal di HP / PC',
-            'Android (Chrome): klik ikon titik tiga (⋮) → "Instal aplikasi" / "Tambahkan ke layar utama".\niPhone (Safari): klik ikon Bagikan → "Tambah ke Layar Utama".\nPC (Chrome/Edge): klik ikon komputer + panah di kanan kolom URL.',
-            function () {}
-          );
-        });
-      }
 
       // --- IndexedDB ---
       function openIDB() {
@@ -4477,6 +4759,11 @@
         const reasons = (payload && payload.error && payload.error.errors)
           ? payload.error.errors.map(e => e.reason)
           : [];
+        if (res.status === 401) {
+          const err = new Error('Sesi login Google Anda sudah habis. Silakan login ulang untuk melanjutkan sinkronisasi.');
+          err.code = 'authExpired';
+          throw err;
+        }
         if (res.status === 403 && reasons.includes('storageQuotaExceeded')) {
           const err = new Error('Penyimpanan Google Drive Anda penuh sehingga data gagal disimpan.');
           err.code = 'storageQuotaExceeded';
@@ -4548,7 +4835,12 @@
           pendingSync = false;
           setSyncUI('Tersimpan di Drive', 'synced');
         } catch (err) {
-          if (err && err.code === 'storageQuotaExceeded') {
+          if (err && err.code === 'authExpired') {
+            accessToken = null;
+            tokenExpiresAt = 0;
+            setSyncUI('Sesi Google Habis — Login Ulang', 'warning');
+            window.__dompetkuBridge && window.__dompetkuBridge.showToast(err.message, 'warning');
+          } else if (err && err.code === 'storageQuotaExceeded') {
             pendingSync = false;
             setSyncUI('Drive Penuh — Gagal Menyimpan', 'error');
             window.__dompetkuBridge && window.__dompetkuBridge.openConfirm(
@@ -4621,9 +4913,16 @@
           }
           setSyncUI('Tersimpan di Drive', 'synced');
         } catch (err) {
-          const detail = (err && err.message) ? err.message : String(err);
-          setSyncUI('Gagal Membaca Drive: ' + detail, 'error');
-          window.__dompetkuBridge && window.__dompetkuBridge.showToast('Error Google Drive: ' + detail, 'error');
+          if (err && err.code === 'authExpired') {
+            accessToken = null;
+            tokenExpiresAt = 0;
+            setSyncUI('Sesi Google Habis — Login Ulang', 'warning');
+            window.__dompetkuBridge && window.__dompetkuBridge.showToast(err.message, 'warning');
+          } else {
+            const detail = (err && err.message) ? err.message : String(err);
+            setSyncUI('Gagal Membaca Drive: ' + detail, 'error');
+            window.__dompetkuBridge && window.__dompetkuBridge.showToast('Error Google Drive: ' + detail, 'error');
+          }
         }
       }
 
@@ -4692,13 +4991,27 @@
           if (!ensureTokenClient()) {
             window.__dompetkuBridge && window.__dompetkuBridge.showToast('Sedang memuat layanan Google Login... coba klik lagi dalam 2 detik.', 'info');
             setTimeout(() => {
-              if (ensureTokenClient()) tokenClient.requestAccessToken({ prompt: 'consent' });
+              if (ensureTokenClient()) tokenClient.requestAccessToken({ prompt: '' });
             }, 1200);
             return;
           }
-          tokenClient.requestAccessToken({ prompt: 'consent' });
+          tokenClient.requestAccessToken({ prompt: '' });
         });
       }
+
+      // Pantau kedaluwarsa token (~1 jam) saat tab kembali aktif atau tiap 60 detik
+      function checkTokenValidity() {
+        if (accessToken && Date.now() >= tokenExpiresAt) {
+          accessToken = null;
+          tokenExpiresAt = 0;
+          setSyncUI('Sesi Google Habis — Login Ulang', 'warning');
+          window.__dompetkuBridge && window.__dompetkuBridge.showToast('Sesi Google berakhir. Klik Login Google untuk menyambungkan kembali.', 'warning');
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkTokenValidity();
+      });
+      setInterval(checkTokenValidity, 60000);
 
       if (btnOut) {
         btnOut.addEventListener('click', async () => {
