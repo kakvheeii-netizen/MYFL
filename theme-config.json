@@ -1,0 +1,26 @@
+{
+  "activeTheme": "default",
+  "note": "Ubah activeTheme ke salah satu pilihan: default, ramadan, imlek, natal, kemerdekaan. Tema hanya menghias warna aksen & ornamen SVG tipis di header tanpa mengubah tata letak myBCA.",
+  "themes": {
+    "default": {
+      "label": "BCA Klasik",
+      "description": "Biru minimalis elegan khas myBCA."
+    },
+    "ramadan": {
+      "label": "Ramadan & Idulfitri",
+      "description": "Nuansa hijau zamrud lembut & ornamen bulan sabit tipis."
+    },
+    "imlek": {
+      "label": "Tahun Baru Imlek",
+      "description": "Aksen merah marun elegan & sentuhan emas lembut."
+    },
+    "natal": {
+      "label": "Natal & Akhir Tahun",
+      "description": "Nuansa hijau pinus gelap & aksen emas hangat."
+    },
+    "kemerdekaan": {
+      "label": "Hari Kemerdekaan RI",
+      "description": "Nuansa merah putih minimalis yang tenang."
+    }
+  }
+}
