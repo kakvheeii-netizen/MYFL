@@ -1,40 +1,31 @@
-# AI_CONTEXT.md — Panduan Arsitektur & Skema Gratis DompetKu
+AI_CONTEXT.md — Panduan Arsitektur & Skema Gratis DompetKu
 
-## 1. Identitas & Filosofi Aplikasi
-- **Nama Aplikasi:** DompetKu (Pengatur Keuangan Pribadi berbasis PWA & APK Android).
-- **Prinsip Utama:** 100% Gratis (*Free-Tier Only*), *Serverless*, *Local-First*, dan BYOS (*Bring Your Own Storage*).
-- **Privasi Mutlak:** Tidak ada database pusat atau server yang menyimpan data keuangan pengguna. Seluruh data sepenuhnya berada di perangkat dan akun pribadi pengguna.
 
-## 2. Arsitektur Teknis & Skema Penyimpanan
-- **Client-Side First:** 90% proses (kalkulasi saldo, grafik arus kas, *parsing* teks/file, analisis lokal, ekspor dokumen) wajib dijalankan langsung di sisi browser pengguna (*vanilla JS/HTML/CSS* dan library *client-side*).
-- **Penyimpanan Lokal Utama:** Menggunakan **IndexedDB** agar aplikasi berjalan instan, mendukung Mode Lokal tanpa akun, dan berfungsi penuh saat *offline* (dengan mekanisme antrean sinkronisasi).
-- **Sinkronisasi Cloud Pribadi (`appDataFolder`):**
-  - Menggunakan Google Drive API pribadi pengguna dengan *scope* `drive.appdata`.
-  - Sinkronisasi antar perangkat mengandalkan pengecekan metadata ringan (`modifiedTime` / `md5Checksum`) langsung ke Google Drive API dari browser agar hemat kuota server perantara.
-- **Penyimpanan Kolaborasi (`drive.file`):**
-  - Menggunakan izin bertahap (*incremental scope*) `drive.file` khusus untuk file bersama di Google Drive reguler dengan mekanisme penggabungan data (*merge*) berbasis ID unik dan waktu ubah (`updatedAt`).
-- **Infrastruktur Cloudflare:**
-  - **Cloudflare Pages:** Hosting aset statis PWA (*unlimited bandwidth/requests*).
-  - **Cloudflare Workers:** Hanya digunakan sebagai *stateless proxy* ringan (tanpa menyimpan data) untuk *auto-refresh* token Google OAuth (`auth`) dan penerus permintaan AI (`ocr`).
+1. Identitas & Filosofi Aplikasi
 
-## 3. Batasan Free-Tier & Aturan Mitigasi Risiko (WAJIB DIPATUHI)
-1. **Dilarang Menyarankan Layanan Berbayar:** Jangan pernah menyarankan database eksternal berbayar, VPS, server backend khusus, atau layanan API berlangganan.
-2. **Hemat Kuota Gemini API (RPD/RPM Terbatas):**
-   - Selalu utamakan **Parser Lokal (JavaScript / Regex)** sebagai mesin utama pemrosesan teks atau file (0 kuota API).
-   - Jadikan AI Gemini hanya sebagai opsi tambahan (*opt-in*), *fallback*, atau dukung opsi *BYOK (Bring Your Own Key)*.
-3. **Hemat Kuota Cloudflare Workers (100.000 req/hari) & Durable Objects (13.000 GB-detik/hari):**
-   - Minimalkan *request* ke Worker dengan memaksimalkan pemanggilan Google Drive API langsung dari klien.
-   - Jika menggunakan WebSocket, wajib aktifkan **WebSocket Hibernation API** dan putuskan koneksi saat tab tidak aktif (`visibilitychange`).
-4. **Perlindungan Data Offline & Multi-Akun:**
-   - Setiap perpindahan dari Mode Lokal (belum login) ke akun Google wajib dilindungi dialog konfirmasi **Gabungkan Data (*Merge*) vs Timpa** agar data lokal tidak hilang.
-5. **Ruang Lingkup Google OAuth:**
-   - Pertahankan *scope* seminimal mungkin (`drive.appdata` dan `drive.file` *incremental*) agar aplikasi tetap aman dan mudah lolos verifikasi dasar Google Cloud Console.
+• Nama Aplikasi: DompetKu (Pengatur Keuangan Pribadi berbasis PWA & APK Android).
+• Prinsip Utama: 100% Gratis (Free-Tier Only), Serverless, Local-First, dan BYOS (Bring Your Own Storage).
+• Privasi Mutlak: Tidak ada database pusat atau server yang menyimpan data keuangan pengguna. Seluruh data sepenuhnya berada di perangkat dan akun pribadi pengguna.
 
-## 4. Kebijakan Evaluasi Ide Baru (Guardrail Anti-Bloat & Anti-Limit)
-- Setiap kali ada usulan fitur baru lewat *prompt*, audit terlebih dahulu terhadap 4 aspek: **Batas Kuota Free-Tier**, **Kemandirian Client-Side**, **Keamanan Data Offline/Multi-Akun**, dan **Kesederhanaan UI**.
-- Jika ide baru berpotensi melanggar prinsip gratis, menghabiskan kuota harian, atau memperumit alur penggunaan tanpa manfaat sepadan, berikan blok peringatan **⚠️ PERINGATAN ARSITEKTUR** beserta **💡 SOLUSI PALING MENGUNTUNGKAN** dan tunggu persetujuan sebelum menulis kode.
+2. Arsitektur Teknis & Skema Penyimpanan
 
-## 5. Aturan Penulisan Kode & Audit Pasca-Pembaruan
-- Pertahankan integritas logika akuntansi inti (pemisahan arus kas murni, pindah dana, utang/piutang, dan biaya admin/pajak).
-- **Eksekusi Langsung Keseluruhan (Hemat Kuota):** Kerjakan seluruh perubahan, perbaikan, atau daftar tugas yang diminta secara langsung dan menyeluruh dalam satu kali respons (tanpa dipecah menjadi beberapa sesi) agar menghemat batas penggunaan AI, sambil memastikan kode tetap utuh dan tidak menimpa fungsi lama.
-- **Audit Menyeluruh Pasca-Pembaruan (Wajib):** Setiap kali selesai melakukan pemeliharaan, perbaikan *bug*, atau penambahan fitur, AI wajib mengecek ulang keseluruhan aplikasi terkait potensi celah permasalahan baru dari hal yang paling kecil (mencakup *edge-case bug*, alur UX, batas kuota, hingga penamaan, ejaan, dan konsistensi teks panduan), lalu segera melaporkannya di akhir jawaban.
+• Client-Side First: 90% proses (kalkulasi saldo, grafik arus kas, parsing teks/file, analisis lokal, ekspor dokumen) wajib dijalankan langsung di sisi browser pengguna.
+• Penyimpanan Lokal Utama: Menggunakan IndexedDB agar aplikasi berjalan instan, mendukung Mode Lokal tanpa akun, dan berfungsi penuh saat offline.
+• Sinkronisasi Cloud Pribadi (appDataFolder): Menggunakan Google Drive API pribadi (app_database.json) dengan scope drive.appdata dan pengecekan metadata ringan (modifiedTime / md5Checksum).
+• Penyimpanan Kolaborasi (drive.file + Google Picker): Menggunakan izin bertahap drive.file yang dipadukan dengan Google Picker API agar file bersama milik pembuat dapat diakses resmi oleh anggota, dengan penggabungan data (merge) berbasis ID unik, updatedAt, dan penanda hapus (deletedAt).
+• Infrastruktur Cloudflare: Cloudflare Pages untuk hosting statis PWA; Cloudflare Workers hanya sebagai stateless proxy ringan (auth dan ocr).
+
+3. Batasan Free-Tier & Aturan Keamanan Data (WAJIB DIPATUHI)
+
+1. Dilarang Menyarankan Layanan Berbayar: Jangan pernah menyarankan database eksternal berbayar, VPS, server backend khusus, atau layanan API berlangganan.
+2. Hemat Kuota Gemini API: Selalu utamakan Parser Lokal (JavaScript / Regex) sebagai mesin utama (0 kuota API). Jadikan AI Gemini hanya sebagai opsi tambahan (opt-in), fallback, atau dukung opsi BYOK (Bring Your Own Key).
+3. Privasi AI Ketat (Opt-In Eksplisit): Data pengguna (foto nota maupun teks chat) dilarang dikirim ke AI secara otomatis tanpa persetujuan eksplisit (harus melalui tombol pemicu AI atau izin pengguna, dengan mode lokal sebagai bawaan).
+4. Larangan Hapus Data Saat Antrean Sync Belum Kosong: Aplikasi dilarang menghapus data lokal (saat logout atau pergantian akun) selama masih ada antrean sinkronisasi (pendingSync) yang belum sukses terunggah ke Google Drive.
+5. Wajib Penanda Hapus (deletedAt / Tombstone): Setiap penghapusan item (transaksi, dompet, utang, langganan, maupun kas bersama) wajib meninggalkan penanda deletedAt agar data yang sudah dihapus tidak muncul kembali saat proses penggabungan (merge) lintas perangkat.
+6. Perlindungan Offline & Multi-Akun: Perpindahan dari Mode Lokal ke akun Google wajib dilindungi dialog konfirmasi Gabungkan Data (Merge) vs Timpa.
+
+4. Kebijakan Evaluasi Ide Baru & Pengujian Wajib
+
+• Guardrail Anti-Bloat: Setiap usulan fitur baru wajib diaudit terhadap batas kuota Free-Tier, kemandirian client-side, keamanan data, dan kesederhanaan UI. Berikan blok ⚠️ PERINGATAN ARSITEKTUR dan 💡 SOLUSI PALING MENGUNTUNGKAN jika ide berisiko membebani sistem.
+• Eksekusi Langsung Keseluruhan: Kerjakan seluruh perbaikan atau daftar tugas secara langsung dan menyeluruh dalam satu kali respons agar hemat kuota penggunaan Gemini.
+• Daftar Uji Wajib Pasca-Pembaruan: Setiap perubahan pada logika sinkronisasi atau parser teks/mutasi wajib diuji terhadap kasus tepi (edge cases) dan dilaporkan hasilnya di akhir jawaban.
