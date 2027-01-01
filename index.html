@@ -746,6 +746,7 @@
             <button id="btnSwSyncDrive" type="button" class="w-full py-2 px-3 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sinkron Drive Bersama
             </button>
+            <a id="swDriveLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-[11px] font-bold text-bca-600 dark:text-sky-400 hover:underline text-center">Buka File di Drive untuk Bagikan →</a>
           </div>
         </div>
 
@@ -6476,8 +6477,36 @@
         renderSharedWallet();
         showToast('Anggaran bersama diperbarui.');
       });
-      document.getElementById('btnSwSyncDrive').addEventListener('click', () => {
-        showToast('Siap sinkron ke DompetKu_Kas_Bersama.json setelah izin scope drive.file diaktifkan pada login Google.', 'info');
+      document.getElementById('btnSwSyncDrive').addEventListener('click', async () => {
+        if (typeof window.__dompetkuSyncSharedWallet !== 'function') {
+          showToast('Layanan Google Drive belum siap. Coba muat ulang halaman.', 'error');
+          return;
+        }
+        const btn = document.getElementById('btnSwSyncDrive');
+        btn.disabled = true;
+        try {
+          const sw = loadSharedWallet();
+          const res = await window.__dompetkuSyncSharedWallet(sw);
+          if (res && res.merged) {
+            saveSharedWallet(res.merged);
+            renderSharedWallet();
+            if (window.lucide) lucide.createIcons();
+          }
+          if (res && res.webViewLink) {
+            const linkEl = document.getElementById('swDriveLink');
+            if (linkEl) {
+              linkEl.href = res.webViewLink;
+              linkEl.classList.remove('hidden');
+            }
+          }
+          showToast(res && res.created
+            ? 'File DompetKu_Kas_Bersama.json dibuat di Drive! Klik tautan di bawah untuk bagikan ke anggota.'
+            : 'Kas Bersama berhasil digabungkan & disinkronkan ke Google Drive!');
+        } catch (err) {
+          showToast('Sinkron Kas Bersama gagal: ' + (err && err.message ? err.message : err), 'error');
+        } finally {
+          btn.disabled = false;
+        }
       });
       document.getElementById('formSwTx').addEventListener('submit', e => {
         e.preventDefault();
@@ -7301,6 +7330,109 @@
           window.__dompetkuBridge.resetToEmpty();
         }
         setSyncUI(isInstalledPWA() ? 'Tersimpan di Perangkat (Offline)' : 'Mode Sementara — Login Google / Instal Aplikasi', isInstalledPWA() ? 'local' : 'warning');
+      };
+
+      // --- Live Shared Wallet Sync (Incremental scope: drive.file) ---
+      const SHARED_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+      const SHARED_FILENAME = 'DompetKu_Kas_Bersama.json';
+      let sharedTokenClient = null;
+      let sharedAccessToken = null;
+      let sharedTokenExpiresAt = 0;
+
+      function getSharedDriveToken() {
+        return new Promise((resolve, reject) => {
+          if (sharedAccessToken && Date.now() < sharedTokenExpiresAt) {
+            return resolve(sharedAccessToken);
+          }
+          if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+            return reject(new Error('Layanan Google Login belum termuat.'));
+          }
+          sharedTokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: GOOGLE_CLIENT_ID,
+            scope: SHARED_DRIVE_SCOPE,
+            include_granted_scopes: true,
+            callback: (resp) => {
+              if (resp.error || !resp.access_token) {
+                return reject(new Error(resp.error || 'Izin drive.file dibatalkan'));
+              }
+              sharedAccessToken = resp.access_token;
+              sharedTokenExpiresAt = Date.now() + (Number(resp.expires_in || 3600) * 1000) - 60000;
+              resolve(sharedAccessToken);
+            }
+          });
+          sharedTokenClient.requestAccessToken({ prompt: '' });
+        });
+      }
+
+      window.__dompetkuSyncSharedWallet = async function (localSw) {
+        if (!navigator.onLine) throw new Error('Sedang offline.');
+        const token = await getSharedDriveToken();
+        const params = new URLSearchParams({
+          spaces: 'drive',
+          q: "name = '" + SHARED_FILENAME + "' and trashed = false",
+          fields: 'files(id,name,modifiedTime,webViewLink)',
+          pageSize: '1'
+        });
+        const findRes = await fetch(DRIVE_API + '/files?' + params.toString(), {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        if (!findRes.ok) await handleDriveError(findRes);
+        const found = await findRes.json();
+        const meta = (found.files && found.files[0]) ? found.files[0] : null;
+
+        let merged = { ...localSw };
+        let created = false;
+        if (meta) {
+          const dlRes = await fetch(DRIVE_API + '/files/' + meta.id + '?alt=media', {
+            headers: { Authorization: 'Bearer ' + token }
+          });
+          if (!dlRes.ok) await handleDriveError(dlRes);
+          const remoteSw = await dlRes.json();
+          const mergedTx = mergeArraysById(localSw.transactions, remoteSw.transactions);
+          const lt = Date.parse(localSw.last_updated || 0) || 0;
+          const rt = Date.parse(remoteSw.last_updated || 0) || 0;
+          merged = {
+            name: remoteSw.name || localSw.name || 'Kas Bersama',
+            budget: rt > lt ? (Number(remoteSw.budget) || 0) : (Number(localSw.budget) || Number(remoteSw.budget) || 0),
+            transactions: mergedTx,
+            last_updated: new Date().toISOString()
+          };
+        } else {
+          created = true;
+          merged.last_updated = new Date().toISOString();
+        }
+
+        const fileMeta = meta
+          ? { name: SHARED_FILENAME, mimeType: 'application/json' }
+          : { name: SHARED_FILENAME, mimeType: 'application/json' };
+        const boundary = 'dompetku_sw_' + Date.now();
+        const body =
+          '--' + boundary + '\r\n' +
+          'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+          JSON.stringify(fileMeta) + '\r\n' +
+          '--' + boundary + '\r\n' +
+          'Content-Type: application/json\r\n\r\n' +
+          JSON.stringify(merged) + '\r\n' +
+          '--' + boundary + '--';
+        const uploadUrl = meta
+          ? DRIVE_UPLOAD_API + '/files/' + meta.id + '?uploadType=multipart&fields=id,webViewLink'
+          : DRIVE_UPLOAD_API + '/files?uploadType=multipart&fields=id,webViewLink';
+        const upRes = await fetch(uploadUrl, {
+          method: meta ? 'PATCH' : 'POST',
+          headers: {
+            Authorization: 'Bearer ' + token,
+            'Content-Type': 'multipart/related; boundary=' + boundary
+          },
+          body
+        });
+        if (!upRes.ok) await handleDriveError(upRes);
+        const saved = await upRes.json();
+        return {
+          created,
+          merged,
+          fileId: saved.id || (meta && meta.id),
+          webViewLink: saved.webViewLink || (meta && meta.webViewLink) || ''
+        };
       };
 
       // Run initial status check (silently restore persistent session via Auth Worker if configured!)
