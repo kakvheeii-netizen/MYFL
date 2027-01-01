@@ -1468,6 +1468,16 @@
             </div>
             <span id="appModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 text-bca-700 dark:text-sky-300 shrink-0">Browser</span>
           </div>
+          <div id="loggedUserCard" class="hidden rounded-xl bg-white/85 dark:bg-slate-900/75 border border-blue-200/80 dark:border-slate-700 px-3 py-2 flex items-center gap-2.5">
+            <img id="loggedUserPhoto" alt="" class="hidden w-8 h-8 rounded-full object-cover shrink-0 border border-blue-200 dark:border-slate-700" />
+            <div id="loggedUserFallbackIcon" class="w-8 h-8 rounded-full bg-bca-600/15 text-bca-700 dark:text-sky-300 flex items-center justify-center shrink-0">
+              <i data-lucide="user" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p id="loggedUserName" class="text-xs font-bold text-bca-900 dark:text-white truncate leading-tight"></p>
+              <p id="loggedUserEmail" class="text-[11px] text-slate-500 dark:text-slate-400 truncate leading-tight"></p>
+            </div>
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btnGoogleSignIn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 border border-blue-200 dark:border-slate-700 text-bca-900 dark:text-white text-xs font-bold shadow-sm transition inline-flex items-center justify-center gap-2">
               <i data-lucide="log-in" class="w-4 h-4 text-bca-600"></i> Masuk dengan Google
@@ -1542,7 +1552,7 @@
             </div>
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">Catatan Pembaruan</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.0.0</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.0.4</span>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
@@ -1633,21 +1643,116 @@
         <details open class="group rounded-2xl border-2 border-bca-500 bg-bca-50/60 dark:bg-slate-800/70 p-3 text-xs transition">
           <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.0.0</span>
-              <span class="font-bold text-bca-900 dark:text-white leading-snug">UPDATE BESAR: Mode Lokal, Smart Paste, Mutasi, Dompet Bersama &amp; AI</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.0.4</span>
+              <span class="font-bold text-bca-900 dark:text-white leading-snug">Kartu Email & Profil Akun Google di Pengaturan</span>
               <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500 text-white shrink-0">Terbaru</span>
             </div>
             <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
-          <ul class="mt-2.5 pt-2.5 border-t border-blue-200/70 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300 leading-relaxed">
-            <li><strong>Fitur #1:</strong> Floating Modal setelah Logout (<em>Masuk Kembali</em> / <em>Mode Lokal IndexedDB</em>) &amp; proteksi dialog <strong>Merge vs Timpa</strong> saat login ulang.</li>
-            <li><strong>Fitur #7:</strong> Ekspor &amp; Restore presisi 100% format <code>.json</code> murni di samping Excel (<code>.xlsx</code>).</li>
-            <li><strong>Fitur #6:</strong> Opsi <strong>Masa Percobaan (Free Trial)</strong> pada Langganan lengkap dengan pengingat H-2 di banner Ringkasan.</li>
-            <li><strong>Fitur #3:</strong> Sinkronisasi metadata realtime Drive (<code>modifiedTime</code> + <code>md5Checksum</code>) setiap 8 detik saat tab aktif (0 kuota Cloudflare).</li>
-            <li><strong>Fitur #2:</strong> <strong>Smart Paste</strong> — tempel banyak baris catatan bebas (Parser Lokal Regex 0 kuota API) dengan tabel pratinjau &amp; koreksi cepat.</li>
-            <li><strong>Fitur #5:</strong> <strong>Impor e-Statement</strong> bank/e-wallet lokal (CSV/Excel) lengkap dengan deteksi duplikat otomatis.</li>
-            <li><strong>Fitur #8:</strong> <strong>Asisten Analisis Keuangan AI (Opt-in)</strong> dengan insight instan lokal + opsi analisis anonim Gemini Flash.</li>
-            <li><strong>Fitur #4:</strong> <strong>Dompet Bersama (Shared Envelope)</strong> berbasis <code>drive.file</code> dengan setoran, porsi kontribusi anggota, dan <em>merge</em> anti-bentrok.</li>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Menampilkan foto profil/ikon, nama, dan email akun Google yang sedang login tepat di atas tombol login/logout.</li>
+            <li>Menggunakan Drive API <code>about?fields=user</code> dengan scope <code>drive.appdata</code> yang sudah ada (tanpa izin tambahan).</li>
+            <li>Cache info akun otomatis dihapus dan kartu disembunyikan saat logout.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v3.0.3</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Sinkronisasi Live drive.file untuk Dompet Bersama</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Mengaktifkan izin <em>incremental scope</em> <code>drive.file</code> khusus saat tombol Sinkron Drive Bersama diklik.</li>
+            <li>Otomatis membuat/menemukan <code>DompetKu_Kas_Bersama.json</code> di Drive, menggabungkan transaksi berdasarkan ID &amp; <code>updatedAt</code>, dan menampilkan tautan Share untuk anggota.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v3.0.2</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Halaman Penuh Dompet Bersama & Navigasi Mobile Langsung</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Dompet Bersama diubah dari modal mengambang menjadi halaman penuh (<code>#tab-shared</code>) lengkap dengan KPI, porsi kontribusi, form input, dan histori transaksi penuh.</li>
+            <li>Menghapus popup mengambang menu mobile agar tombol <em>Menu</em> langsung membuka halaman <em>Menu Lainnya</em> berisi seluruh 8 fitur.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v3.0.1</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Perbaikan Smart Paste (., , & Deret Inline) & Panduan v3.0</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Memperbaiki deteksi nominal Smart Paste untuk format <code>Rp</code> menempel, titik/koma ribuan, desimal <code>20,5</code>, serta <code>25,5rb</code>.</li>
+            <li>Mendukung pemisahan banyak catatan dalam 1 baris (koma, titik koma, atau garis <code>|</code>) tanpa memotong angka desimal.</li>
+            <li>Merapikan ekstraksi nama pihak utang/piutang (default jatuh tempo +7 hari), sinkronisasi kategori saat jenis berubah, dan memperbarui Panduan/FAQ menjadi 14 topik lengkap.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-800 text-white shrink-0">v3.0.0</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">UPDATE BESAR: Mode Lokal, Smart Paste, Mutasi, AI & Dompet Bersama</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Floating Modal setelah Logout (Masuk Kembali / Mode Lokal IndexedDB) dan proteksi dialog <strong>Merge vs Timpa</strong> saat login ulang.</li>
+            <li>Ekspor &amp; Restore presisi 100% format <code>.json</code> murni di samping Excel (<code>.xlsx</code>) dan PDF.</li>
+            <li>Opsi <strong>Masa Percobaan (Free Trial)</strong> pada Langganan lengkap dengan pengingat H-2 di banner Ringkasan.</li>
+            <li>Sinkronisasi metadata realtime Google Drive (<code>modifiedTime</code> + <code>md5Checksum</code>) setiap 8 detik saat tab aktif.</li>
+            <li>Penambahan fitur <strong>Smart Paste</strong>, <strong>Impor e-Statement</strong> (CSV/Excel + deteksi duplikat), <strong>Asisten Analisis AI</strong> (opt-in anonim), dan fondasi <strong>Dompet Bersama</strong>.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v2.4.3</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Penambahan Menu Catatan Pembaruan (Akordeon)</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Menambahkan sub-menu <em>Catatan Pembaruan</em> yang rapi di dalam Pengaturan dengan badge versi &amp; penanda <em>Update Besar</em>.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v2.4.2</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Penguncian Tombol Sudah Dicatat pada Langganan</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Mengganti tombol <em>Catat Lagi</em> menjadi lencana terkunci <strong>✓ Sudah Dicatat</strong> setelah langganan dibayar pada siklus berjalan (harian/mingguan/bulanan/tahunan).</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v2.4.1</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Penyederhanaan Rumus Cicilan & Riwayat Langganan</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Menghapus dropdown <em>Jenis Bunga</em> agar form cicilan ringkas 2 kolom (Tenor &amp; Bunga/bln %), dengan rumus <code>Sisa Pokok = Nominal Awal − DP</code>.</li>
+            <li>Memisahkan tegas <strong>Biaya Admin</strong> (tampil di Utang &amp; Piutang) vs <strong>Bunga Pinjaman</strong> dan menambahkan badge + Riwayat Langganan.</li>
           </ul>
         </details>
 
@@ -1655,16 +1760,40 @@
           <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-800 text-white shrink-0">v2.4.0</span>
-              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">UPDATE BESAR: Langganan, Skema Cicilan &amp; Menu Lainnya</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">UPDATE BESAR: Langganan 1 Pintu, Skema Cicilan & Menu Lainnya</span>
             </div>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
-          <ul class="mt-2.5 pt-2.5 border-t border-blue-200/70 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300 leading-relaxed">
-            <li>Navigasi PC 5 tab dirapikan menjadi Ringkasan, Transaksi, Dompet, Utang Piutang, dan Menu Lainnya.</li>
-            <li>Fitur <strong>Langganan</strong> 1 pintu (lewat Catat Transaksi → Langganan) dengan 6 siklus tagihan, badge khusus, Riwayat Langganan, dan penguncian tombol <em>Sudah Dicatat</em> per siklus.</li>
-            <li><strong>Skema Cicilan</strong> di Utang/Piutang lengkap dengan Tenor, Bunga / bulan (%), rumus Sisa Pokok = Nominal Awal − DP, tombol mode <em>Sesuai Cicilan</em> vs <em>Isi Manual</em>, dan jatuh tempo maju otomatis +1 bulan.</li>
-            <li>Pemisahan tegas <strong>Biaya Admin</strong> (tampil di Utang &amp; Piutang) vs <strong>Bunga Pinjaman</strong> dan kategori <strong>Bunga &amp; Imbal Hasil</strong>.</li>
-            <li>Kartu <strong>Akumulasi Biaya Admin &amp; Pajak</strong> di tab Ringkasan serta menu Catatan Pembaruan ini.</li>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Menata ulang navigasi PC 5 tab (Ringkasan, Transaksi, Dompet, Utang Piutang, Menu Lainnya).</li>
+            <li>Menambahkan fitur <strong>Langganan</strong> 1 pintu (6 siklus tagihan), <strong>Skema Cicilan</strong> di Utang/Piutang, kategori <strong>Bunga &amp; Imbal Hasil</strong>, dan kartu <strong>Akumulasi Biaya Admin &amp; Pajak</strong>.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v2.3.2</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Antrean Offline dompetku_pending_sync & Auto-Retry 401</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Menambahkan penanda <code>dompetku_pending_sync</code> + cadangan IndexedDB agar ketikan saat offline/idle tidak hilang ketika di-refresh.</li>
+            <li>Menambahkan auto-refresh token dan percobaan ulang otomatis ketika Drive API membalas <code>HTTP 401</code>.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v2.3.1</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Dukungan Koma Desimal 2 Digit & Format Bank</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Semua kolom input nominal mendukung koma desimal hingga 2 digit (contoh <code>20,5</code> dan <code>50.000,75</code>) serta aman terhadap format bank <code>.00</code> / <code>,00</code>.</li>
           </ul>
         </details>
 
@@ -1672,15 +1801,27 @@
           <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v2.3.0</span>
-              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Sinkron Offline Aman, Login Permanen &amp; Koma Desimal</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Cloudflare Worker Auth & Sinkronisasi PC ↔ Mobile</span>
             </div>
             <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
-            <li>Antrean <code>dompetku_pending_sync</code> + cadangan IndexedDB agar perubahan saat offline/idle tidak hilang saat refresh.</li>
-            <li>Auto-refresh token &amp; retry otomatis saat HTTP 401 lewat Cloudflare Worker Auth (<code>auth.dompetkuu.workers.dev</code>).</li>
-            <li>Sinkronisasi balik near-realtime PC ↔ Mobile setiap 20 detik dan saat aplikasi kembali aktif.</li>
-            <li>Semua kolom nominal mendukung koma desimal hingga 2 digit (misal <code>20,5</code>) serta format bank <code>.00</code> / <code>,00</code>.</li>
+            <li>Menghubungkan <code>auth.dompetkuu.workers.dev</code> untuk sesi login permanen (<em>refresh_token</em> terenkripsi AES-256-GCM) tanpa login ulang tiap 1 jam.</li>
+            <li>Menambahkan sinkronisasi balik otomatis antara PC dan mobile saat tab kembali aktif.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v2.2.1</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Update Model Gemini Flash & Diagnostik Error OCR</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Memperbarui <code>worker-ocr.js</code> ke model aktif <code>gemini-3.5-flash-lite</code> / <code>gemini-3.8-flash</code> / <code>gemini-2.5-flash-lite</code> untuk mengatasi <code>404</code> pada API key baru.</li>
+            <li>Menampilkan kode error spesifik pada toast jika AI Vision gagal dihubungi.</li>
           </ul>
         </details>
 
@@ -1688,14 +1829,41 @@
           <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-800 text-white shrink-0">v2.2.0</span>
-              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">UPDATE BESAR: AI Vision Scan Nota &amp; Mode Offline Penuh</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">UPDATE BESAR: AI Vision Scan Nota & Mode Offline Penuh</span>
             </div>
             <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
-            <li>Integrasi <strong>AI Vision (Gemini Flash)</strong> via Cloudflare Worker (<code>ocr.dompetkuu.workers.dev</code>) dengan fallback otomatis ke OCR lokal.</li>
-            <li>Service Worker (<code>sw.js</code>) diperbarui meng-cache file inti &amp; seluruh library CDN untuk penggunaan offline penuh.</li>
-            <li>Perbaikan input nominal scan ≥ Rp 1 juta, koreksi otomatis <code>@</code> terbaca <code>8</code>, mode Slip Gaji, serta deteksi pajak/service charge anti double-count.</li>
+            <li>Integrasi <strong>AI Vision (Gemini Flash)</strong> via <code>ocr.dompetkuu.workers.dev</code> dengan fallback otomatis ke OCR lokal.</li>
+            <li>Memperbarui <code>sw.js</code> untuk meng-cache seluruh aset inti dan library CDN agar aplikasi berjalan penuh secara offline.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v2.1.2</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Perbaikan Nominal Scan ≥ Rp 1 Juta & Slip Gaji</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Mengubah kolom nominal hasil scan dari <code>type="number"</code> ke <code>data-money="true"</code> agar nominal ≥ Rp 1 juta tidak kosong.</li>
+            <li>Menambahkan koreksi otomatis salah baca <code>@</code> → <code>8</code>, mode <strong>Slip Gaji</strong>, serta deteksi pajak/service charge toleran OCR.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v2.1.1</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Banner Pengingat 2 Baris & Penyempurnaan Istilah</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Merapikan banner pengingat Ringkasan menjadi 2 baris ringkas (<em>Jatuh tempo</em> &amp; <em>Melebihi batas anggaran</em>).</li>
+            <li>Memperjelas label <strong>Biaya Admin / Pajak</strong>, <strong>Pindah Dana</strong>, dan catatan instalasi Android vs PC/iPhone.</li>
           </ul>
         </details>
 
@@ -1703,15 +1871,13 @@
           <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v2.1.0</span>
-              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Kamera Live, Rekap PDF Baru &amp; Banner Pengingat</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Kamera Live Scan Nota, Rekap PDF Baru & Target Terlambat</span>
             </div>
             <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
-            <li>Dukungan kamera langsung pada Scan Nota dan kolom keterangan multi-baris.</li>
-            <li>Banner pengingat 2 baris di Ringkasan (Jatuh tempo &amp; Melebihi batas anggaran).</li>
-            <li>Ikon aplikasi di hasil PDF, perataan teks tabel turun ke bawah, kolom &amp; total Biaya Admin / Pajak, serta lencana Terlambat di Target Tabungan.</li>
-            <li>Motif biru elegan acak untuk dompet baru dan rentang histori diubah menjadi maks. 1 tahun.</li>
+            <li>Menambahkan kamera langsung (<code>getUserMedia</code>) pada Scan Nota dan memperluas kolom catatan menjadi multi-baris.</li>
+            <li>Menyematkan ikon aplikasi di PDF, perataan teks tabel turun ke bawah, kolom &amp; total Biaya Admin/Pajak, lencana <em>Terlambat</em> di Target Tabungan, motif biru acak dompet, dan rentang histori maks. 1 tahun.</li>
           </ul>
         </details>
 
@@ -1719,14 +1885,13 @@
           <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-800 text-white shrink-0">v2.0.0</span>
-              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">UPDATE BESAR: Google Drive BYOS, PWA &amp; APK Android</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">UPDATE BESAR: Google Drive BYOS, PWA & APK Android</span>
             </div>
             <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
-            <li>Sinkronisasi pribadi ke Google Drive <code>appDataFolder</code> (<code>app_database.json</code>) + IndexedDB lokal.</li>
-            <li>Peluncuran PWA (<code>manifest.json</code> &amp; <code>sw.js</code>), paket APK Android, dan migrasi ke domain <code>myfl.dompetkuu.workers.dev</code>.</li>
-            <li>Sembunyikan saldo otomatis saat login, Reset Aplikasi Total, dan Panduan Pengguna 11 topik.</li>
+            <li>Integrasi sinkronisasi pribadi Google Drive (<code>appDataFolder</code> / <code>app_database.json</code>) dan penyimpanan offline IndexedDB.</li>
+            <li>Peluncuran PWA (<code>manifest.json</code>, <code>sw.js</code>), paket APK Android, migrasi domain <code>myfl.dompetkuu.workers.dev</code>, auto-hide saldo saat login, dan Reset Total.</li>
           </ul>
         </details>
 
@@ -1734,13 +1899,13 @@
           <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v1.5.0</span>
-              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Utang/Piutang Satu Sumber, Admin &amp; Pulihkan Backup</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Utang/Piutang Satu Sumber, Biaya Admin & Backup Excel/PDF</span>
             </div>
             <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
-            <li>Pengelolaan Utang/Piutang terpusat (Single Source of Truth), baris terkunci di Histori, Riwayat &amp; Koreksi per Kartu, serta lencana Terlambat.</li>
-            <li>Tambahan kolom Biaya Admin, format titik ribuan otomatis, serta cadangan &amp; pemulihan data lewat file Excel/PDF.</li>
+            <li>Pengelolaan Utang/Piutang terpusat (Single Source of Truth), baris terkunci + <em>Kelola</em>, Riwayat &amp; Koreksi per Kartu, serta lencana <em>Terlambat</em>.</li>
+            <li>Penambahan kolom Biaya Admin, format titik ribuan otomatis, serta fitur pulihkan backup dari file Excel/PDF.</li>
           </ul>
         </details>
 
@@ -1754,7 +1919,7 @@
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
             <li>Antarmuka biru ala myBCA dengan mode terang &amp; gelap.</li>
-            <li>Fitur dasar Dompet, Pindah Dana, Jurnal Transaksi, Anggaran &amp; Target Tabungan, grafik Arus Kas &amp; Kategori, serta 15 kategori transaksi awal yang bisa diedit.</li>
+            <li>Fitur inti Dompet, Pindah Dana, Jurnal Transaksi, Anggaran &amp; Target Tabungan, Grafik Arus Kas &amp; Kategori, serta 15 kategori transaksi awal yang bisa diedit.</li>
           </ul>
         </details>
 
@@ -6632,6 +6797,46 @@
       let debounceTimer = null;
       let pendingSync = false;
       const SESSION_FLAG_KEY = 'dompetku_was_logged_in';
+      const USER_INFO_KEY = 'dompetku_google_user';
+
+      function renderLoggedUserCard(user) {
+        const card = document.getElementById('loggedUserCard');
+        const nameEl = document.getElementById('loggedUserName');
+        const emailEl = document.getElementById('loggedUserEmail');
+        const photoEl = document.getElementById('loggedUserPhoto');
+        const fallbackEl = document.getElementById('loggedUserFallbackIcon');
+        if (!card || !nameEl || !emailEl) return;
+        if (!user || !user.emailAddress) {
+          card.classList.add('hidden');
+          return;
+        }
+        nameEl.textContent = user.displayName || user.emailAddress.split('@')[0];
+        emailEl.textContent = user.emailAddress;
+        if (user.photoLink && photoEl && fallbackEl) {
+          photoEl.src = user.photoLink;
+          photoEl.classList.remove('hidden');
+          fallbackEl.classList.add('hidden');
+        } else if (photoEl && fallbackEl) {
+          photoEl.classList.add('hidden');
+          fallbackEl.classList.remove('hidden');
+        }
+        card.classList.remove('hidden');
+      }
+
+      async function fetchAndShowDriveUser(token) {
+        if (!token) return;
+        try {
+          const res = await fetch(DRIVE_API + '/about?fields=user(displayName,emailAddress,photoLink)', {
+            headers: { Authorization: 'Bearer ' + token }
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.user && data.user.emailAddress) {
+            try { localStorage.setItem(USER_INFO_KEY, JSON.stringify(data.user)); } catch (_) {}
+            renderLoggedUserCard(data.user);
+          }
+        } catch (_) {}
+      }
       const LOCAL_MODE_KEY = 'dompetku_local_mode';
 
       function isLocalMode() {
@@ -6721,6 +6926,13 @@
           const logged = isSignedIn();
           btnIn.classList.toggle('hidden', logged);
           btnOut.classList.toggle('hidden', !logged);
+          if (!logged) renderLoggedUserCard(null);
+          else {
+            try {
+              const cached = JSON.parse(localStorage.getItem(USER_INFO_KEY) || 'null');
+              if (cached) renderLoggedUserCard(cached);
+            } catch (_) {}
+          }
         }
       }
 
@@ -6891,6 +7103,7 @@
         }
 
         setSyncUI('Menyinkronkan dengan Drive...', 'syncing');
+        fetchAndShowDriveUser(accessToken);
         try {
           const { fileId, modifiedTime, data: remote } = await readFromDrive(accessToken);
           driveFileId = fileId;
@@ -7257,12 +7470,14 @@
             localStorage.removeItem(SESSION_FLAG_KEY);
             localStorage.removeItem(SESSION_TOKEN_KEY);
             localStorage.removeItem('dompetku_pending_sync');
+            localStorage.removeItem(USER_INFO_KEY);
           } catch (_) {}
           await idbClear();
           if (window.__dompetkuBridge && window.__dompetkuBridge.resetToEmpty) {
             window.__dompetkuBridge.resetToEmpty();
           }
           try { localStorage.removeItem(LOCAL_MODE_KEY); } catch (_) {}
+          renderLoggedUserCard(null);
           setSyncUI(isInstalledPWA() ? 'Tersimpan di Perangkat (Offline)' : 'Mode Sementara — Login Google / Instal Aplikasi', isInstalledPWA() ? 'local' : 'warning');
           const settingsModal = document.getElementById('modalSettings');
           if (settingsModal) settingsModal.classList.add('hidden');
