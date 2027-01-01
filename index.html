@@ -5318,7 +5318,15 @@
         list.forEach(r => {
           const mult = CYCLE_TO_MONTHLY[r.cycle] || 1;
           expMonthly += (Number(r.amount) || 0) * mult;
-          const recorded = r.lastRecordedYM === curYM;
+          const lastDate = r.lastRecordedDate || '';
+          let recorded = r.lastRecordedYM === curYM;
+          if (r.cycle === 'daily') recorded = (lastDate === todayStr);
+          else if (r.cycle === 'weekly' && lastDate) {
+            const diffD = Math.floor((new Date(todayStr + 'T00:00:00') - new Date(lastDate + 'T00:00:00')) / 86400000);
+            recorded = diffD >= 0 && diffD < 7;
+          } else if (r.cycle === 'yearly' && lastDate) {
+            recorded = lastDate.slice(0, 4) === todayStr.slice(0, 4);
+          }
           const activeThisMonth = r.cycle !== 'yearly' || Number(r.month || curMonth) === curMonth;
           if (activeThisMonth && !recorded && (r.cycle === 'daily' || r.cycle === 'weekly' || (Number(r.dayOfMonth) || 1) <= curDay + 3)) dueCnt++;
         });
@@ -5337,7 +5345,15 @@
           return;
         }
         grid.innerHTML = list.map(r => {
-          const recorded = r.lastRecordedYM === curYM;
+          const lastDate = r.lastRecordedDate || '';
+          let recorded = r.lastRecordedYM === curYM;
+          if (r.cycle === 'daily') recorded = (lastDate === todayStr);
+          else if (r.cycle === 'weekly' && lastDate) {
+            const diffD = Math.floor((new Date(todayStr + 'T00:00:00') - new Date(lastDate + 'T00:00:00')) / 86400000);
+            recorded = diffD >= 0 && diffD < 7;
+          } else if (r.cycle === 'yearly' && lastDate) {
+            recorded = lastDate.slice(0, 4) === todayStr.slice(0, 4);
+          }
           const day = Number(r.dayOfMonth) || 1;
           const isDue = !recorded && (r.cycle === 'daily' || r.cycle === 'weekly' || day <= curDay + 3);
           const cycleLbl = CYCLE_LABELS[r.cycle] || 'Bulanan';
@@ -5366,7 +5382,10 @@
                 <span class="text-base font-extrabold tabular-nums text-rose-600 dark:text-rose-400">${displayMoney(r.amount)}</span>
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-history-rec="${r.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-slate-800 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold transition"><i data-lucide="history" class="w-3.5 h-3.5"></i> Riwayat (${state.transactions.filter(t => t.recurringId === r.id).length})</button>
-                  <button type="button" data-record-rec="${r.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${recorded ? 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200' : 'bg-bca-600 hover:bg-bca-700 text-white'}">${recorded ? 'Catat Lagi' : 'Catat Hari Ini'}</button>
+                  ${recorded
+                    ? `<button type="button" disabled class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/60 cursor-default inline-flex items-center gap-1"><i data-lucide="check" class="w-3.5 h-3.5"></i> Sudah Dicatat</button>`
+                    : `<button type="button" data-record-rec="${r.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-bca-600 hover:bg-bca-700 text-white">Catat Hari Ini</button>`
+                  }
                 </div>
               </div>
             </div>
@@ -5425,6 +5444,7 @@
             note: `${r.name}${r.note ? ' - ' + r.note : ''} (Langganan)`
           });
           r.lastRecordedYM = todayStr.slice(0, 7);
+          r.lastRecordedDate = todayStr;
           saveState(); renderAll();
           showToast(`${r.name} (${formatIDR(r.amount)}) tercatat pada tanggal ${formatDateID(todayStr)}!`);
           return;
@@ -5450,6 +5470,7 @@
         if (!r) return;
         const pays = state.transactions.filter(t => t.recurringId === recId).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
         r.lastRecordedYM = pays.length ? (pays[0].date || '').slice(0, 7) : '';
+        r.lastRecordedDate = pays.length ? (pays[0].date || '') : '';
       }
 
       function openRecurringHistoryModal(recId) {
