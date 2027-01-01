@@ -1,10 +1,11 @@
-/* DompetKu Service Worker — Full Offline Support (Local + CDN Cache) */
-const CACHE_NAME = 'dompetku-offline-v1';
+/* DompetKu Service Worker — Full Offline Support (Local + CDN Cache + Seasonal Theme) */
+const CACHE_NAME = 'dompetku-offline-v2';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './theme-config.json',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -37,11 +38,9 @@ const BYPASS_HOSTS = [
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    // Cache local core files first
     await Promise.allSettled(
       CORE_ASSETS.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => {}))
     );
-    // Cache external CDN libraries (ignore individual failures so install never blocks)
     await Promise.allSettled(
       CDN_ASSETS.map(async (url) => {
         try {
@@ -82,12 +81,32 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Always bypass Google OAuth, Google Drive API, and Worker OCR endpoints
   if (BYPASS_HOSTS.includes(url.hostname) || url.pathname.startsWith('/api/')) {
     return;
   }
 
-  // Navigation requests (opening index.html): network-first, fallback to cached index.html
+  // theme-config.json: network-first so GitHub theme changes apply promptly while still working offline
+  if (url.pathname.endsWith('/theme-config.json')) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req, { cache: 'no-cache' });
+        if (fresh && fresh.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put(req, fresh.clone());
+        }
+        return fresh;
+      } catch (_) {
+        const cached = await caches.match(req);
+        if (cached) return cached;
+        return new Response(JSON.stringify({ activeTheme: 'default' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+    })());
+    return;
+  }
+
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
@@ -109,7 +128,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static files & known CDN libraries: cache-first + runtime caching
   const isSameOrigin = url.origin === self.location.origin;
   const isKnownCdn = CACHEABLE_HOSTS.includes(url.hostname);
   if (isSameOrigin || isKnownCdn) {
