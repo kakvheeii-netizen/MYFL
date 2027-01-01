@@ -725,7 +725,16 @@
       <section id="tab-shared" class="hidden space-y-5 animate-fade">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="rounded-2xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-900/60 p-5 shadow-sm">
-            <p class="text-xs font-bold uppercase tracking-wide text-purple-700 dark:text-purple-300">Saldo Kas Bersama</p>
+            <div class="flex items-center justify-between gap-2">
+              <p id="swWalletNameLabel" class="text-xs font-bold uppercase tracking-wide text-purple-700 dark:text-purple-300 truncate">Kas Bersama</p>
+              <button id="btnSwEditName" type="button" title="Ubah nama dompet bersama" class="p-1 rounded-lg text-purple-600 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/50 transition shrink-0">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div id="swNameEditRow" class="hidden mt-1.5 flex items-center gap-1.5 text-xs">
+              <input id="swNameInput" type="text" maxlength="40" placeholder="Misal: Kas Bersama GoPay / DANA" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-900 font-semibold" />
+              <button id="btnSwSaveName" type="button" class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold shrink-0">Simpan</button>
+            </div>
             <div id="swBalance" class="text-2xl font-extrabold tabular-nums text-purple-900 dark:text-white mt-1.5">Rp 0</div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Total setoran dikurangi pengeluaran bersama</p>
           </div>
@@ -1559,7 +1568,7 @@
             </div>
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">Catatan Pembaruan</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.0.5</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.0.6</span>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
@@ -1613,8 +1622,14 @@
           <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Buka <strong>Catat Transaksi → Utang/Piutang</strong>. Centang <strong>Skema Cicilan</strong> untuk mengatur <strong>Tenor</strong> &amp; <strong>Bunga / bulan (%)</strong> (rumus: <code>Sisa Pokok = Nominal Awal − DP</code>). Saat bayar, pilih mode <em>Sesuai Cicilan</em> atau <em>Isi Manual</em>. <strong>Biaya Admin</strong> selalu mengurangi saldo; <strong>Bunga Pinjaman</strong> dicatat sebagai Pengeluaran terpisah; <strong>Bunga Tabungan</strong> dicatat di Pemasukan → <code>Bunga &amp; Imbal Hasil</code>.</p>
         </details>
         <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">8. Dompet Bersama (Shared Envelope)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Buka <strong>Menu Lainnya → Dompet Bersama</strong> untuk mencatat kas patungan bersama pasangan/anggota, lengkap dengan setoran, pengeluaran bersama, anggaran bersama, dan persentase kontribusi otomatis tiap anggota (berbasis file <code>DompetKu_Kas_Bersama.json</code>).</p>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">8. Dompet Bersama (Shared Envelope) — Cara Pakai &amp; Putuskan</summary>
+          <div class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed space-y-2">
+            <p>Bayangkan <strong>Dompet Bersama</strong> seperti <strong>1 buku catatan kas bersama</strong> di Google Drive (<code>DompetKu_Kas_Bersama.json</code>).</p>
+            <p><strong>A. Untuk Pembuat Kas Bersama:</strong><br>1. Klik <strong>Sinkron Drive Bersama</strong> → setujui izin Google.<br>2. Klik <strong>Buka File di Drive untuk Bagikan →</strong>.<br>3. Di Drive, klik <strong>Share</strong> → masukkan email pasangan/anggota dengan akses <strong>Editor</strong>.<br>4. Salin &amp; kirim link file Drive tersebut ke anggota (Anda tidak perlu mengisi kolom <em>Tempel Link</em>).</p>
+            <p><strong>B. Untuk Pasangan / Anggota yang Diajak:</strong><br>1. Buka <strong>Menu → Dompet Bersama</strong>.<br>2. Tempel link Drive dari pembuat ke kolom <strong>Tempel Link / ID file Drive anggota</strong>.<br>3. Klik <strong>Tautkan File</strong>, lalu klik <strong>Sinkron Drive Bersama</strong> → setujui izin Google.</p>
+            <p><strong>C. Pemakaian Harian:</strong> Setiap ada setoran atau pengeluaran baru, klik <strong>Sinkron Drive Bersama</strong> agar data antar anggota digabung otomatis (tidak saling menimpa).</p>
+            <p><strong>D. Cara Memutuskan Dompet Bersama &amp; Dampak Reset:</strong><br>• <strong>Anggota biasa</strong> menekan <strong>Putuskan Tautan</strong> → hanya melepas tautan &amp; salinan lokal di perangkatnya sendiri (sepihak untuk perangkatnya saja; file asli pemilik dan data anggota lain tetap aman).<br>• <strong>Pemilik file</strong> bisa menghentikan kolaborasi untuk semua orang secara sepihak dengan mencabut akses <em>Share</em> atau menghapus file <code>DompetKu_Kas_Bersama.json</code> langsung di Google Drive.<br>• Tombol <strong>Reset Aplikasi</strong> tidak menghapus file kas bersama di Google Drive — hanya menghapus salinan lokal di perangkat yang direset.</p>
+          </div>
         </details>
         <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
           <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">9. Asisten Analisis Keuangan AI (Opt-in)</summary>
@@ -1650,9 +1665,23 @@
         <details open class="group rounded-2xl border-2 border-bca-500 bg-bca-50/60 dark:bg-slate-800/70 p-3 text-xs transition">
           <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.0.5</span>
-              <span class="font-bold text-bca-900 dark:text-white leading-snug">Perbaikan Popup &amp; Tautan Anggota Dompet Bersama</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.0.6</span>
+              <span class="font-bold text-bca-900 dark:text-white leading-snug">Edit Nama Dompet Bersama</span>
               <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500 text-white shrink-0">Terbaru</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Menambahkan tombol edit nama langsung di kartu <strong>Dompet Bersama</strong> (misal: <em>Kas Bersama GoPay</em>, <em>Tabungan DANA</em>, atau nama custom lainnya).</li>
+            <li>Nama terbaru ikut tersinkron otomatis ke <code>DompetKu_Kas_Bersama.json</code> sehingga langsung terlihat oleh pasangan/anggota saat sinkron.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v3.0.5</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Perbaikan Popup &amp; Tautan Anggota Dompet Bersama</span>
             </div>
             <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
@@ -1660,6 +1689,7 @@
             <li>Menambahkan <code>error_callback</code> pada <code>getSharedDriveToken()</code> agar tombol <em>Sinkron Drive Bersama</em> tidak terkunci saat popup Google ditutup.</li>
             <li>Menambahkan input <strong>Tautkan Link / ID File Drive</strong> (memudahkan pasangan/anggota bergabung) dan tombol <strong>Putuskan Tautan</strong> lokal.</li>
             <li>Mereset <code>lastRemoteMd5</code> &amp; token bersama saat Logout, mengonversi otomatis serial tanggal Excel pada Impor e-Statement, dan mewajibkan tanggal berakhir saat <em>Free Trial</em> dicentang.</li>
+            <li>Memperluas Panduan #8 dengan langkah lengkap Pembuat vs Anggota <strong>Dompet Bersama</strong>, pemakaian harian, aturan pemutusan sepihak, dan keamanan saat Reset.</li>
           </ul>
         </details>
 
@@ -6620,6 +6650,8 @@
             bal -= amt;
           }
         });
+        const nameLbl = document.getElementById('swWalletNameLabel');
+        if (nameLbl) nameLbl.textContent = sw.name || 'Kas Bersama';
         document.getElementById('swBalance').textContent = displayMoney(bal);
         document.getElementById('swBudgetLabel').textContent = displayMoney(sw.budget || 0);
         const totalDep = Object.values(contrib).reduce((s, v) => s + v, 0);
@@ -6655,6 +6687,26 @@
           showToast('Catatan kas bersama dihapus.');
         });
       });
+      document.getElementById('btnSwEditName').addEventListener('click', () => {
+        const row = document.getElementById('swNameEditRow');
+        const sw = loadSharedWallet();
+        row.classList.toggle('hidden');
+        if (!row.classList.contains('hidden')) {
+          document.getElementById('swNameInput').value = sw.name || 'Kas Bersama';
+          document.getElementById('swNameInput').focus();
+        }
+      });
+      document.getElementById('btnSwSaveName').addEventListener('click', () => {
+        const newName = document.getElementById('swNameInput').value.trim();
+        if (!newName) { showToast('Nama dompet bersama tidak boleh kosong.', 'error'); return; }
+        const sw = loadSharedWallet();
+        sw.name = newName;
+        saveSharedWallet(sw);
+        document.getElementById('swNameEditRow').classList.add('hidden');
+        renderSharedWallet();
+        showToast(`Nama dompet bersama diubah menjadi "${newName}".`);
+      });
+
       document.getElementById('btnSwSetBudget').addEventListener('click', () => {
         const row = document.getElementById('swBudgetEditRow');
         const sw = loadSharedWallet();
@@ -7685,7 +7737,7 @@
           const rt = Date.parse(remoteSw.last_updated || 0) || 0;
           merged = {
             fileId: meta.id,
-            name: remoteSw.name || localSw.name || 'Kas Bersama',
+            name: rt > lt ? (remoteSw.name || localSw.name || 'Kas Bersama') : (localSw.name || remoteSw.name || 'Kas Bersama'),
             budget: rt > lt ? (Number(remoteSw.budget) || 0) : (Number(localSw.budget) || Number(remoteSw.budget) || 0),
             transactions: mergedTx,
             last_updated: new Date().toISOString()
