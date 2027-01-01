@@ -1,5 +1,5 @@
 {
-  "activeTheme": "default",
+  "activeTheme": "natal",
   "note": "Ubah activeTheme ke salah satu pilihan: default, ramadan, imlek, natal, kemerdekaan. Tema hanya menghias warna aksen & ornamen SVG tipis di header tanpa mengubah tata letak myBCA.",
   "themes": {
     "default": {
