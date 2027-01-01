@@ -412,7 +412,7 @@
             <div class="flex flex-wrap items-center gap-2">
 
               <div class="inline-flex p-1 rounded-xl bg-blue-50 dark:bg-slate-800 text-xs font-semibold">
-                <button type="button" data-tx-mode="month" class="tx-mode-btn px-3 py-1.5 rounded-lg transition">1 Bulan</button>
+                <button type="button" data-tx-mode="month" class="tx-mode-btn px-3 py-1.5 rounded-lg transition">Per Bulan</button>
                 <button type="button" data-tx-mode="range" class="tx-mode-btn px-3 py-1.5 rounded-lg transition">Rentang Tanggal (Maks. 1 Thn)</button>
               </div>
               <input id="txMonthPicker" type="month" aria-label="Pilih bulan histori" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/60 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-bca-500" />
@@ -449,7 +449,7 @@
               <option value="all">Semua Jenis Transaksi</option>
               <option value="income">Pemasukan</option>
               <option value="expense">Pengeluaran</option>
-              <option value="transfer">Transfer / Pindah Dana</option>
+              <option value="transfer">Pindah Dana</option>
             </select>
             <select id="txFilterCategory" aria-label="Filter kategori transaksi" class="px-3 py-2 text-sm rounded-xl border border-blue-100 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-bca-500">
               <option value="all">Semua Kategori</option>
@@ -588,7 +588,7 @@
 
         <!-- Toolbar & Filters -->
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-1.5" id="debtFilterGroup">
+          <div class="flex flex-wrap items-center gap-1.5" id="debtFilterGroup" style="gap:0.5rem">
             <button type="button" data-debt-filter="utang" class="debt-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Utang</button>
             <button type="button" data-debt-filter="piutang" class="debt-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Piutang</button>
             <button type="button" data-debt-filter="belum" class="debt-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Belum Lunas</button>
@@ -770,6 +770,7 @@
           <!-- Form Catat Kas Bersama -->
           <form id="formSwTx" class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm space-y-3">
             <h3 class="text-sm font-bold text-bca-900 dark:text-white">Catat Transaksi Bersama</h3>
+            <p class="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 rounded-xl px-2.5 py-1.5 leading-snug">Setoran dan pengeluaran di Dompet Bersama dicatat terpisah dan tidak memotong saldo Dompet Pribadi secara otomatis.</p>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Jenis</label>
               <select id="swTxKind" class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800">
@@ -799,6 +800,20 @@
               <div id="swContribList" class="space-y-2 text-xs text-slate-600 dark:text-slate-300"></div>
             </div>
 
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-4 shadow-sm space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xs font-extrabold uppercase tracking-wide text-bca-900 dark:text-white">Rekap &amp; Backup Khusus Dompet Bersama</h3>
+                <span class="text-[10px] text-slate-500 dark:text-slate-400">Terpisah dari data &amp; rekap pribadi</span>
+              </div>
+              <input id="swRestoreInput" type="file" accept=".json,.xlsx,.xls,.pdf" class="hidden" />
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <button id="btnSwExportPdf" type="button" class="py-2 px-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold inline-flex items-center justify-center gap-1.5"><i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF</button>
+                <button id="btnSwExportExcel" type="button" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center justify-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Excel</button>
+                <button id="btnSwExportJson" type="button" class="py-2 px-2.5 rounded-xl bg-bca-600 hover:bg-bca-700 text-white font-bold inline-flex items-center justify-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> JSON</button>
+                <button id="btnSwRestoreBackup" type="button" class="py-2 px-2.5 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold inline-flex items-center justify-center gap-1.5"><i data-lucide="file-up" class="w-3.5 h-3.5"></i> Pulihkan</button>
+              </div>
+            </div>
+
             <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 shadow-sm overflow-hidden">
               <div class="px-5 py-3.5 border-b border-blue-50 dark:border-slate-800 flex items-center justify-between">
                 <h3 class="text-sm font-bold text-bca-900 dark:text-white">Histori Transaksi Bersama</h3>
@@ -823,6 +838,9 @@
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between">
         <h3 id="modalTxTitle" class="font-bold text-base">Catat Transaksi</h3>
         <div class="flex items-center gap-1">
+          <button id="btnSmartPasteFromTx" type="button" title="Tempel Catatan (Smart Paste)" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold inline-flex items-center gap-1">
+            <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i> Tempel
+          </button>
           <button id="btnScanFromTx" type="button" title="Scan Nota" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold inline-flex items-center gap-1">
             <i data-lucide="scan-line" class="w-3.5 h-3.5"></i> Scan
           </button>
@@ -1485,7 +1503,7 @@
             <span id="appModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 text-bca-700 dark:text-sky-300 shrink-0">Browser</span>
           </div>
           <div id="loggedUserCard" class="hidden rounded-xl bg-white/85 dark:bg-slate-900/75 border border-blue-200/80 dark:border-slate-700 px-3 py-2 flex items-center gap-2.5">
-            <img id="loggedUserPhoto" alt="" class="hidden w-8 h-8 rounded-full object-cover shrink-0 border border-blue-200 dark:border-slate-700" />
+            <img id="loggedUserPhoto" alt="" style="display:none" onerror="this.style.display='none';var f=document.getElementById('loggedUserFallbackIcon');if(f)f.classList.remove('hidden');" class="w-8 h-8 rounded-full object-cover shrink-0 border border-blue-200 dark:border-slate-700" />
             <div id="loggedUserFallbackIcon" class="w-8 h-8 rounded-full bg-bca-600/15 text-bca-700 dark:text-sky-300 flex items-center justify-center shrink-0">
               <i data-lucide="user" class="w-4 h-4"></i>
             </div>
@@ -1506,6 +1524,18 @@
             <i data-lucide="smartphone" class="w-4 h-4"></i> Instal Aplikasi (HP / PC)
           </a>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">File <code>.apk</code> khusus <strong>Android</strong>. Pengguna <strong>PC (Chrome/Edge)</strong> atau <strong>iPhone (Safari)</strong> dapat menginstal lewat ikon instal / <em>Tambah ke Layar Utama</em> di menu browser.</p>
+        </div>
+
+        <!-- BYOK: API Key Gemini Pribadi (Opsional) -->
+        <div class="rounded-2xl border border-amber-200 dark:border-amber-900/60 p-4 space-y-2 bg-amber-50/40 dark:bg-amber-950/25">
+          <div>
+            <p class="text-sm font-bold text-bca-900 dark:text-white">API Key Gemini Pribadi (Opsional)</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Hanya disimpan lokal di perangkat ini. Dipakai otomatis sebagai cadangan jika kuota API bawaan penuh (HTTP 429).</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="byokGeminiKey" type="password" placeholder="AIza..." class="flex-1 min-w-0 px-3 py-1.5 text-xs rounded-xl border border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-900" />
+            <button id="btnSaveByokKey" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0">Simpan</button>
+          </div>
         </div>
 
         <!-- Tema Terang / Gelap -->
@@ -1533,7 +1563,7 @@
             </div>
             <div>
               <p class="text-sm font-bold text-emerald-900 dark:text-emerald-200">Pulihkan Data Backup</p>
-              <p class="text-[11px] text-emerald-800/80 dark:text-emerald-300/80">Gunakan file <strong>Excel (.xlsx)</strong>, <strong>JSON (.json)</strong>, atau <strong>PDF (.pdf)</strong> asli hasil unduhan DompetKu.</p>
+              <p class="text-[11px] text-emerald-800/80 dark:text-emerald-300/80"><strong>.json</strong> &amp; <strong>.xlsx</strong> adalah pemulihan utama (100% presisi). File <strong>.pdf</strong> hanya cadangan darurat.</p>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
@@ -1582,7 +1612,7 @@
             </div>
             <div>
               <p class="text-sm font-bold text-rose-900 dark:text-rose-200">Hapus Semua Data &amp; Reset</p>
-              <p class="text-[11px] text-rose-800/80 dark:text-rose-300/80">Menghapus seluruh data lokal, cache, data offline, file backup di Drive (jika login), serta mengeluarkan akun Google.</p>
+              <p class="text-[11px] text-rose-800/80 dark:text-rose-300/80">Menghapus seluruh data lokal, cache, data offline, file backup di Drive pribadi (jika login), serta mengeluarkan akun Google <strong>(kecuali file Dompet Bersama di Google Drive)</strong>.</p>
             </div>
           </div>
           <button id="btnFactoryReset" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
@@ -1603,7 +1633,7 @@
         </details>
         <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
           <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">3. Smart Paste (Tempel Catatan Cepat — 0 Kuota API)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Buka <strong>Menu Lainnya → Smart Paste</strong>. Tempel banyak catatan bebas dari WA/Notes (tiap baris baru, atau dipisah koma/titik koma seperti <code>kopi 18rb gopay, makan 25,5rb tunai; gaji 5jt bca</code>). Cek tabel pratinjau (baris kuning menandakan nominal kosong), koreksi bila perlu, lalu klik <strong>Simpan Semua</strong>.</p>
+          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Buka <strong>Menu Lainnya → Smart Paste</strong>. Tempel banyak catatan bebas dari WA/Notes (tiap baris baru, atau dipisah koma/titik koma seperti <code>kopi 18rb gopay, makan 25,5rb tunai; gaji 5jt bca</code>). Cek tabel pratinjau (Baris berwarna kuning menandakan nominal atau dompet belum terdeteksi dan perlu dilengkapi.), koreksi bila perlu, lalu klik <strong>Simpan Semua</strong>.</p>
         </details>
         <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
           <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">4. Impor e-Statement Bank / E-Wallet (CSV / Excel)</summary>
@@ -1628,6 +1658,7 @@
             <p><strong>A. Untuk Pembuat Kas Bersama:</strong><br>1. Klik <strong>Sinkron Drive Bersama</strong> → setujui izin Google.<br>2. Klik <strong>Buka File di Drive untuk Bagikan →</strong>.<br>3. Di Drive, klik <strong>Share</strong> → masukkan email pasangan/anggota dengan akses <strong>Editor</strong>.<br>4. Salin &amp; kirim link file Drive tersebut ke anggota (Anda tidak perlu mengisi kolom <em>Tempel Link</em>).</p>
             <p><strong>B. Untuk Pasangan / Anggota yang Diajak:</strong><br>1. Buka <strong>Menu → Dompet Bersama</strong>.<br>2. Tempel link Drive dari pembuat ke kolom <strong>Tempel Link / ID file Drive anggota</strong>.<br>3. Klik <strong>Tautkan File</strong>, lalu klik <strong>Sinkron Drive Bersama</strong> → setujui izin Google.</p>
             <p><strong>C. Pemakaian Harian:</strong> Setiap ada setoran atau pengeluaran baru, klik <strong>Sinkron Drive Bersama</strong> agar data antar anggota digabung otomatis (tidak saling menimpa).</p>
+            <p><strong>Catatan Penting:</strong> Setoran dan pengeluaran di Dompet Bersama dicatat terpisah dan tidak memotong saldo Dompet Pribadi secara otomatis.</p>
             <p><strong>D. Cara Memutuskan Dompet Bersama &amp; Dampak Reset:</strong><br>• <strong>Anggota biasa</strong> menekan <strong>Putuskan Tautan</strong> → hanya melepas tautan &amp; salinan lokal di perangkatnya sendiri (sepihak untuk perangkatnya saja; file asli pemilik dan data anggota lain tetap aman).<br>• <strong>Pemilik file</strong> bisa menghentikan kolaborasi untuk semua orang secara sepihak dengan mencabut akses <em>Share</em> atau menghapus file <code>DompetKu_Kas_Bersama.json</code> langsung di Google Drive.<br>• Tombol <strong>Reset Aplikasi</strong> tidak menghapus file kas bersama di Google Drive — hanya menghapus salinan lokal di perangkat yang direset.</p>
           </div>
         </details>
@@ -1649,7 +1680,7 @@
         </details>
         <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
           <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">13. Ekspor &amp; Pulihkan Backup (.JSON / .XLSX / .PDF)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Di <strong>Pengaturan → Pulihkan Data Backup</strong>, gunakan <strong>Ekspor .JSON</strong> untuk cadangan 100% utuh (paling presisi) atau unduh laporan <strong>Rekap Excel / PDF</strong>. Tekan <strong>Pulihkan File</strong> untuk mengembalikan data dari <code>.json</code>, <code>.xlsx</code>, atau <code>.pdf</code>.</p>
+          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Di <strong>Pengaturan → Pulihkan Data Backup</strong>, gunakan <strong>Ekspor .JSON</strong> untuk cadangan 100% utuh (paling presisi) atau unduh laporan <strong>Rekap Excel / PDF</strong>. Tekan <strong>Pulihkan File</strong> — <code>.json</code> dan <code>.xlsx</code> adalah format pemulihan utama (100% presisi), sedangkan <code>.pdf</code> hanya bersifat cadangan darurat.</p>
         </details>
         <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
           <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">14. Mode Offline &amp; Reset Aplikasi</summary>
@@ -1672,8 +1703,11 @@
             <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
-            <li>Menambahkan tombol edit nama langsung di kartu <strong>Dompet Bersama</strong> (misal: <em>Kas Bersama GoPay</em>, <em>Tabungan DANA</em>, atau nama custom lainnya).</li>
-            <li>Nama terbaru ikut tersinkron otomatis ke <code>DompetKu_Kas_Bersama.json</code> sehingga langsung terlihat oleh pasangan/anggota saat sinkron.</li>
+            <li>Edit nama inline pada <strong>Dompet Bersama</strong> + proteksi konflik metadata <code>metaUpdatedAt</code> dan auto-retry token <code>drive.file</code> (<code>HTTP 401</code>).</li>
+            <li>Deteksi duplikat <strong>Impor e-Statement</strong> mempertimbangkan kemiripan keterangan + tombol <em>Tetap Centang Semua</em>; perbaikan gambar profil kosong (<code>display:none</code> + <code>onerror</code>).</li>
+            <li>Pintasan <strong>Tempel (Smart Paste)</strong> di modal <em>Catat Transaksi</em>, dukungan jenis <strong>Pindah Dana</strong>, tombol tindakan pasca-<em>Free Trial</em>, serta opsi <strong>BYOK API Key Gemini</strong> di Pengaturan.</li>
+            <li>Penyeragaman istilah UI (<em>Per Bulan</em>, <em>Pindah Dana</em>, jarak tombol filter Utang/Piutang, teks peringatan Smart Paste, Reset &amp; backup Panduan).</li>
+            <li>Menu <strong>Rekap (PDF/Excel/JSON) &amp; Pulihkan Backup khusus Dompet Bersama</strong> yang terpisah penuh dari data pribadi.</li>
           </ul>
         </details>
 
@@ -2191,7 +2225,7 @@
           <button id="btnSpParseLocal" type="button" class="px-4 py-2 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold inline-flex items-center gap-1.5">
             <i data-lucide="wand-2" class="w-4 h-4"></i> Ekstrak Cepat (Lokal)
           </button>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400">Baris berwarna kuning menandakan nominal/data belum lengkap.</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Baris berwarna kuning menandakan nominal atau dompet belum terdeteksi dan perlu dilengkapi.</span>
         </div>
         <div id="spPreviewWrap" class="hidden space-y-3">
           <div class="overflow-x-auto border border-blue-100 dark:border-slate-800 rounded-xl">
@@ -2256,9 +2290,12 @@
               <tbody id="impStmtBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
             </table>
           </div>
-          <div class="flex justify-end gap-2">
-            <button type="button" data-close="modalImportStatement" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Batal</button>
-            <button id="btnImpStmtSave" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan Terpilih</button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button id="btnImpStmtCheckAll" type="button" class="px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs font-bold">Tetap Centang Semua</button>
+            <div class="flex gap-2">
+              <button type="button" data-close="modalImportStatement" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Batal</button>
+              <button id="btnImpStmtSave" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan Terpilih</button>
+            </div>
           </div>
         </div>
       </div>
@@ -4531,7 +4568,10 @@
             const imageBase64 = await fileToBase64(file);
             const resp = await fetch(OCR_WORKER_URL, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: {
+                'Content-Type': 'application/json',
+                ...(localStorage.getItem('dompetku_byok_gemini') ? { 'X-User-Gemini-Key': localStorage.getItem('dompetku_byok_gemini') } : {})
+              },
               body: JSON.stringify({
                 imageBase64,
                 mimeType: file.type || 'image/jpeg',
@@ -4701,6 +4741,14 @@
       document.getElementById('btnOpenRecapHeader').addEventListener('click', openRecapModal);
       document.getElementById('btnOpenRecapPanel').addEventListener('click', openRecapModal);
       document.getElementById('btnOpenScanHeader').addEventListener('click', () => { scanTargetTxId = null; openScanModal(); });
+      document.getElementById('btnSmartPasteFromTx').addEventListener('click', () => {
+        closeModal('modalTx');
+        spDraftRows = [];
+        document.getElementById('spInputText').value = '';
+        document.getElementById('spPreviewWrap').classList.add('hidden');
+        openModal('modalSmartPaste');
+        if (window.lucide) lucide.createIcons();
+      });
       document.getElementById('btnScanFromTx').addEventListener('click', () => {
         const editingId = document.getElementById('txId').value;
         scanTargetTxId = editingId || null;
@@ -5699,8 +5747,18 @@
       const triggerRestorePicker = () => {
         document.getElementById('inputRestoreBackup').click();
       };
+      document.getElementById('btnSaveByokKey').addEventListener('click', () => {
+        const val = document.getElementById('byokGeminiKey').value.trim();
+        try {
+          if (val) localStorage.setItem('dompetku_byok_gemini', val);
+          else localStorage.removeItem('dompetku_byok_gemini');
+        } catch (_) {}
+        showToast(val ? 'API Key Gemini pribadi tersimpan di perangkat ini.' : 'API Key pribadi dihapus.');
+      });
       document.getElementById('btnOpenSettings').addEventListener('click', () => {
         syncThemeLabel();
+        const byokEl = document.getElementById('byokGeminiKey');
+        if (byokEl) { try { byokEl.value = localStorage.getItem('dompetku_byok_gemini') || ''; } catch (_) {} }
         openModal('modalSettings');
         if (window.lucide) lucide.createIcons();
       });
@@ -6070,6 +6128,14 @@
                   <button type="button" data-del-rec="${r.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                 </div>
               </div>
+              ${(r.isTrial && r.trialEndDate && r.trialEndDate < todayStr) ? `
+                <div class="rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 p-2.5 space-y-2">
+                  <p class="text-[11px] font-bold text-amber-800 dark:text-amber-300">Masa percobaan (Free Trial) telah berakhir!</p>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" data-trial-continue="${r.id}" class="py-1 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">Lanjutkan Jadi Berbayar</button>
+                    <button type="button" data-trial-cancel="${r.id}" class="py-1 px-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold">Batalkan / Hentikan</button>
+                  </div>
+                </div>` : ''}
               <div class="mt-auto pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                 <span class="text-base font-extrabold tabular-nums text-rose-600 dark:text-rose-400">${displayMoney(r.amount)}</span>
                 <div class="flex items-center gap-1.5">
@@ -6210,6 +6276,21 @@
       }
 
       document.getElementById('recurringGrid').addEventListener('click', e => {
+        const contBtn = e.target.closest('[data-trial-continue]');
+        if (contBtn) {
+          const r = (state.recurring || []).find(x => x.id === contBtn.dataset.trialContinue);
+          if (r) { r.isTrial = false; r.trialEndDate = ''; saveState(); renderAll(); showToast(`${r.name} kini aktif sebagai langganan berbayar.`); }
+          return;
+        }
+        const cancelBtn = e.target.closest('[data-trial-cancel]');
+        if (cancelBtn) {
+          const id = cancelBtn.dataset.trialCancel;
+          openConfirm('Batalkan Free Trial?', 'Langganan masa percobaan ini akan dihentikan & dihapus tanpa membebani estimasi bulanan.', () => {
+            state.recurring = (state.recurring || []).filter(x => x.id !== id);
+            saveState(); renderAll(); showToast('Free Trial berhasil dihentikan.');
+          });
+          return;
+        }
         const histBtn = e.target.closest('[data-history-rec]');
         if (histBtn) openRecurringHistoryModal(histBtn.dataset.historyRec);
       });
@@ -6327,9 +6408,10 @@
 
           const amount = amtToken ? parseSmartAmount(amtToken) : 0;
 
-          // Detect type
+          // Detect type (supports Pindah Dana / transfer antar-dompet so pure cashflow stays accurate!)
           let type = 'expense';
-          if (/\b(gaji|bonus|freelance|masuk|terima|refund|cashback|dividen|bunga)\b/i.test(lower)) type = 'income';
+          if (/\b(tf|transfer|pindah\s*dana|top\s*up|topup)\b/i.test(lower)) type = 'transfer';
+          else if (/\b(gaji|bonus|freelance|masuk|terima|refund|cashback|dividen|bunga)\b/i.test(lower)) type = 'income';
           else if (/\b(talangin|pinjemin|piutang)\b/i.test(lower)) type = 'piutang';
           else if (/\b(utang|hutang|pinjam|cicil)\b/i.test(lower)) type = 'utang';
 
@@ -6351,7 +6433,7 @@
           if (!walletId && state.wallets[0]) walletId = state.wallets[0].id;
 
           // Detect category matched cleanly to type
-          let category = type === 'income' ? (incCats[0] || 'Lainnya') : type === 'utang' ? 'Utang' : type === 'piutang' ? 'Piutang' : (expCats[0] || 'Lainnya');
+          let category = type === 'transfer' ? 'Transfer Masuk' : type === 'income' ? (incCats[0] || 'Lainnya') : type === 'utang' ? 'Utang' : type === 'piutang' ? 'Piutang' : (expCats[0] || 'Lainnya');
           if (type === 'expense') {
             if (/kopi|makan|minum|nasi|bakso|mie|ayam|resto|kfc|mcd|cafe|jajan/i.test(lower) && expCats.includes('Makanan & Minuman')) category = 'Makanan & Minuman';
             else if (/bensin|ojol|gojek|grab|parkir|tol|kereta|bus/i.test(lower) && expCats.includes('Transportasi')) category = 'Transportasi';
@@ -6382,6 +6464,7 @@
       }
 
       function getValidCatsForSmartType(type) {
+        if (type === 'transfer') return ['Transfer Masuk'];
         if (type === 'utang') return ['Utang'];
         if (type === 'piutang') return ['Piutang'];
         if (type === 'income') return getIncomeCats().filter(c => !['utang', 'piutang'].includes(c.toLowerCase()));
@@ -6402,6 +6485,7 @@
                 <select data-sp-idx="${i}" data-sp-field="type" class="px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
                   <option value="expense" ${r.type === 'expense' ? 'selected' : ''}>Keluar</option>
                   <option value="income" ${r.type === 'income' ? 'selected' : ''}>Masuk</option>
+                  <option value="transfer" ${r.type === 'transfer' ? 'selected' : ''}>Pindah Dana</option>
                   <option value="utang" ${r.type === 'utang' ? 'selected' : ''}>Utang</option>
                   <option value="piutang" ${r.type === 'piutang' ? 'selected' : ''}>Piutang</option>
                 </select>
@@ -6461,7 +6545,10 @@
         duePlus7.setDate(duePlus7.getDate() + 7);
         const defaultDue = `${duePlus7.getFullYear()}-${String(duePlus7.getMonth() + 1).padStart(2, '0')}-${String(duePlus7.getDate()).padStart(2, '0')}`;
         valid.forEach(r => {
-          if (r.type === 'utang' || r.type === 'piutang') {
+          if (r.type === 'transfer') {
+            const altW = state.wallets.find(w => w.id !== r.walletId);
+            state.transactions.push({ id: uid('tr'), type: 'transfer', direction: 'in', amount: r.amount, adminFee: 0, category: 'Transfer Masuk', fromWalletId: altW ? altW.id : undefined, walletId: r.walletId, date: todayStr, note: r.note });
+          } else if (r.type === 'utang' || r.type === 'piutang') {
             const newId = uid('d');
             const pName = (r.personName || r.note || 'Tanpa Nama').slice(0, 50);
             state.debts.push({ id: newId, kind: r.type, personName: pName, amount: r.amount, paidAmount: 0, initialPaidAmount: 0, walletId: r.walletId, dueDate: defaultDue, note: r.note, tenor: 0, interestPct: 0, interestType: 'monthly' });
@@ -6534,7 +6621,18 @@
               else if (mDmy) date = `${mDmy[3]}-${String(mDmy[2]).padStart(2, '0')}-${String(mDmy[1]).padStart(2, '0')}`;
             }
 
-            const isDup = state.transactions.some(t => t.date === date && t.type === type && Math.abs((Number(t.amount) || 0) - amount) < 1);
+            const normNote = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ' ').replace(/\s+/g, ' ').trim();
+            const isSimilarNote = (a, b) => {
+              const na = normNote(a), nb = normNote(b);
+              if (!na || !nb) return false;
+              if (na === nb || na.includes(nb) || nb.includes(na)) return true;
+              const wa = new Set(na.split(' ').filter(w => w.length >= 3));
+              const wb = nb.split(' ').filter(w => w.length >= 3);
+              if (!wa.size || !wb.length) return false;
+              const hit = wb.filter(w => wa.has(w)).length;
+              return (hit / Math.max(wa.size, wb.length)) >= 0.6;
+            };
+            const isDup = state.transactions.some(t => t.date === date && t.type === type && Math.abs((Number(t.amount) || 0) - amount) < 1 && isSimilarNote(t.note, note));
             stmtRows.push({ selected: !isDup, date, type, amount, note: note.slice(0, 120), isDup });
           }
 
@@ -6562,6 +6660,12 @@
         const idx = Number(e.target.dataset.stmtIdx);
         if (stmtRows[idx]) stmtRows[idx].selected = e.target.checked;
       });
+      document.getElementById('btnImpStmtCheckAll').addEventListener('click', () => {
+        stmtRows.forEach(r => { r.selected = true; });
+        document.querySelectorAll('#impStmtBody input[type="checkbox"]').forEach(cb => { cb.checked = true; });
+        showToast('Semua baris (termasuk yang ditandai duplikat) ikut dicentang.', 'info');
+      });
+
       document.getElementById('btnImpStmtSave').addEventListener('click', () => {
         const walletId = document.getElementById('impStmtWallet').value;
         const picked = stmtRows.filter(r => r.selected);
@@ -6631,7 +6735,7 @@
           const d = JSON.parse(localStorage.getItem(SHARED_KEY) || 'null');
           if (d && Array.isArray(d.transactions)) return d;
         } catch (_) {}
-        return { name: 'Kas Bersama', budget: 0, transactions: [], last_updated: '' };
+        return { name: 'Kas Bersama', budget: 0, metaUpdatedAt: '', transactions: [], last_updated: '' };
       }
       function saveSharedWallet(sw) {
         sw.last_updated = new Date().toISOString();
@@ -6701,6 +6805,7 @@
         if (!newName) { showToast('Nama dompet bersama tidak boleh kosong.', 'error'); return; }
         const sw = loadSharedWallet();
         sw.name = newName;
+        sw.metaUpdatedAt = new Date().toISOString();
         saveSharedWallet(sw);
         document.getElementById('swNameEditRow').classList.add('hidden');
         renderSharedWallet();
@@ -6718,6 +6823,7 @@
       document.getElementById('btnSwSaveBudget').addEventListener('click', () => {
         const sw = loadSharedWallet();
         sw.budget = Math.max(0, parseMoneyInput(document.getElementById('swBudgetInput').value));
+        sw.metaUpdatedAt = new Date().toISOString();
         saveSharedWallet(sw);
         document.getElementById('swBudgetEditRow').classList.add('hidden');
         renderSharedWallet();
@@ -6793,6 +6899,106 @@
         document.getElementById('swTxNote').value = '';
         renderSharedWallet();
         showToast(`Catatan ${kind === 'deposit' ? 'setoran' : 'pengeluaran'} Dompet Bersama tersimpan!`);
+      });
+
+      // Rekap PDF / Excel / JSON & Pulihkan Backup khusus Dompet Bersama
+      document.getElementById('btnSwExportJson').addEventListener('click', () => {
+        const sw = loadSharedWallet();
+        const blob = new Blob([JSON.stringify(sw, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `kas-bersama-${todayISO()}.json`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        showToast('Backup JSON Dompet Bersama berhasil diunduh!');
+      });
+      document.getElementById('btnSwExportExcel').addEventListener('click', () => {
+        if (!window.XLSX) { showToast('Library Excel belum termuat.', 'error'); return; }
+        const sw = loadSharedWallet();
+        const wb = XLSX.utils.book_new();
+        const rows = [['Tanggal', 'Jenis', 'Anggota', 'Nominal (Rp)', 'Keterangan']];
+        (sw.transactions || []).forEach(t => rows.push([t.date, t.kind === 'deposit' ? 'Setor Dana' : 'Pengeluaran', t.member || '-', Number(t.amount) || 0, t.note || '']));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Kas Bersama');
+        const payload = JSON.stringify(sw);
+        const chunks = [['DOMPETKU_SW_BACKUP_V1']];
+        for (let i = 0; i < payload.length; i += 30000) chunks.push([payload.slice(i, i + 30000)]);
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(chunks), 'SW_Data_Backup');
+        XLSX.writeFile(wb, `rekap-kas-bersama-${todayISO()}.xlsx`);
+        showToast('Rekap Excel Dompet Bersama berhasil diunduh!');
+      });
+      document.getElementById('btnSwExportPdf').addEventListener('click', async () => {
+        if (!window.jspdf || !window.jspdf.jsPDF) { showToast('Library PDF belum termuat.', 'error'); return; }
+        const sw = loadSharedWallet();
+        const iconDataUrl = await loadAppIconDataUrl();
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+        try {
+          const bytes = new TextEncoder().encode(JSON.stringify(sw));
+          let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          doc.setProperties({ title: 'Rekap Dompet Bersama', keywords: `DOMPETKU_SW_B64:${btoa(bin)}:END_SW` });
+        } catch (_) {}
+        doc.setFillColor(88, 28, 135);
+        doc.rect(0, 0, 595, 72, 'F');
+        let tx = 40;
+        if (iconDataUrl) { try { doc.addImage(iconDataUrl, 'PNG', 36, 15, 42, 42); tx = 90; } catch (_) {} }
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(15); doc.setFont('helvetica', 'bold');
+        doc.text(`${sw.name || 'Kas Bersama'} — Rekap Dompet Bersama`, tx, 36);
+        doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+        doc.text(`Dicetak: ${formatDateID(todayISO())} • Anggaran: ${formatIDR(sw.budget || 0)}`, tx, 53);
+        const body = (sw.transactions || []).map(t => [
+          formatDateID(t.date),
+          t.kind === 'deposit' ? 'Setor' : 'Keluar',
+          t.member || '-',
+          formatIDR(t.amount),
+          t.note || '-'
+        ]);
+        doc.autoTable({
+          startY: 92, margin: { left: 36, right: 36 }, tableWidth: 523,
+          head: [['Tanggal', 'Jenis', 'Anggota', 'Nominal', 'Keterangan']],
+          body,
+          styles: { fontSize: 7.5, cellPadding: 4, overflow: 'linebreak' },
+          headStyles: { fillColor: [107, 33, 168], textColor: 255, fontStyle: 'bold' }
+        });
+        doc.save(`rekap-kas-bersama-${todayISO()}.pdf`);
+        showToast('Rekap PDF Dompet Bersama berhasil diunduh!');
+      });
+      document.getElementById('btnSwRestoreBackup').addEventListener('click', () => {
+        document.getElementById('swRestoreInput').click();
+      });
+      document.getElementById('swRestoreInput').addEventListener('change', async e => {
+        const file = e.target.files[0]; if (!file) return;
+        try {
+          let parsed = null;
+          const lname = file.name.toLowerCase();
+          if (lname.endsWith('.json')) {
+            parsed = JSON.parse(await file.text());
+          } else if (lname.endsWith('.xlsx') || lname.endsWith('.xls')) {
+            const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+            const ws = wb.Sheets['SW_Data_Backup'];
+            if (!ws) throw new Error('Sheet SW_Data_Backup tidak ditemukan');
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+            parsed = JSON.parse(rows.slice(1).map(r => String(r[0] || '')).join(''));
+          } else if (lname.endsWith('.pdf')) {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            let txt = ''; for (let i = 0; i < bytes.length; i += 8192) txt += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+            const m = txt.match(/DOMPETKU_SW_B64:([A-Za-z0-9+/=\s]+):END_SW/);
+            if (!m) throw new Error('PDF bukan backup Dompet Bersama');
+            const bin = atob(m[1].replace(/\s+/g, ''));
+            const outB = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) outB[i] = bin.charCodeAt(i);
+            parsed = JSON.parse(new TextDecoder().decode(outB));
+          }
+          if (!parsed || !Array.isArray(parsed.transactions)) throw new Error('Struktur data tidak valid');
+          openConfirm('Pulihkan Dompet Bersama?', `Data lokal Dompet Bersama akan diganti dengan backup (${parsed.transactions.length} catatan). Data pribadi tidak ikut berubah.`, () => {
+            saveSharedWallet(parsed);
+            renderSharedWallet();
+            if (window.lucide) lucide.createIcons();
+            showToast('Backup Dompet Bersama berhasil dipulihkan!');
+          });
+        } catch (err) {
+          showToast('Gagal memulihkan backup: ' + (err.message || err), 'error');
+        }
+        e.target.value = '';
       });
 
       // Init
@@ -6919,11 +7125,12 @@
         nameEl.textContent = user.displayName || user.emailAddress.split('@')[0];
         emailEl.textContent = user.emailAddress;
         if (user.photoLink && photoEl && fallbackEl) {
+          photoEl.style.display = 'block';
           photoEl.src = user.photoLink;
-          photoEl.classList.remove('hidden');
           fallbackEl.classList.add('hidden');
         } else if (photoEl && fallbackEl) {
-          photoEl.classList.add('hidden');
+          photoEl.removeAttribute('src');
+          photoEl.style.display = 'none';
           fallbackEl.classList.remove('hidden');
         }
         card.classList.remove('hidden');
@@ -7696,9 +7903,10 @@
         });
       }
 
-      window.__dompetkuSyncSharedWallet = async function (localSw) {
+      window.__dompetkuSyncSharedWallet = async function (localSw, isRetry = false) {
         if (!navigator.onLine) throw new Error('Sedang offline.');
-        const token = await getSharedDriveToken();
+        try {
+          const token = await getSharedDriveToken();
         let meta = null;
         if (localSw && localSw.fileId) {
           const directRes = await fetch(DRIVE_API + '/files/' + encodeURIComponent(localSw.fileId) + '?fields=id,name,modifiedTime,webViewLink,trashed', {
@@ -7733,12 +7941,14 @@
           if (!dlRes.ok) await handleDriveError(dlRes);
           const remoteSw = await dlRes.json();
           const mergedTx = mergeArraysById(localSw.transactions, remoteSw.transactions);
-          const lt = Date.parse(localSw.last_updated || 0) || 0;
-          const rt = Date.parse(remoteSw.last_updated || 0) || 0;
+          const lMeta = Date.parse(localSw.metaUpdatedAt || localSw.last_updated || 0) || 0;
+          const rMeta = Date.parse(remoteSw.metaUpdatedAt || remoteSw.last_updated || 0) || 0;
+          const useRemoteMeta = rMeta >= lMeta;
           merged = {
             fileId: meta.id,
-            name: rt > lt ? (remoteSw.name || localSw.name || 'Kas Bersama') : (localSw.name || remoteSw.name || 'Kas Bersama'),
-            budget: rt > lt ? (Number(remoteSw.budget) || 0) : (Number(localSw.budget) || Number(remoteSw.budget) || 0),
+            name: useRemoteMeta ? (remoteSw.name || localSw.name || 'Kas Bersama') : (localSw.name || remoteSw.name || 'Kas Bersama'),
+            budget: useRemoteMeta ? (Number(remoteSw.budget) ?? Number(localSw.budget) ?? 0) : (Number(localSw.budget) ?? Number(remoteSw.budget) ?? 0),
+            metaUpdatedAt: new Date(Math.max(lMeta, rMeta) || Date.now()).toISOString(),
             transactions: mergedTx,
             last_updated: new Date().toISOString()
           };
@@ -7778,6 +7988,14 @@
           fileId: saved.id || (meta && meta.id),
           webViewLink: saved.webViewLink || (meta && meta.webViewLink) || ''
         };
+        } catch (err) {
+          if (err && err.code === 'authExpired' && !isRetry) {
+            sharedAccessToken = null;
+            sharedTokenExpiresAt = 0;
+            return window.__dompetkuSyncSharedWallet(localSw, true);
+          }
+          throw err;
+        }
       };
 
       // Run initial status check (silently restore persistent session via Auth Worker if configured!)
