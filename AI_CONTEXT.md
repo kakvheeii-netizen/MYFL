@@ -29,3 +29,6 @@
 ## 4. Aturan Penulisan Kode untuk AI
 - Jangan menghapus atau merusak logika akuntansi yang sudah berjalan (pemisahan **Pindah Dana**, **Utang/Piutang**, **Biaya Admin/Pajak**, dan **Arus Kas Murni**).
 - Kerjakan perubahan secara modular (satu fitur/fungsi per sesi) agar kode tidak terpotong.
+## 5. Kebijakan Evaluasi Ide Baru (Anti-Bloat & Anti-Limit)
+- Setiap usulan fitur baru wajib diaudit terhadap 4 aspek: **Batas Kuota Free-Tier**, **Kemandirian Client-Side**, **Keamanan Data Offline/Multi-Akun**, dan **Kesederhanaan UI**.
+- Jika ide baru berpotensi membebani kuota gratis atau memperumit alur penggunaan tanpa manfaat sepadan, AI wajib memberikan peringatan risiko beserta alternatif solusi yang paling ringan dan menguntungkan sebelum menulis kode.
