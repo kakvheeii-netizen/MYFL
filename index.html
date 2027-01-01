@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DompetKu — Pengatur Keuangan Pribadi</title>
-  <meta name="theme-color" content="#004e98" />
+  <meta name="theme-color" content="#00529C" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -45,18 +45,66 @@
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+    :root {
+      --dk-bg: #F4F7FB;
+      --dk-card: #FFFFFF;
+      --dk-border: #E2E8F0;
+      --dk-accent: #00529C;
+      --dk-header-1: #003A70;
+      --dk-header-2: #00529C;
+      --dk-header-3: #006CC2;
+      --dk-hero-1: #003A70;
+      --dk-hero-2: #00529C;
+      --dk-hero-3: #0A74DA;
+    }
+    .dark {
+      --dk-bg: #0B132B;
+      --dk-card: #152238;
+      --dk-border: #243452;
+    }
+    /* Tema Musiman / Event via theme-config.json (GitHub) */
+    html[data-theme="ramadan"] {
+      --dk-accent: #0F766E;
+      --dk-header-1: #064E3B; --dk-header-2: #0F766E; --dk-header-3: #0D9488;
+      --dk-hero-1: #064E3B; --dk-hero-2: #0F766E; --dk-hero-3: #14B8A6;
+    }
+    html[data-theme="imlek"] {
+      --dk-accent: #9F1239;
+      --dk-header-1: #7F1D1D; --dk-header-2: #9F1D1D; --dk-header-3: #B45309;
+      --dk-hero-1: #7F1D1D; --dk-hero-2: #991B1B; --dk-hero-3: #B45309;
+    }
+    html[data-theme="natal"] {
+      --dk-accent: #166534;
+      --dk-header-1: #14532D; --dk-header-2: #166534; --dk-header-3: #991B1B;
+      --dk-hero-1: #14532D; --dk-hero-2: #166534; --dk-hero-3: #15803D;
+    }
+    html[data-theme="kemerdekaan"] {
+      --dk-accent: #B91C1C;
+      --dk-header-1: #7F1D1D; --dk-header-2: #B91C1C; --dk-header-3: #DC2626;
+      --dk-hero-1: #7F1D1D; --dk-hero-2: #B91C1C; --dk-hero-3: #DC2626;
+    }
     .bca-gradient {
-      background: linear-gradient(135deg, #00356b 0%, #005caa 52%, #0077c8 100%);
+      background: linear-gradient(135deg, var(--dk-hero-1) 0%, var(--dk-hero-2) 55%, var(--dk-hero-3) 100%);
     }
     .bca-header-gradient {
-      background: linear-gradient(90deg, #002c60 0%, #004e98 55%, #0066ae 100%);
+      background: linear-gradient(90deg, var(--dk-header-1) 0%, var(--dk-header-2) 55%, var(--dk-header-3) 100%);
+      position: relative;
+      overflow: hidden;
     }
     .bca-soft-bg {
-      background-color: #eef4fb;
+      background-color: var(--dk-bg);
     }
     .dark .bca-soft-bg {
-      background-color: #061529;
+      background-color: var(--dk-bg);
+      color: #F1F5F9;
     }
+    /* Soft Deep Navy Slate makeover untuk kartu di Mode Gelap */
+    .dark .dark\:bg-slate-900 { background-color: #152238 !important; }
+    .dark .dark\:bg-slate-800 { background-color: #1C2D4A !important; }
+    .dark .dark\:border-slate-800 { border-color: #243452 !important; }
+    .dark .dark\:border-slate-700 { border-color: #2E4265 !important; }
+    .dark .dark\:text-slate-100 { color: #F1F5F9 !important; }
+    #themeHeaderOrnament { pointer-events: none; opacity: 0.14; position: absolute; right: 1rem; top: 0; height: 64px; }
     .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
     .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(0, 102, 174, 0.35); border-radius: 9999px; }
@@ -71,7 +119,8 @@
   <div class="min-h-full flex flex-col">
     <!-- Top BCA-style Header -->
     <header class="sticky top-0 z-30 bca-header-gradient text-white shadow-md">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div id="themeHeaderOrnament" aria-hidden="true"></div>
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 text-white flex items-center justify-center shadow-inner shrink-0">
             <i data-lucide="wallet" class="w-5 h-5"></i>
@@ -109,7 +158,7 @@
       </div>
 
       <!-- ENLARGED PRIMARY MENU (Desktop >= 1024px) -->
-      <div class="hidden lg:block bg-white dark:bg-slate-900 border-b border-blue-100 dark:border-slate-800 shadow-sm">
+      <div class="hidden lg:block bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5">
           <nav class="grid grid-cols-5 gap-2.5" id="mainNav">
             <button data-tab="dashboard" type="button" class="nav-tile group flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 py-2.5 sm:py-3 px-1.5 sm:px-4 rounded-2xl transition-all border">
@@ -152,7 +201,7 @@
       </div>
 
       <!-- COMPACT 3-BUTTON MENU AT TOP (Mobile & Narrow PC < 1024px) -->
-      <div class="lg:hidden bg-white dark:bg-slate-900 border-b border-blue-100 dark:border-slate-800 shadow-sm">
+      <div class="lg:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="max-w-7xl mx-auto px-3 py-2 grid grid-cols-3 items-center gap-1.5">
           <button type="button" data-tab="dashboard" class="mnav-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition">
             <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
@@ -247,7 +296,7 @@
         </div>
 
         <!-- Pemasukan & Pengeluaran Filter Controls -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-bold text-bca-900 dark:text-white">Ringkasan Pemasukan &amp; Pengeluaran</h3>
             <p id="dashPeriodLabel" class="text-xs text-slate-500 dark:text-slate-400">Periode bulan terpilih • Tidak termasuk pemindahan dana antar dompet</p>
@@ -268,7 +317,7 @@
 
         <!-- KPI Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-3">
               <span class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Pemasukan</span>
               <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -279,7 +328,7 @@
             <p id="kpiIncomeCount" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">0 transaksi</p>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-3">
               <span class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Pengeluaran</span>
               <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
@@ -290,7 +339,7 @@
             <p id="kpiExpenseCount" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">0 transaksi</p>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-3">
               <span class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Arus Kas Bersih</span>
               <div class="w-9 h-9 rounded-xl bg-bca-50 dark:bg-blue-950/60 text-bca-600 dark:text-sky-400 flex items-center justify-center">
@@ -303,7 +352,7 @@
         </div>
 
         <!-- Compact Utang & Piutang Summary Card on Dashboard -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-bca-50 dark:bg-blue-950/60 text-bca-600 dark:text-sky-400 flex items-center justify-center shrink-0">
               <i data-lucide="hand-coins" class="w-5 h-5"></i>
@@ -329,7 +378,7 @@
         </div>
 
         <!-- Compact Akumulasi Biaya Admin & Pajak Card -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <i data-lucide="percent" class="w-5 h-5"></i>
@@ -352,7 +401,7 @@
         </div>
 
         <!-- Compact Tabbed Charts Card (saves vertical scroll on mobile & PC) -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 id="chartCardTitle" class="text-sm font-bold text-bca-900 dark:text-white">Arus Kas 6 Bulan Terakhir</h3>
@@ -382,7 +431,7 @@
 
         <!-- Recent Transactions & Budget Overview -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm">
+          <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-sm font-bold text-bca-900 dark:text-white">Transaksi Terbaru</h3>
               <button type="button" data-goto="transactions" class="text-xs font-bold text-bca-600 dark:text-sky-400 hover:underline flex items-center gap-1">
@@ -392,7 +441,7 @@
             <div id="recentTxList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-sm font-bold text-bca-900 dark:text-white">Ringkasan Anggaran</h3>
               <button type="button" data-goto="budgets" class="text-xs font-bold text-bca-600 dark:text-sky-400 hover:underline flex items-center gap-1">
@@ -406,7 +455,7 @@
 
       <!-- TAB 2: TRANSACTIONS (JURNAL TRANSAKSI REAL TIME) -->
       <section id="tab-transactions" class="hidden space-y-4 animate-fade">
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-4 shadow-sm space-y-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-4">
           <!-- Period Mode Bar -->
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-blue-50 dark:border-slate-800">
             <div class="flex flex-wrap items-center gap-2">
@@ -464,10 +513,10 @@
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <div class="overflow-auto max-h-[540px] scrollbar-thin">
             <table class="w-full text-sm text-left">
-              <thead class="sticky top-0 z-10 bg-bca-50 dark:bg-slate-800 text-xs uppercase text-bca-800 dark:text-sky-200 border-b border-blue-100 dark:border-slate-800 shadow-sm">
+              <thead class="sticky top-0 z-10 bg-bca-50 dark:bg-slate-800 text-xs uppercase text-bca-800 dark:text-sky-200 border-b border-slate-200 dark:border-slate-800 shadow-sm">
                 <tr>
                   <th class="px-4 py-3 font-bold">Tanggal</th>
                   <th class="px-4 py-3 font-bold">Kategori &amp; Catatan</th>
@@ -489,7 +538,7 @@
       <!-- TAB 3: BUDGETS & GOALS -->
       <section id="tab-budgets" class="hidden space-y-6 animate-fade">
         <!-- Monthly Budgets with Customizable Date/Month/Year Range -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm space-y-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-bold text-bca-900 dark:text-white">Anggaran Pengeluaran</h3>
@@ -518,7 +567,7 @@
         </div>
 
         <!-- Savings Goals -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
               <h3 class="text-base font-bold text-bca-900 dark:text-white">Target Tabungan</h3>
@@ -552,7 +601,7 @@
       <section id="tab-debts" class="hidden space-y-5 animate-fade">
         <!-- Debt KPI Summary -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Utang (Belum Lunas)</span>
               <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
@@ -563,7 +612,7 @@
             <p id="kpiUtangCount" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 catatan aktif</p>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Piutang (Belum Lunas)</span>
               <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -574,7 +623,7 @@
             <p id="kpiPiutangCount" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 catatan aktif</p>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Selisih Bersih</span>
               <div class="w-9 h-9 rounded-xl bg-bca-50 dark:bg-blue-950/60 text-bca-600 dark:text-sky-400 flex items-center justify-center">
@@ -587,7 +636,7 @@
         </div>
 
         <!-- Toolbar & Filters -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-1.5" id="debtFilterGroup" style="gap:0.5rem">
             <button type="button" data-debt-filter="utang" class="debt-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Utang</button>
             <button type="button" data-debt-filter="piutang" class="debt-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Piutang</button>
@@ -598,7 +647,7 @@
         </div>
 
         <!-- Filter Rentang Lunas (hanya muncul saat filter Lunas aktif) -->
-        <div id="debtLunasRangeBar" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div id="debtLunasRangeBar" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="font-bold text-bca-800 dark:text-sky-300">Rentang Tanggal Lunas:</span>
             <input id="debtLunasStart" type="date" aria-label="Tanggal mulai lunas" class="px-2.5 py-1.5 text-xs rounded-lg border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800" />
@@ -621,7 +670,7 @@
       <!-- TAB 6: MENU / FITUR LAINNYA -->
       <section id="tab-more" class="hidden space-y-5 animate-fade">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <button type="button" data-goto="wallets" class="lg:hidden text-left rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 hover:border-bca-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
+          <button type="button" data-goto="wallets" class="lg:hidden text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-bca-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
             <div class="w-11 h-11 rounded-2xl bg-bca-50 dark:bg-blue-950/60 text-bca-600 dark:text-sky-400 flex items-center justify-center shrink-0">
               <i data-lucide="credit-card" class="w-5 h-5"></i>
             </div>
@@ -631,7 +680,7 @@
             </div>
           </button>
 
-          <button type="button" data-goto="debts" class="lg:hidden text-left rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 hover:border-bca-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
+          <button type="button" data-goto="debts" class="lg:hidden text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-bca-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
             <div class="w-11 h-11 rounded-2xl bg-bca-50 dark:bg-blue-950/60 text-bca-600 dark:text-sky-400 flex items-center justify-center shrink-0">
               <i data-lucide="hand-coins" class="w-5 h-5"></i>
             </div>
@@ -641,7 +690,7 @@
             </div>
           </button>
 
-          <button type="button" data-goto="budgets" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 hover:border-bca-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
+          <button type="button" data-goto="budgets" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-bca-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
             <div class="w-11 h-11 rounded-2xl bg-bca-50 dark:bg-blue-950/60 text-bca-600 dark:text-sky-400 flex items-center justify-center shrink-0">
               <i data-lucide="target" class="w-5 h-5"></i>
             </div>
@@ -651,7 +700,7 @@
             </div>
           </button>
 
-          <button type="button" data-goto="recurring" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 hover:border-indigo-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
+          <button type="button" data-goto="recurring" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
             <div class="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
               <i data-lucide="repeat" class="w-5 h-5"></i>
             </div>
@@ -661,7 +710,7 @@
             </div>
           </button>
 
-          <button type="button" id="btnOpenSmartPaste" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 hover:border-emerald-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
+          <button type="button" id="btnOpenSmartPaste" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
             <div class="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <i data-lucide="clipboard-list" class="w-5 h-5"></i>
             </div>
@@ -671,7 +720,7 @@
             </div>
           </button>
 
-          <button type="button" id="btnOpenImportStmt" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 hover:border-sky-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
+          <button type="button" id="btnOpenImportStmt" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
             <div class="w-11 h-11 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
               <i data-lucide="file-input" class="w-5 h-5"></i>
             </div>
@@ -681,7 +730,7 @@
             </div>
           </button>
 
-          <button type="button" data-goto="shared" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 hover:border-purple-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
+          <button type="button" data-goto="shared" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
             <div class="w-11 h-11 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
               <i data-lucide="users" class="w-5 h-5"></i>
             </div>
@@ -691,7 +740,7 @@
             </div>
           </button>
 
-          <button type="button" id="btnOpenAiAdvisor" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 hover:border-amber-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
+          <button type="button" id="btnOpenAiAdvisor" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 p-5 shadow-sm hover:shadow-md transition flex items-start gap-4">
             <div class="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <i data-lucide="sparkles" class="w-5 h-5"></i>
             </div>
@@ -706,12 +755,12 @@
       <!-- TAB 7: LANGGANAN (Pengeluaran Berulang) -->
       <section id="tab-recurring" class="hidden space-y-5 animate-fade">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
             <p class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Estimasi Langganan / Bulan</p>
             <div id="kpiRecExpenseMonthly" class="text-2xl font-extrabold tabular-nums text-rose-600 dark:text-rose-400 mt-1.5">Rp 0</div>
             <p id="kpiRecExpenseCount" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 langganan aktif</p>
           </div>
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
             <p class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Jatuh Tempo / Terlambat</p>
             <div id="kpiRecDueCount" class="text-2xl font-extrabold tabular-nums text-bca-700 dark:text-sky-300 mt-1.5">0 item</div>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tambah langganan baru lewat <strong>Catat Transaksi → Langganan</strong></p>
@@ -738,7 +787,7 @@
             <div id="swBalance" class="text-2xl font-extrabold tabular-nums text-purple-900 dark:text-white mt-1.5">Rp 0</div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Total setoran dikurangi pengeluaran bersama</p>
           </div>
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
             <p class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Anggaran Bersama / Bulan</p>
             <div id="swBudgetLabel" class="text-2xl font-extrabold tabular-nums text-bca-900 dark:text-white mt-1.5">Rp 0</div>
             <button id="btnSwSetBudget" type="button" class="mt-2 text-xs font-bold text-bca-600 dark:text-sky-400 hover:underline">Atur Anggaran Bersama</button>
@@ -747,7 +796,7 @@
               <button id="btnSwSaveBudget" type="button" class="px-3 py-1.5 rounded-lg bg-bca-600 hover:bg-bca-700 text-white font-bold shrink-0">Simpan</button>
             </div>
           </div>
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-3">
             <div>
               <p class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Sinkronisasi Kolaborasi</p>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Berbasis file <code>DompetKu_Kas_Bersama.json</code> (scope <code>drive.file</code>).</p>
@@ -768,7 +817,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <!-- Form Catat Kas Bersama -->
-          <form id="formSwTx" class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm space-y-3">
+          <form id="formSwTx" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
             <h3 class="text-sm font-bold text-bca-900 dark:text-white">Catat Transaksi Bersama</h3>
             <p class="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 rounded-xl px-2.5 py-1.5 leading-snug">Setoran dan pengeluaran di Dompet Bersama dicatat terpisah dan tidak memotong saldo Dompet Pribadi secara otomatis.</p>
             <div>
@@ -795,26 +844,35 @@
 
           <!-- Porsi Kontribusi & Histori Penuh -->
           <div class="lg:col-span-2 space-y-4">
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-5 shadow-sm space-y-2.5">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-2.5">
               <h3 class="text-sm font-bold text-bca-900 dark:text-white">Porsi Kontribusi Anggota</h3>
               <div id="swContribList" class="space-y-2 text-xs text-slate-600 dark:text-slate-300"></div>
             </div>
 
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 p-4 shadow-sm space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-xs font-extrabold uppercase tracking-wide text-bca-900 dark:text-white">Rekap &amp; Backup Khusus Dompet Bersama</h3>
-                <span class="text-[10px] text-slate-500 dark:text-slate-400">Terpisah dari data &amp; rekap pribadi</span>
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-wide text-bca-900 dark:text-white">Rekap &amp; Cadangan Kas Bersama</h3>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400">Terpisah dari data &amp; rekap pribadi Anda.</p>
               </div>
               <input id="swRestoreInput" type="file" accept=".json,.xlsx,.xls,.pdf" class="hidden" />
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                <button id="btnSwExportPdf" type="button" class="py-2 px-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold inline-flex items-center justify-center gap-1.5"><i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF</button>
-                <button id="btnSwExportExcel" type="button" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center justify-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Excel</button>
-                <button id="btnSwExportJson" type="button" class="py-2 px-2.5 rounded-xl bg-bca-600 hover:bg-bca-700 text-white font-bold inline-flex items-center justify-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> JSON</button>
-                <button id="btnSwRestoreBackup" type="button" class="py-2 px-2.5 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold inline-flex items-center justify-center gap-1.5"><i data-lucide="file-up" class="w-3.5 h-3.5"></i> Pulihkan</button>
+              <div class="flex items-center gap-2 text-xs">
+                <div class="relative">
+                  <button id="btnSwExportMenu" type="button" class="py-2 px-3.5 rounded-xl bg-bca-600 hover:bg-bca-700 text-white font-bold inline-flex items-center gap-1.5 shadow-sm transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Rekap <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <div id="swExportDropdown" class="hidden absolute right-0 mt-1.5 w-44 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1 z-30">
+                    <button id="btnSwExportPdf" type="button" class="w-full px-3.5 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2 font-semibold text-rose-600 dark:text-rose-400"><i data-lucide="file-text" class="w-3.5 h-3.5"></i> Unduh PDF</button>
+                    <button id="btnSwExportExcel" type="button" class="w-full px-3.5 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2 font-semibold text-emerald-600 dark:text-emerald-400"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Unduh Excel</button>
+                    <button id="btnSwExportJson" type="button" class="w-full px-3.5 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2 font-semibold text-bca-700 dark:text-sky-300"><i data-lucide="file-code" class="w-3.5 h-3.5"></i> Cadangan (.json)</button>
+                  </div>
+                </div>
+                <button id="btnSwRestoreBackup" type="button" class="py-2 px-3.5 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 font-bold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="file-up" class="w-3.5 h-3.5"></i> Pulihkan
+                </button>
               </div>
             </div>
 
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
               <div class="px-5 py-3.5 border-b border-blue-50 dark:border-slate-800 flex items-center justify-between">
                 <h3 class="text-sm font-bold text-bca-900 dark:text-white">Histori Transaksi Bersama</h3>
                 <span id="swTxCount" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">0 catatan</span>
@@ -827,14 +885,14 @@
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-blue-100 dark:border-slate-800 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
       DompetKu • Data tersimpan aman secara lokal di browser kamu (tanpa server &amp; tanpa login).
     </footer>
   </div>
 
   <!-- MODAL: Transaction -->
   <div id="modalTx" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-md shadow-2xl animate-fade overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-2xl animate-fade overflow-hidden">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between">
         <h3 id="modalTxTitle" class="font-bold text-base">Catat Transaksi</h3>
         <div class="flex items-center gap-1">
@@ -901,7 +959,7 @@
 
   <!-- MODAL: Edit 15 Categories -->
   <div id="modalCategories" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-lg shadow-2xl animate-fade overflow-hidden max-h-[90vh] flex flex-col">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-2xl animate-fade overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between shrink-0">
         <div>
           <h3 class="font-bold text-base">Edit Jenis Kategori Transaksi</h3>
@@ -921,7 +979,7 @@
 
   <!-- MODAL: Rekap Histori (PDF & Excel) -->
   <div id="modalRecap" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-md shadow-2xl animate-fade overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-2xl animate-fade overflow-hidden">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between">
         <div>
           <h3 class="font-bold text-base">Rekap Histori Transaksi</h3>
@@ -957,7 +1015,7 @@
 
   <!-- MODAL: Scan / Foto Nota (OCR) -->
   <div id="modalScan" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-lg shadow-2xl animate-fade overflow-hidden max-h-[92vh] flex flex-col">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-2xl animate-fade overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between shrink-0">
         <div>
           <h3 class="font-bold text-base">Scan / Foto Nota Transaksi</h3>
@@ -1056,6 +1114,22 @@
             <summary class="cursor-pointer font-semibold">Lihat teks mentah hasil OCR</summary>
             <pre id="scanRawText" class="mt-1.5 p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 whitespace-pre-wrap max-h-28 overflow-y-auto"></pre>
           </details>
+          <div class="rounded-xl border border-blue-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 space-y-2.5">
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <div>
+                <p class="text-xs font-bold text-bca-900 dark:text-white">Pisahkan Item per Kategori</p>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400">Opsional: simpan tiap item nota sebagai transaksi terpisah &amp; hapus item yang tidak diinginkan.</p>
+              </div>
+              <input id="scanSplitToggle" type="checkbox" class="w-4 h-4 accent-bca-600 rounded" />
+            </label>
+            <div id="scanItemsWrap" class="hidden space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div id="scanItemsList" class="space-y-2"></div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <button id="btnScanAddItem" type="button" class="px-2.5 py-1.5 rounded-lg border border-blue-200 dark:border-slate-700 text-[11px] font-bold text-bca-700 dark:text-sky-300 hover:bg-bca-50 dark:hover:bg-slate-800">+ Tambah Item</button>
+                <span id="scanSplitTotalLabel" class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">Total: Rp 0</span>
+              </div>
+            </div>
+          </div>
           <button id="btnApplyScan" type="button" class="w-full py-2.5 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold shadow-sm transition">
             Masukkan ke Form Catat Transaksi
           </button>
@@ -1066,7 +1140,7 @@
 
   <!-- MODAL: Budget -->
   <div id="modalBudget" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-sm shadow-2xl animate-fade overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-sm shadow-2xl animate-fade overflow-hidden">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between">
         <h3 class="font-bold text-base">Atur Anggaran Kategori</h3>
         <button type="button" data-close="modalBudget" class="p-1.5 rounded-lg hover:bg-white/15">
@@ -1092,7 +1166,7 @@
 
   <!-- MODAL: Goal -->
   <div id="modalGoal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-sm shadow-2xl animate-fade overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-sm shadow-2xl animate-fade overflow-hidden">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between">
         <h3 id="modalGoalTitle" class="font-bold text-base">Tambah Target Tabungan</h3>
         <button type="button" data-close="modalGoal" class="p-1.5 rounded-lg hover:bg-white/15">
@@ -1129,7 +1203,7 @@
 
   <!-- MODAL: Top Up Goal -->
   <div id="modalGoalAdd" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-xs shadow-2xl animate-fade overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-xs shadow-2xl animate-fade overflow-hidden">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between">
         <h3 class="font-bold text-base">Tambah Dana Target</h3>
         <button type="button" data-close="modalGoalAdd" class="p-1.5 rounded-lg hover:bg-white/15">
@@ -1153,7 +1227,7 @@
 
   <!-- MODAL: Wallet -->
   <div id="modalWallet" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-sm shadow-2xl animate-fade overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-sm shadow-2xl animate-fade overflow-hidden">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between">
         <h3 id="modalWalletTitle" class="font-bold text-base">Tambah Dompet</h3>
         <button type="button" data-close="modalWallet" class="p-1.5 rounded-lg hover:bg-white/15">
@@ -1191,7 +1265,7 @@
 
   <!-- MODAL: Transfer (Pindah Dana - tidak memengaruhi Pemasukan & Pengeluaran) -->
   <div id="modalTransfer" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-sm shadow-2xl animate-fade overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-sm shadow-2xl animate-fade overflow-hidden">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between">
         <div>
           <h3 class="font-bold text-base">Pemindahan Dana</h3>
@@ -1243,7 +1317,7 @@
 
   <!-- MODAL: Confirm Dialog -->
   <div id="modalConfirm" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-xs shadow-2xl animate-fade p-5 space-y-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-xs shadow-2xl animate-fade p-5 space-y-4">
       <div class="flex items-start gap-3">
         <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
           <i data-lucide="alert-triangle" class="w-5 h-5"></i>
@@ -1262,7 +1336,7 @@
 
   <!-- MODAL: Catat / Edit Utang Piutang -->
   <div id="modalDebt" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-md shadow-2xl animate-fade overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-2xl animate-fade overflow-hidden">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between">
         <h3 id="modalDebtTitle" class="font-bold text-base">Catat Utang / Piutang</h3>
         <button type="button" data-close="modalDebt" class="p-1.5 rounded-lg hover:bg-white/15">
@@ -1304,7 +1378,7 @@
             <select id="debtWallet" class="w-full px-3 py-2 text-sm rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800"></select>
           </div>
         </div>
-        <div id="debtInstallmentBox" class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/50 dark:bg-slate-800/40 p-3 space-y-2.5">
+        <div id="debtInstallmentBox" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/50 dark:bg-slate-800/40 p-3 space-y-2.5">
           <label class="flex items-center gap-2 text-xs font-bold text-bca-900 dark:text-white cursor-pointer">
             <input id="debtIsInstallment" type="checkbox" class="rounded border-blue-300 text-bca-600 focus:ring-bca-500" />
             <span>Gunakan Skema Cicilan (Tenor Bulanan)</span>
@@ -1340,7 +1414,7 @@
 
   <!-- MODAL: Bayar / Cicil Utang Piutang -->
   <div id="modalDebtPay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-xs shadow-2xl animate-fade overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-xs shadow-2xl animate-fade overflow-hidden">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between">
         <h3 id="modalDebtPayTitle" class="font-bold text-base">Catat Pembayaran</h3>
         <button type="button" data-close="modalDebtPay" class="p-1.5 rounded-lg hover:bg-white/15">
@@ -1387,7 +1461,7 @@
 
   <!-- MODAL: Riwayat & Koreksi per Kartu Utang/Piutang -->
   <div id="modalDebtHistory" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-lg shadow-2xl animate-fade overflow-hidden max-h-[90vh] flex flex-col">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-2xl animate-fade overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between shrink-0">
         <div>
           <h3 id="dhTitle" class="font-bold text-base">Riwayat Utang / Piutang</h3>
@@ -1402,7 +1476,7 @@
         <div id="dhSummary" class="grid grid-cols-3 gap-2 rounded-xl bg-bca-50 dark:bg-slate-800/70 border border-blue-100 dark:border-slate-700 p-3 text-center"></div>
 
         <!-- Inline Koreksi Nominal Asal & Dompet -->
-        <form id="formDebtOriginEdit" class="rounded-xl border border-blue-100 dark:border-slate-800 p-3 space-y-3 bg-slate-50/70 dark:bg-slate-800/30">
+        <form id="formDebtOriginEdit" class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-3 bg-slate-50/70 dark:bg-slate-800/30">
           <input type="hidden" id="dhDebtId" />
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-bca-900 dark:text-white">Koreksi Data Asal</span>
@@ -1435,7 +1509,7 @@
 
   <!-- MODAL: Edit Satu Cicilan Utang/Piutang -->
   <div id="modalEditDebtPay" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-xs shadow-2xl animate-fade overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-xs shadow-2xl animate-fade overflow-hidden">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between">
         <h3 class="font-bold text-base">Edit Nominal Cicilan</h3>
         <button type="button" data-close="modalEditDebtPay" class="p-1.5 rounded-lg hover:bg-white/15">
@@ -1477,7 +1551,7 @@
 
   <!-- MODAL: Pengaturan (Main View + Sub-view Panduan/FAQ + Reset Total) -->
   <div id="modalSettings" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-md shadow-2xl animate-fade overflow-hidden max-h-[90vh] flex flex-col">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-2xl animate-fade overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
           <button id="btnFaqBack" type="button" class="hidden p-1.5 rounded-lg hover:bg-white/15 -ml-1" title="Kembali ke Pengaturan" aria-label="Kembali">
@@ -1520,10 +1594,15 @@
               <i data-lucide="log-out" class="w-4 h-4"></i> Keluar Akun Google
             </button>
           </div>
-          <a id="btnDownloadApk" href="https://github.com/kakvheeii-netizen/MYFL/releases/download/v0.013/DompetKu.apk" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
-            <i data-lucide="smartphone" class="w-4 h-4"></i> Instal Aplikasi (HP / PC)
-          </a>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">File <code>.apk</code> khusus <strong>Android</strong>. Pengguna <strong>PC (Chrome/Edge)</strong> atau <strong>iPhone (Safari)</strong> dapat menginstal lewat ikon instal / <em>Tambah ke Layar Utama</em> di menu browser.</p>
+          <div id="installAppActions" class="space-y-2">
+            <a id="btnDownloadApk" href="https://github.com/kakvheeii-netizen/MYFL/releases/download/v0.013/DompetKu.apk" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="smartphone" class="w-4 h-4"></i> Unduh Aplikasi Android (.apk)
+            </a>
+            <button id="btnInstallPwaDesktop" type="button" class="hidden w-full py-2.5 px-3 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="monitor-down" class="w-4 h-4"></i> Instal Aplikasi PC
+            </button>
+          </div>
+          <p id="installAppHint" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Pada <strong>PC (Chrome/Edge)</strong>, klik tombol <strong>Instal Aplikasi PC</strong> atau ikon instal di kanan atas alamat website. Pada <strong>Android</strong>, gunakan file <code>.apk</code>; pada <strong>iPhone</strong>, pilih <em>Bagikan → Tambah ke Layar Utama</em>.</p>
         </div>
 
         <!-- BYOK: API Key Gemini Pribadi (Opsional) -->
@@ -1539,7 +1618,7 @@
         </div>
 
         <!-- Tema Terang / Gelap -->
-        <div class="rounded-2xl border border-blue-100 dark:border-slate-800 p-4 flex items-center justify-between gap-3 bg-bca-50/40 dark:bg-slate-800/40">
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between gap-3 bg-bca-50/40 dark:bg-slate-800/40">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-bca-600/15 text-bca-600 dark:text-sky-400 flex items-center justify-center shrink-0">
               <i data-lucide="moon" class="w-4 h-4 hidden dark:block"></i>
@@ -1548,6 +1627,7 @@
             <div>
               <p class="text-sm font-bold text-bca-900 dark:text-white">Tampilan Tema</p>
               <p id="themeStatusLabel" class="text-[11px] text-slate-500 dark:text-slate-400">Mode Terang aktif</p>
+              <p id="seasonalThemeLabel" class="text-[10px] text-bca-700 dark:text-sky-300 font-semibold">Tema Event: BCA Klasik</p>
             </div>
           </div>
           <button id="themeToggle" type="button" class="px-3.5 py-2 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold transition">
@@ -1577,7 +1657,7 @@
         </div>
 
         <!-- 1 Menu Button -> Panduan Pengguna & FAQ Sub-view -->
-        <button id="btnOpenFaqView" type="button" class="w-full rounded-2xl border border-blue-100 dark:border-slate-800 p-4 flex items-center justify-between gap-3 bg-white dark:bg-slate-800/40 hover:bg-bca-50 dark:hover:bg-slate-800 transition text-left">
+        <button id="btnOpenFaqView" type="button" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between gap-3 bg-white dark:bg-slate-800/40 hover:bg-bca-50 dark:hover:bg-slate-800 transition text-left">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
               <i data-lucide="help-circle" class="w-4 h-4"></i>
@@ -1598,7 +1678,7 @@
             </div>
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">Catatan Pembaruan</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.0.6</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.1.0</span>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
@@ -1621,84 +1701,159 @@
         </div>
       </div>
 
-      <!-- DEDICATED PANDUAN / FAQ SUB-VIEW (v3.0 — 15 TOPIK LENGKAP) -->
+      <!-- DEDICATED PANDUAN / FAQ SUB-VIEW (v3.1.0 — Ramah Orang Awam) -->
       <div id="settingsFaqView" class="hidden p-5 space-y-2.5 overflow-y-auto scrollbar-thin flex-1">
-        <details open class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">1. Alur Lengkap Sistem DompetKu (Dari Awal s/d Rekap)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed"><strong>(1)</strong> Pilih <strong>Masuk dengan Google</strong> (cloud Drive) atau <strong>Mode Lokal</strong> (IndexedDB perangkat) → <strong>(2)</strong> Buat daftar <strong>Dompet</strong> beserta saldo awal → <strong>(3)</strong> Catat lewat <strong>Catat Transaksi</strong>, <strong>Scan Nota AI</strong>, <strong>Smart Paste</strong>, atau <strong>Impor e-Statement</strong> → <strong>(4)</strong> Kelola <strong>Pindah Dana</strong>, <strong>Anggaran &amp; Target</strong>, <strong>Langganan / Free Trial</strong>, <strong>Utang/Piutang &amp; Cicilan</strong> → <strong>(5)</strong> Pantau <strong>Ringkasan</strong>, <strong>Asisten Analisis AI</strong>, dan unduh backup <strong>Excel / JSON / PDF</strong> secara berkala.</p>
+        <details open class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">1. Mulai Pakai DompetKu dari Nol</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Pilih <strong>Masuk dengan Google</strong> agar catatan tersimpan otomatis di Google Drive pribadi Anda, atau langsung pakai tanpa login untuk menyimpan di HP/PC ini saja.</li>
+            <li>Buka menu <strong>Dompet</strong> lalu tambahkan rekening bank, dompet digital, atau uang tunai beserta saldo awal Anda.</li>
+            <li>Mulai catat lewat tombol <strong>Catat Transaksi</strong>, <strong>Scan Nota</strong>, <strong>Tempel Catatan</strong>, atau <strong>Impor Mutasi Bank</strong>.</li>
+          </ol>
         </details>
-        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">2. Login Google, Mode Lokal &amp; Proteksi Merge vs Timpa</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Data cloud tersimpan privat di Google Drive (<code>appDataFolder</code> / <code>app_database.json</code>) dan disinkronkan otomatis setiap 8 detik saat tab aktif. Saat menekan <strong>Keluar</strong>, muncul popup pilihan <em>Masuk Kembali</em> atau <em>Mode Lokal</em>. Jika suatu saat Anda login ulang dan data lokal + Drive sama-sama terisi, muncul dialog <strong>Merge vs Timpa</strong> agar tidak ada data yang hilang.</p>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">2. Aman Saat Pindah HP/PC &amp; Saat Keluar Akun</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Jika Anda masuk dengan akun Google yang sama di HP dan PC, catatan akan disamakan otomatis dan menunggu data awal selesai dimuat agar tidak menimpa saldo menjadi Rp 0.</li>
+            <li>Saat menekan <strong>Keluar Akun Google</strong>, Anda bebas memilih masuk lagi nanti atau lanjut mencatat secara offline di perangkat.</li>
+            <li>Jika suatu saat catatan di perangkat dan di Google Drive berbeda, aplikasi akan menampilkan pilihan <strong>Gabungkan</strong> atau <strong>Pakai Salah Satu</strong> supaya tidak ada data yang hilang.</li>
+          </ol>
         </details>
-        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">3. Smart Paste (Tempel Catatan Cepat — 0 Kuota API)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Buka <strong>Menu Lainnya → Smart Paste</strong>. Tempel banyak catatan bebas dari WA/Notes (tiap baris baru, atau dipisah koma/titik koma seperti <code>kopi 18rb gopay, makan 25,5rb tunai; gaji 5jt bca</code>). Cek tabel pratinjau (Baris berwarna kuning menandakan nominal atau dompet belum terdeteksi dan perlu dilengkapi.), koreksi bila perlu, lalu klik <strong>Simpan Semua</strong>.</p>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">3. Tempel Catatan Cepat (Smart Paste)</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Klik tombol <strong>Tempel</strong> di dalam jendela <strong>Catat Transaksi</strong>, atau buka <strong>Menu Lainnya → Smart Paste</strong>.</li>
+            <li>Ketik atau tempel banyak catatan bebas sekaligus, misalnya: <em>"kopi 18rb gopay kemarin"</em>, <em>"tf bca ke dana 100rb admin 2500"</em>, atau <em>"langganan netflix 54rb/bln bca"</em>.</li>
+            <li>Klik <strong>Ekstrak Cepat</strong>. Jika ada baris berwarna kuning, lengkapi nominal atau tanggalnya lalu tekan <strong>Simpan Semua</strong>.</li>
+          </ol>
         </details>
-        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">4. Impor e-Statement Bank / E-Wallet (CSV / Excel)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Buka <strong>Menu Lainnya → Impor e-Statement</strong>, pilih dompet tujuan, lalu unggah file mutasi <code>.csv</code> / <code>.xlsx</code>. Seluruh proses berjalan lokal di browser; sistem otomatis mendeteksi kemungkinan duplikat (tanggal, jenis, dan nominal sama) sehingga tidak terimpor ganda.</p>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">4. Impor Mutasi Bank / Dompet Digital</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Buka <strong>Menu Lainnya → Impor e-Statement</strong>.</li>
+            <li>Pilih rekening tujuan dan masukkan file mutasi (Excel atau CSV) dari aplikasi bank Anda.</li>
+            <li>Periksa daftar yang muncul. Transaksi yang mirip akan otomatis ditandai agar tidak tercatat ganda, namun Anda tetap bisa mencentang ulang jika memang dua transaksi berbeda.</li>
+          </ol>
         </details>
-        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">5. Scan Nota (AI Vision &amp; Kamera Langsung)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Klik <strong>Scan Nota</strong> → gunakan kamera langsung, <em>drag &amp; drop</em>, atau pilih foto struk/slip gaji. Saat online, foto dianalisis oleh AI Vision (Gemini Flash) yang akurat membaca rincian item, pajak/service charge, serta format bank <code>,00</code>; saat offline otomatis beralih ke OCR lokal.</p>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">5. Foto Nota / Struk Belanja &amp; Pisah Kategori</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Tekan <strong>Scan Nota</strong> di atas, lalu foto struk secara langsung atau pilih foto dari galeri.</li>
+            <li>Secara bawaan, total belanja digabung menjadi 1 transaksi dengan rincian barang di bagian catatan.</li>
+            <li>Ingin memisahkan kategori (misal makanan &amp; minuman)? Nyalakan saklar <strong>Pisahkan Item per Kategori</strong>, hapus item yang tidak diperlukan, lalu simpan sekaligus.</li>
+          </ol>
         </details>
-        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">6. Langganan &amp; Masa Percobaan (Free Trial)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Tambah langganan 1 pintu lewat <strong>Catat Transaksi → Langganan</strong> (6 siklus: Harian s/d Tahunan). Aktifkan opsi <strong>Free Trial</strong> agar muncul pengingat <strong>H-2</strong> sebelum berakhir di banner Ringkasan. Setelah dibayar, tombol otomatis terkunci (<em>Sudah Dicatat</em>) per siklus; edit/hapus lewat <strong>Riwayat</strong> atau tombol <strong>Kelola</strong> di Histori.</p>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">6. Langganan &amp; Masa Coba Gratis</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Tambahkan lewat <strong>Catat Transaksi → Langganan</strong>, lalu pilih jadwal tagihan (harian sampai tahunan).</li>
+            <li>Centang <strong>Free Trial</strong> jika masih gratis agar muncul pengingat 2 hari sebelum masa gratis berakhir.</li>
+            <li>Saat masa gratis selesai, Anda dapat memilih <strong>Lanjutkan Jadi Berbayar</strong> atau <strong>Batalkan / Hentikan</strong> langsung dari kartu langganan.</li>
+          </ol>
         </details>
-        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">7. Utang/Piutang, Skema Cicilan, Admin &amp; Bunga</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Buka <strong>Catat Transaksi → Utang/Piutang</strong>. Centang <strong>Skema Cicilan</strong> untuk mengatur <strong>Tenor</strong> &amp; <strong>Bunga / bulan (%)</strong> (rumus: <code>Sisa Pokok = Nominal Awal − DP</code>). Saat bayar, pilih mode <em>Sesuai Cicilan</em> atau <em>Isi Manual</em>. <strong>Biaya Admin</strong> selalu mengurangi saldo; <strong>Bunga Pinjaman</strong> dicatat sebagai Pengeluaran terpisah; <strong>Bunga Tabungan</strong> dicatat di Pemasukan → <code>Bunga &amp; Imbal Hasil</code>.</p>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">7. Utang, Piutang, Cicilan &amp; Biaya Admin</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Buka <strong>Catat Transaksi → Utang/Piutang</strong> dan isi nama pihak beserta nominalnya.</li>
+            <li>Nyalakan <strong>Skema Cicilan</strong> bila ingin membagi pembayaran per bulan lengkap dengan bunganya.</li>
+            <li>Saat mencatat pembayaran, <strong>Biaya Admin</strong> selalu dicatat terpisah agar perhitungan uang keluar bulanan tetap rapi.</li>
+          </ol>
         </details>
-        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">8. Dompet Bersama (Shared Envelope) — Cara Pakai &amp; Putuskan</summary>
-          <div class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed space-y-2">
-            <p>Bayangkan <strong>Dompet Bersama</strong> seperti <strong>1 buku catatan kas bersama</strong> di Google Drive (<code>DompetKu_Kas_Bersama.json</code>).</p>
-            <p><strong>A. Untuk Pembuat Kas Bersama:</strong><br>1. Klik <strong>Sinkron Drive Bersama</strong> → setujui izin Google.<br>2. Klik <strong>Buka File di Drive untuk Bagikan →</strong>.<br>3. Di Drive, klik <strong>Share</strong> → masukkan email pasangan/anggota dengan akses <strong>Editor</strong>.<br>4. Salin &amp; kirim link file Drive tersebut ke anggota (Anda tidak perlu mengisi kolom <em>Tempel Link</em>).</p>
-            <p><strong>B. Untuk Pasangan / Anggota yang Diajak:</strong><br>1. Buka <strong>Menu → Dompet Bersama</strong>.<br>2. Tempel link Drive dari pembuat ke kolom <strong>Tempel Link / ID file Drive anggota</strong>.<br>3. Klik <strong>Tautkan File</strong>, lalu klik <strong>Sinkron Drive Bersama</strong> → setujui izin Google.</p>
-            <p><strong>C. Pemakaian Harian:</strong> Setiap ada setoran atau pengeluaran baru, klik <strong>Sinkron Drive Bersama</strong> agar data antar anggota digabung otomatis (tidak saling menimpa).</p>
-            <p><strong>Catatan Penting:</strong> Setoran dan pengeluaran di Dompet Bersama dicatat terpisah dan tidak memotong saldo Dompet Pribadi secara otomatis.</p>
-            <p><strong>D. Cara Memutuskan Dompet Bersama &amp; Dampak Reset:</strong><br>• <strong>Anggota biasa</strong> menekan <strong>Putuskan Tautan</strong> → hanya melepas tautan &amp; salinan lokal di perangkatnya sendiri (sepihak untuk perangkatnya saja; file asli pemilik dan data anggota lain tetap aman).<br>• <strong>Pemilik file</strong> bisa menghentikan kolaborasi untuk semua orang secara sepihak dengan mencabut akses <em>Share</em> atau menghapus file <code>DompetKu_Kas_Bersama.json</code> langsung di Google Drive.<br>• Tombol <strong>Reset Aplikasi</strong> tidak menghapus file kas bersama di Google Drive — hanya menghapus salinan lokal di perangkat yang direset.</p>
-          </div>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">8. Dompet Bersama (Pasangan / Keluarga)</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li><strong>Untuk pembuat:</strong> Buka <strong>Menu Lainnya → Dompet Bersama</strong>, klik <strong>Sinkron Drive Bersama</strong>, lalu buka file di Google Drive dan bagikan akses <em>Editor</em> ke email pasangan Anda.</li>
+            <li><strong>Untuk anggota:</strong> Tempel link file dari pembuat ke kolom tautan, klik <strong>Tautkan File</strong>, lalu tekan <strong>Sinkron Drive Bersama</strong>.</li>
+            <li>Catatan kas bersama <strong>terpisah penuh</strong> dari dompet pribadi dan tidak memotong saldo rekening pribadi secara otomatis. Gunakan tombol <strong>Unduh Rekap</strong> untuk menyimpan laporan khusus kas bersama.</li>
+            <li>Menekan <strong>Putuskan Tautan</strong> hanya melepas sambungan di HP/PC Anda sendiri tanpa menghapus catatan milik anggota lain.</li>
+          </ol>
         </details>
-        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">9. Asisten Analisis Keuangan AI (Opt-in)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Buka <strong>Menu Lainnya → Asisten Analisis AI</strong> untuk melihat evaluasi rasio tabungan, beban langganan, biaya admin/pajak, dan sisa utang secara instan di browser tanpa kuota API maupun kebocoran data pribadi.</p>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">9. Asisten Bantuan &amp; Konsultasi Keuangan</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Buka <strong>Menu Lainnya → Asisten Analisis AI</strong>.</li>
+            <li>Gunakan tab <strong>Panduan Aplikasi</strong> untuk mencari cara pakai fitur secara instan tanpa internet.</li>
+            <li>Gunakan tab <strong>Konsultasi Keuangan</strong> untuk melihat saran berdasarkan persentase keuangan Anda (tanpa mengirim nama atau rincian catatan pribadi).</li>
+          </ol>
         </details>
-        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">10. Pindah Dana &amp; Anggaran / Target Tabungan</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed"><strong>Pindah Dana</strong> menggeser saldo antar dompet tanpa memengaruhi KPI Pemasukan/Pengeluaran. <strong>Anggaran &amp; Target Tabungan</strong> dapat diakses lewat <strong>Menu Lainnya</strong> (target lewat tenggat otomatis berlabel merah <em>Terlambat</em>).</p>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">10. Memindahkan Uang Antar Dompet (Pindah Dana)</summary>
+          <p class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed">Gunakan tombol <strong>Pindah Dana</strong> saat memindahkan uang dari rekening bank ke dompet digital (atau sebaliknya) agar tidak salah terhitung sebagai pengeluaran belanja bulanan.</p>
         </details>
-        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">11. Format Nominal Koma Desimal (2 Digit)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Semua kolom nominal mendukung koma desimal maksimal 2 digit (contoh: <code>20,5</code> atau <code>50.000,75</code>) serta aman saat <em>copy–paste</em> format bank Indonesia (<code>50.000,00</code>) maupun internasional (<code>3,186,465.00</code>).</p>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">11. Penulisan Nominal Uang &amp; Desimal</summary>
+          <p class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed">Anda bisa mengetik angka biasa maupun memakai koma maksimal 2 angka di belakang koma (contoh: <code>50.000,75</code>). Format tempelan dari mutasi bank juga langsung dikenali dengan benar.</p>
         </details>
-        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">12. Instalasi APK (Android) &amp; PWA (PC / iPhone)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Di <strong>Android</strong>, gunakan tombol <strong>Pengaturan → Instal Aplikasi (HP / PC)</strong> untuk mengunduh <code>DompetKu.apk</code>. Di <strong>PC (Chrome/Edge)</strong> klik ikon instal di kanan bar URL; di <strong>iPhone (Safari)</strong> pilih <em>Bagikan → Tambah ke Layar Utama</em>.</p>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">12. Memasang Aplikasi di HP &amp; PC</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li><strong>HP Android:</strong> Buka Pengaturan lalu tekan <strong>Unduh Aplikasi Android (.apk)</strong>.</li>
+            <li><strong>PC / Laptop (Chrome atau Edge):</strong> Buka Pengaturan lalu tekan <strong>Instal Aplikasi PC</strong> agar muncul ikon sendiri di desktop.</li>
+            <li><strong>iPhone (Safari):</strong> Tekan tombol <em>Bagikan</em> lalu pilih <strong>Tambah ke Layar Utama</strong>.</li>
+          </ol>
         </details>
-        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">13. Ekspor &amp; Pulihkan Backup (.JSON / .XLSX / .PDF)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Di <strong>Pengaturan → Pulihkan Data Backup</strong>, gunakan <strong>Ekspor .JSON</strong> untuk cadangan 100% utuh (paling presisi) atau unduh laporan <strong>Rekap Excel / PDF</strong>. Tekan <strong>Pulihkan File</strong> — <code>.json</code> dan <code>.xlsx</code> adalah format pemulihan utama (100% presisi), sedangkan <code>.pdf</code> hanya bersifat cadangan darurat.</p>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">13. Menyimpan &amp; Memulihkan Cadangan Data</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Buka <strong>Pengaturan → Pulihkan Data Backup</strong> untuk menyimpan file cadangan secara rutin.</li>
+            <li>Gunakan file cadangan utama (format <strong>cadangan lengkap</strong> atau <strong>Excel</strong>) untuk pemulihan paling akurat.</li>
+            <li>File <strong>PDF</strong> hanya disarankan sebagai arsip bacaan atau cadangan darurat.</li>
+          </ol>
         </details>
-        <details class="rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">14. Mode Offline &amp; Reset Aplikasi</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">Buka DompetKu 1× saat online agar <code>sw.js</code> menyimpan seluruh aset ke cache. Setelah itu pencatatan transaksi tetap jalan penuh saat offline (tersimpan di <code>dompetku_pending_sync</code>). Tombol merah <strong>Reset Aplikasi ke Kondisi Awal</strong> akan menghapus seluruh data lokal, cache, dan backup Drive.</p>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">14. Pemakaian Tanpa Internet &amp; Reset Aplikasi</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Cukup buka DompetKu satu kali saat ada internet. Setelah itu, mencatat transaksi tetap bisa dilakukan meski sedang offline.</li>
+            <li>Tombol merah <strong>Reset Aplikasi ke Kondisi Awal</strong> akan mengosongkan seluruh catatan di perangkat dan di Google Drive pribadi, <strong>kecuali</strong> file Dompet Bersama di Google Drive.</li>
+          </ol>
         </details>
-        <button id="btnFaqBackBottom" type="button" class="w-full mt-2 py-2.5 rounded-xl border border-blue-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-bca-50 text-bca-700 dark:text-sky-300 text-xs font-bold transition">
+        <button id="btnFaqBackBottom" type="button" class="w-full mt-2 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-bca-50 text-bca-700 dark:text-sky-300 text-xs font-bold transition">
           ← Kembali ke Pengaturan
         </button>
       </div>
 
       <!-- DEDICATED CATATAN PEMBARUAN / CHANGELOG SUB-VIEW -->
       <div id="settingsChangelogView" class="hidden p-4 space-y-2.5 overflow-y-auto scrollbar-thin flex-1">
+        <div class="rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/60 dark:bg-slate-800/60 p-3 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p class="font-bold text-bca-900 dark:text-white mb-1">Arti Angka Versi (contoh: <code>v3.1.0</code>)</p>
+          <p>• <strong>Angka 1 (3)</strong>: Update Besar / perombakan arsitektur &amp; tampilan.<br/>
+          • <strong>Angka 2 (1)</strong>: Penambahan fitur baru atau peningkatan besar.<br/>
+          • <strong>Angka 3 (0)</strong>: Perbaikan bug kecil, ejaan, atau penyempurnaan ringan.</p>
+        </div>
+
         <details open class="group rounded-2xl border-2 border-bca-500 bg-bca-50/60 dark:bg-slate-800/70 p-3 text-xs transition">
           <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.0.6</span>
-              <span class="font-bold text-bca-900 dark:text-white leading-snug">Edit Nama Dompet Bersama</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.1.0</span>
+              <span class="font-bold text-bca-900 dark:text-white leading-snug">Makeover myBCA, Anti-Reset Sync, Multi-Kategori Nota &amp; Asisten Hybrid</span>
               <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500 text-white shrink-0">Terbaru</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li><strong>Anti-Race Condition Sync (PC ↔ APK):</strong> Mengunci upload ke Drive sebelum unduh awal selesai (<code>isInitialSyncComplete</code>), memblokir upload data kosong Rp 0, dan menambahkan <code>dataUpdatedAt</code>.</li>
+            <li><strong>Scan Nota Multi-Kategori:</strong> Saklar opsional <em>Pisahkan Item per Kategori</em> lengkap dengan edit nominal/kategori dan tombol hapus per item.</li>
+            <li><strong>Smart Paste Lebih Pintar:</strong> Mengenali tanggal (hari ini, kemarin, tgl DD, DD/MM), biaya admin/pajak (% maupun rupiah), jatuh tempo utang/piutang, serta <strong>Langganan</strong>.</li>
+            <li><strong>Lencana Asal Transaksi:</strong> Penanda halus <em>Manual / Scan / Smart Paste / Mutasi / Langganan</em> tanpa mengubah data lama.</li>
+            <li><strong>Tema Musiman GitHub:</strong> Dukungan <code>theme-config.json</code> (<em>default, ramadan, imlek, natal, kemerdekaan</em>) + ornamen SVG tipis di header.</li>
+            <li><strong>Perapian UX &amp; Makeover myBCA:</strong> Dropdown ringkas <em>Unduh Rekap ▾</em> di Dompet Bersama, tombol <em>Instal Aplikasi PC</em> terpisah dari APK Android, Asisten Hybrid (FAQ Offline + Konsultasi Anonim), Panduan ramah orang awam, dan palet nyaman Mode Terang &amp; Deep Navy Slate.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/30 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-700 text-white shrink-0">v3.0.0 – v3.0.6</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Arsip Grup Pembaruan Seri 3.0 (7 rilis)</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <div class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 space-y-2">
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v3.0.6</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Edit Nama Dompet Bersama &amp; 12 Perbaikan</span>
             </div>
             <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
@@ -1800,6 +1955,8 @@
             <li>Sinkronisasi metadata realtime Google Drive (<code>modifiedTime</code> + <code>md5Checksum</code>) setiap 8 detik saat tab aktif.</li>
             <li>Penambahan fitur <strong>Smart Paste</strong>, <strong>Impor e-Statement</strong> (CSV/Excel + deteksi duplikat), <strong>Asisten Analisis AI</strong> (opt-in anonim), dan fondasi <strong>Dompet Bersama</strong>.</li>
           </ul>
+        </details>
+          </div>
         </details>
 
         <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs transition">
@@ -2018,7 +2175,7 @@
 
   <!-- MODAL: Langganan & Transaksi Rutin -->
   <div id="modalRecurring" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-md shadow-2xl animate-fade overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-2xl animate-fade overflow-hidden">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between">
         <h3 id="modalRecurringTitle" class="font-bold text-base">Tambah Langganan / Rutin</h3>
         <button type="button" data-close="modalRecurring" class="p-1.5 rounded-lg hover:bg-white/15">
@@ -2093,7 +2250,7 @@
 
   <!-- MODAL: Riwayat Langganan -->
   <div id="modalRecurringHistory" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-lg shadow-2xl animate-fade overflow-hidden max-h-[90vh] flex flex-col">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-2xl animate-fade overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between shrink-0">
         <div>
           <h3 id="rhTitle" class="font-bold text-base">Riwayat Langganan</h3>
@@ -2115,7 +2272,7 @@
 
   <!-- MODAL: Edit Satu Pembayaran Langganan -->
   <div id="modalEditRecPay" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-xs shadow-2xl animate-fade overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-xs shadow-2xl animate-fade overflow-hidden">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between">
         <h3 class="font-bold text-base">Edit Pembayaran Langganan</h3>
         <button type="button" data-close="modalEditRecPay" class="p-1.5 rounded-lg hover:bg-white/15">
@@ -2157,7 +2314,7 @@
 
   <!-- FLOATING MODAL: Pilihan Setelah Logout -->
   <div id="modalLogoutChoice" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-blue-100 dark:border-slate-800 w-full max-w-sm shadow-2xl animate-fade p-6 space-y-4 text-center">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 w-full max-w-sm shadow-2xl animate-fade p-6 space-y-4 text-center">
       <div class="w-12 h-12 rounded-2xl bg-bca-50 dark:bg-blue-950/60 text-bca-600 dark:text-sky-400 flex items-center justify-center mx-auto">
         <i data-lucide="log-out" class="w-6 h-6"></i>
       </div>
@@ -2178,7 +2335,7 @@
 
   <!-- MODAL: Konflik Sinkronisasi (Merge vs Timpa) -->
   <div id="modalSyncConflict" class="hidden fixed inset-0 z-[76] flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-blue-100 dark:border-slate-800 w-full max-w-md shadow-2xl animate-fade overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-2xl animate-fade overflow-hidden">
       <div class="px-5 py-4 bca-header-gradient text-white">
         <h3 class="font-bold text-base">Ditemukan Data Lokal &amp; Google Drive</h3>
         <p class="text-[11px] text-sky-100">Pilih cara menggabungkan data agar tidak ada catatan yang hilang.</p>
@@ -2211,7 +2368,7 @@
 
   <!-- MODAL: Fitur #2 Smart Paste -->
   <div id="modalSmartPaste" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-3xl shadow-2xl animate-fade overflow-hidden max-h-[92vh] flex flex-col">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-3xl shadow-2xl animate-fade overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between shrink-0">
         <div>
           <h3 class="font-bold text-base">Smart Paste — Tempel Catatan Transaksi</h3>
@@ -2220,7 +2377,7 @@
         <button type="button" data-close="modalSmartPaste" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto scrollbar-thin flex-1">
-        <textarea id="spInputText" rows="4" placeholder="Contoh:&#10;kopi 18rb gopay&#10;gaji 5jt bca&#10;talangin budi 50rb tunai&#10;bensin 35k ovo" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-bca-500 font-mono"></textarea>
+        <textarea id="spInputText" rows="4" placeholder="Contoh:&#10;kopi 18rb gopay kemarin&#10;tf bca ke dana 100rb admin 2500&#10;talangin budi 50rb tunai jt 25/02&#10;langganan netflix 54rb/bln bca&#10;makan siang 35rb pajak 10% ovo" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-bca-500 font-mono"></textarea>
         <div class="flex flex-wrap items-center gap-2">
           <button id="btnSpParseLocal" type="button" class="px-4 py-2 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold inline-flex items-center gap-1.5">
             <i data-lucide="wand-2" class="w-4 h-4"></i> Ekstrak Cepat (Lokal)
@@ -2228,7 +2385,7 @@
           <span class="text-[11px] text-slate-500 dark:text-slate-400">Baris berwarna kuning menandakan nominal atau dompet belum terdeteksi dan perlu dilengkapi.</span>
         </div>
         <div id="spPreviewWrap" class="hidden space-y-3">
-          <div class="overflow-x-auto border border-blue-100 dark:border-slate-800 rounded-xl">
+          <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
             <table class="w-full text-xs text-left">
               <thead class="bg-bca-50 dark:bg-slate-800 text-bca-800 dark:text-sky-200">
                 <tr>
@@ -2236,6 +2393,8 @@
                   <th class="px-2.5 py-2 font-bold">Nominal</th>
                   <th class="px-2.5 py-2 font-bold">Kategori</th>
                   <th class="px-2.5 py-2 font-bold">Dompet</th>
+                  <th class="px-2.5 py-2 font-bold">Tanggal</th>
+                  <th class="px-2.5 py-2 font-bold">Admin</th>
                   <th class="px-2.5 py-2 font-bold">Catatan</th>
                   <th class="px-2 py-2"></th>
                 </tr>
@@ -2254,7 +2413,7 @@
 
   <!-- MODAL: Fitur #5 Impor e-Statement Bank / E-Wallet Lokal -->
   <div id="modalImportStatement" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-3xl shadow-2xl animate-fade overflow-hidden max-h-[92vh] flex flex-col">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-3xl shadow-2xl animate-fade overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between shrink-0">
         <div>
           <h3 class="font-bold text-base">Impor e-Statement Bank / E-Wallet</h3>
@@ -2275,7 +2434,7 @@
         </div>
         <div id="impStmtInfo" class="hidden text-xs font-semibold text-bca-700 dark:text-sky-300"></div>
         <div id="impStmtWrap" class="hidden space-y-3">
-          <div class="overflow-x-auto max-h-72 border border-blue-100 dark:border-slate-800 rounded-xl scrollbar-thin">
+          <div class="overflow-x-auto max-h-72 border border-slate-200 dark:border-slate-800 rounded-xl scrollbar-thin">
             <table class="w-full text-xs text-left">
               <thead class="sticky top-0 bg-bca-50 dark:bg-slate-800 text-bca-800 dark:text-sky-200">
                 <tr>
@@ -2304,7 +2463,7 @@
 
   <!-- MODAL: Fitur #8 Asisten Analisis Keuangan AI (Opt-in) -->
   <div id="modalAiAdvisor" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-800 w-full max-w-lg shadow-2xl animate-fade overflow-hidden max-h-[90vh] flex flex-col">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-2xl animate-fade overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 bca-header-gradient text-white flex items-center justify-between shrink-0">
         <div>
           <h3 class="font-bold text-base">Asisten Analisis Keuangan AI</h3>
@@ -2312,15 +2471,36 @@
         </div>
         <button type="button" data-close="modalAiAdvisor" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="p-5 space-y-4 overflow-y-auto scrollbar-thin flex-1">
-        <div id="aiLocalSummary" class="rounded-2xl bg-bca-50 dark:bg-slate-800/60 border border-blue-100 dark:border-slate-700 p-4 space-y-2 text-xs leading-relaxed"></div>
-        <div class="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/30 p-3 text-[11px] text-amber-900 dark:text-amber-200">
-          Privasi terjaga: opsi Gemini di bawah <strong>hanya mengirim angka ringkasan &amp; rasio anonim</strong> (tanpa nama, catatan, atau identitas pribadi).
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto scrollbar-thin flex-1">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+          <button id="btnAiTabGuide" type="button" class="py-2 rounded-lg bg-white dark:bg-slate-900 text-bca-900 dark:text-white shadow-sm">Panduan Aplikasi</button>
+          <button id="btnAiTabConsult" type="button" class="py-2 rounded-lg text-slate-600 dark:text-slate-300">Konsultasi Keuangan</button>
         </div>
-        <button id="btnAiRunDeep" type="button" class="w-full py-2.5 px-4 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition">
-          <i data-lucide="sparkles" class="w-4 h-4"></i> Minta Saran Ringkas (Opt-in Gemini)
-        </button>
-        <div id="aiDeepOutput" class="hidden rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/30 p-4 text-xs leading-relaxed whitespace-pre-wrap"></div>
+        <div id="aiPanelGuide" class="space-y-3">
+          <div class="flex gap-2">
+            <input id="aiGuideSearch" type="text" placeholder="Tanya cara pakai, misal: cicilan, scan nota, backup..." class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-bca-500" />
+            <button id="btnAiGuideSearch" type="button" class="px-3.5 py-2 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold shrink-0">Cari</button>
+          </div>
+          <div id="aiGuideResults" class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Ketik kata kunci di atas — dijawab langsung dari Panduan DompetKu (0 kuota &amp; jalan offline).</p>
+          </div>
+        </div>
+        <div id="aiPanelConsult" class="hidden space-y-3">
+          <div id="aiLocalSummary" class="rounded-2xl bg-bca-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 space-y-1.5 text-xs leading-relaxed"></div>
+          <div class="flex flex-wrap gap-1.5 text-[11px]">
+            <button type="button" data-ai-preset="Bagaimana cara meningkatkan rasio tabungan bulan ini?" class="px-2.5 py-1.5 rounded-lg border border-blue-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold text-bca-700 dark:text-sky-300 hover:bg-bca-50">Evaluasi Tabungan</button>
+            <button type="button" data-ai-preset="Apa prioritas terbaik untuk melunasi utang aktif?" class="px-2.5 py-1.5 rounded-lg border border-blue-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold text-bca-700 dark:text-sky-300 hover:bg-bca-50">Prioritas Utang</button>
+            <button type="button" data-ai-preset="Bagaimana cara menekan biaya admin dan pajak?" class="px-2.5 py-1.5 rounded-lg border border-blue-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold text-bca-700 dark:text-sky-300 hover:bg-bca-50">Tekan Biaya Admin</button>
+            <button type="button" data-ai-preset="Apakah beban langganan bulanan saya masih aman?" class="px-2.5 py-1.5 rounded-lg border border-blue-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold text-bca-700 dark:text-sky-300 hover:bg-bca-50">Cek Langganan</button>
+          </div>
+          <div class="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/30 p-3 text-[11px] text-amber-900 dark:text-amber-200">
+            Privasi terjaga: opsi Gemini <strong>hanya mengirim rasio angka anonim</strong>. Kuota bawaan dibatasi <span id="aiQuotaBadge" class="font-bold">5/5</span> hari ini (bebas jika memakai API Key pribadi di Pengaturan).
+          </div>
+          <button id="btnAiRunDeep" type="button" class="w-full py-2.5 px-4 rounded-xl bg-bca-600 hover:bg-bca-700 text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Analisis Instan (Lokal, 0 Kuota)
+          </button>
+          <div id="aiDeepOutput" class="hidden rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/30 p-4 text-xs leading-relaxed whitespace-pre-wrap"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -2600,7 +2780,9 @@
       }
 
       function saveState() {
-        state.last_updated = new Date().toISOString();
+        const __nowIso = new Date().toISOString();
+        state.last_updated = __nowIso;
+        state.dataUpdatedAt = __nowIso;
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
@@ -2803,6 +2985,19 @@
       let budgetYM = ymKey(selectedYear, selectedMonth);
 
       let currentTxType = 'expense';
+      let currentTxSource = 'manual';
+      function renderSourceBadge(src) {
+        const map = {
+          scan: ['Scan Nota', 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800'],
+          smart_paste: ['Smart Paste', 'bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800'],
+          estatement: ['Mutasi', 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'],
+          recurring: ['Langganan', 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'],
+          manual: ['Manual', 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700']
+        };
+        const key = map[src] ? src : 'manual';
+        const [lbl, cls] = map[key];
+        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold border ${cls}">${lbl}</span>`;
+      }
       let currentDebtKind = 'utang';
       let debtFilter = 'belum';
       let debtLunasStart = '';
@@ -3446,7 +3641,7 @@
               : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-bca-50 dark:bg-slate-800 text-bca-800 dark:text-slate-300">${escapeHtml(getWalletName(tx.walletId))}</span>`;
             const catLabel = isTr
               ? `<span class="inline-flex items-center gap-1 text-bca-700 dark:text-sky-300 font-bold"><i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i> Pindah Dana</span>`
-              : `<div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-sm">${escapeHtml(tx.category)}</span>${tx.debtId ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 dark:bg-blue-950/60 text-bca-700 dark:text-sky-300 border border-blue-200 dark:border-blue-800">${tx.debtRole === 'payment' ? 'Cicilan' : 'Utang/Piutang'}</span>` : ''}${tx.recurringId ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">Langganan</span>` : ''}</div>`;
+              : `<div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-sm">${escapeHtml(tx.category)}</span>${tx.debtId ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 dark:bg-blue-950/60 text-bca-700 dark:text-sky-300 border border-blue-200 dark:border-blue-800">${tx.debtRole === 'payment' ? 'Cicilan' : 'Utang/Piutang'}</span>` : ''}${tx.recurringId ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">Langganan</span>` : ''}${!tx.recurringId ? renderSourceBadge(tx.source) : ''}</div>`;
             return `
               <tr class="hover:bg-bca-50/50 dark:hover:bg-slate-800/40 transition">
                 <td class="px-4 py-3 whitespace-nowrap text-xs text-slate-600 dark:text-slate-400">${formatDateID(tx.date)}</td>
@@ -3510,7 +3705,7 @@
             const badge = rawPct >= 100 ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300' : rawPct >= 75 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300' : 'bg-blue-100 text-bca-800 dark:bg-blue-950/70 dark:text-sky-300';
             const barColor = rawPct >= 100 ? 'bg-rose-500' : rawPct >= 75 ? 'bg-amber-500' : 'bg-bca-600';
             return `
-              <div class="rounded-2xl border border-blue-100 dark:border-slate-800 p-4 bg-bca-50/40 dark:bg-slate-800/30 space-y-3">
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 bg-bca-50/40 dark:bg-slate-800/30 space-y-3">
                 <div class="flex items-start justify-between gap-2">
                   <div>
                     <h4 class="font-bold text-sm text-bca-900 dark:text-white">${escapeHtml(cat)}</h4>
@@ -3553,7 +3748,7 @@
             const done = g.saved >= g.target;
             const overdue = isGoalOverdue(g);
             return `
-              <div class="rounded-2xl border ${overdue ? 'border-rose-400 dark:border-rose-700 ring-1 ring-rose-200 dark:ring-rose-900/50' : 'border-blue-100 dark:border-slate-800'} p-4 bg-bca-50/40 dark:bg-slate-800/30 space-y-3 flex flex-col">
+              <div class="rounded-2xl border ${overdue ? 'border-rose-400 dark:border-rose-700 ring-1 ring-rose-200 dark:ring-rose-900/50' : 'border-slate-200 dark:border-slate-800'} p-4 bg-bca-50/40 dark:bg-slate-800/30 space-y-3 flex flex-col">
                 <div class="flex items-start justify-between gap-2">
                   <div>
                     <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
@@ -3739,7 +3934,7 @@
             : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300';
           const barCls = done ? 'bg-emerald-500' : overdue ? 'bg-rose-600' : isUtang ? 'bg-rose-500' : 'bg-bca-600';
           return `
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border ${overdue ? 'border-rose-400 dark:border-rose-700 ring-1 ring-rose-200 dark:ring-rose-900/50' : 'border-blue-100 dark:border-slate-800'} p-4 shadow-sm space-y-3 flex flex-col">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border ${overdue ? 'border-rose-400 dark:border-rose-700 ring-1 ring-rose-200 dark:ring-rose-900/50' : 'border-slate-200 dark:border-slate-800'} p-4 shadow-sm space-y-3 flex flex-col">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
@@ -3882,6 +4077,7 @@
         document.getElementById('txUnifiedSwitcher').classList.toggle('hidden', Boolean(editTx));
         if (editTx && prefill) {
           // Replacing an existing transaction with scanned receipt data (keeps same txId)
+          currentTxSource = prefill.source || 'scan';
           document.getElementById('modalTxTitle').textContent = 'Edit Transaksi (Hasil Scan)';
           document.getElementById('txId').value = editTx.id;
           setTxTypeUI(prefill.type === 'income' ? 'income' : 'expense');
@@ -3892,6 +4088,7 @@
           document.getElementById('txDate').value = prefill.date || editTx.date;
           document.getElementById('txNote').value = prefill.note || editTx.note || '';
         } else if (editTx) {
+          currentTxSource = editTx.source || 'manual';
           document.getElementById('modalTxTitle').textContent = 'Edit Transaksi';
           document.getElementById('txId').value = editTx.id;
           setTxTypeUI(editTx.type === 'income' ? 'income' : 'expense');
@@ -3902,6 +4099,7 @@
           document.getElementById('txDate').value = editTx.date;
           document.getElementById('txNote').value = editTx.note || '';
         } else if (prefill) {
+          currentTxSource = prefill.source || 'scan';
           document.getElementById('modalTxTitle').textContent = 'Catat dari Scan Nota';
           document.getElementById('txId').value = '';
           setTxTypeUI(prefill.type === 'income' ? 'income' : 'expense');
@@ -3912,6 +4110,7 @@
           document.getElementById('txDate').value = prefill.date || todayISO();
           document.getElementById('txNote').value = prefill.note || '';
         } else {
+          currentTxSource = 'manual';
           document.getElementById('modalTxTitle').textContent = 'Catat Transaksi';
           document.getElementById('txId').value = '';
           setTxTypeUI('expense');
@@ -3927,7 +4126,7 @@
       function openCategoriesModal() {
         const body = document.getElementById('categoriesListBody');
         body.innerHTML = state.categories.map((cat, idx) => `
-          <div class="flex items-center gap-2 rounded-xl border border-blue-100 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-2">
+          <div class="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-2">
             <span class="w-6 text-center text-xs font-bold text-slate-400 shrink-0">${idx + 1}</span>
             <input type="color" data-cat-color="${cat.id}" value="${cat.color || '#0066ae'}" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0" title="Warna kategori" />
             <input type="text" data-cat-name="${cat.id}" value="${escapeHtml(cat.name)}" maxlength="32" class="flex-1 min-w-0 px-2.5 py-1.5 text-sm font-semibold rounded-lg border border-blue-100 dark:border-slate-700 bg-white dark:bg-slate-900" />
@@ -4607,6 +4806,7 @@
             document.getElementById('scanResDate').value = /^\d{4}-\d{2}-\d{2}$/.test(ai.date || '') ? ai.date : todayISO();
             document.getElementById('scanResNote').value = String(ai.note || 'Scan nota AI').slice(0, 600);
             document.getElementById('scanRawText').textContent = String(ai.rawText || '(Dibaca langsung oleh AI Vision)');
+            populateScanItemsFromResult(ai.items, ai.note, safeCat);
             updateScanTotalPreview();
             document.getElementById('scanResultBox').classList.remove('hidden');
             return;
@@ -4658,6 +4858,7 @@
         document.getElementById('scanResDate').value = parsed.date;
         document.getElementById('scanResNote').value = parsed.note;
         document.getElementById('scanRawText').textContent = rawText || '(Tidak ada teks terdeteksi)';
+        populateScanItemsFromResult(null, parsed.note, parsed.category);
         updateScanTotalPreview();
         document.getElementById('scanResultBox').classList.remove('hidden');
       }
@@ -4794,7 +4995,124 @@
         }
       });
 
+      let scanSplitItems = [];
+      function populateScanItemsFromResult(aiItems, noteText, defaultCat) {
+        const splitToggle = document.getElementById('scanSplitToggle');
+        const itemsWrap = document.getElementById('scanItemsWrap');
+        if (splitToggle) splitToggle.checked = false;
+        if (itemsWrap) itemsWrap.classList.add('hidden');
+        const avail = getExpenseCats().concat(getIncomeCats());
+        if (Array.isArray(aiItems) && aiItems.length > 0) {
+          scanSplitItems = aiItems.map(it => ({
+            name: String(it.name || 'Item').trim(),
+            amount: Math.max(0, Number(it.amount) || 0),
+            category: avail.includes(it.category) ? it.category : (defaultCat || avail[0] || 'Lainnya')
+          })).filter(it => it.amount > 0);
+        } else {
+          const parsed = [];
+          String(noteText || '').split(/\n|;/).forEach(ln => {
+            const m = ln.trim().match(/^(.{2,35}?)\s+(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{4,})$/i);
+            if (m) {
+              const nm = m[1].replace(/^[-•*]\s*/, '').trim();
+              const am = parseMoneyInput(m[2]);
+              if (nm && am > 0) parsed.push({ name: nm, amount: am, category: defaultCat || (getExpenseCats()[0] || 'Lainnya') });
+            }
+          });
+          scanSplitItems = parsed;
+        }
+        renderScanSplitItems();
+      }
+      function renderScanSplitItems() {
+        const listEl = document.getElementById('scanItemsList');
+        const totEl = document.getElementById('scanSplitTotalLabel');
+        if (!listEl) return;
+        const t = document.getElementById('scanResType').value;
+        const cats = t === 'income' ? getIncomeCats() : getExpenseCats();
+        if (!scanSplitItems.length) {
+          listEl.innerHTML = '<p class="text-[11px] text-slate-400">Belum ada item terpisah. Klik <strong>+ Tambah Item</strong> untuk memasukkan manual.</p>';
+        } else {
+          listEl.innerHTML = scanSplitItems.map((it, i) => `
+            <div class="grid grid-cols-12 gap-1.5 items-center text-[11px]">
+              <input data-si-idx="${i}" data-si-field="name" type="text" value="${escapeHtml(it.name)}" placeholder="Nama item" class="col-span-4 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              <input data-si-idx="${i}" data-si-field="amount" type="text" inputmode="decimal" data-money="true" value="${it.amount ? formatMoneyDots(it.amount) : ''}" placeholder="Nominal" class="col-span-3 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold tabular-nums" />
+              <select data-si-idx="${i}" data-si-field="category" class="col-span-4 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">${cats.map(c => `<option value="${escapeHtml(c)}" ${c === it.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select>
+              <button type="button" data-si-del="${i}" title="Hapus item" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-center">✕</button>
+            </div>
+          `).join('');
+        }
+        const sum = scanSplitItems.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+        if (totEl) totEl.textContent = 'Total: ' + formatIDR(sum);
+        if (document.getElementById('scanSplitToggle')?.checked && sum > 0) {
+          setMoneyInputValue('scanResAmount', sum);
+          updateScanTotalPreview();
+        }
+      }
+      document.getElementById('scanSplitToggle')?.addEventListener('change', e => {
+        document.getElementById('scanItemsWrap').classList.toggle('hidden', !e.target.checked);
+        document.getElementById('btnApplyScan').textContent = e.target.checked
+          ? 'Simpan Item Terpisah sesuai Kategori'
+          : 'Masukkan ke Form Catat Transaksi';
+        if (e.target.checked) {
+          if (!scanSplitItems.length) {
+            const amt = parseMoneyInput(document.getElementById('scanResAmount').value);
+            if (amt > 0) scanSplitItems.push({ name: 'Item 1', amount: amt, category: document.getElementById('scanResCategory').value });
+          }
+          renderScanSplitItems();
+        }
+      });
+      document.getElementById('btnScanAddItem')?.addEventListener('click', () => {
+        scanSplitItems.push({ name: '', amount: 0, category: document.getElementById('scanResCategory').value });
+        renderScanSplitItems();
+      });
+      document.getElementById('scanItemsList')?.addEventListener('input', e => {
+        const i = Number(e.target.dataset.siIdx);
+        const f = e.target.dataset.siField;
+        if (!scanSplitItems[i] || !f) return;
+        scanSplitItems[i][f] = f === 'amount' ? parseMoneyInput(e.target.value) : e.target.value;
+        const sum = scanSplitItems.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+        const totEl = document.getElementById('scanSplitTotalLabel');
+        if (totEl) totEl.textContent = 'Total: ' + formatIDR(sum);
+        if (sum > 0) { setMoneyInputValue('scanResAmount', sum); updateScanTotalPreview(); }
+      });
+      document.getElementById('scanItemsList')?.addEventListener('change', e => {
+        const i = Number(e.target.dataset.siIdx);
+        const f = e.target.dataset.siField;
+        if (!scanSplitItems[i] || !f) return;
+        scanSplitItems[i][f] = f === 'amount' ? parseMoneyInput(e.target.value) : e.target.value;
+      });
+      document.getElementById('scanItemsList')?.addEventListener('click', e => {
+        const del = e.target.closest('[data-si-del]');
+        if (!del) return;
+        scanSplitItems.splice(Number(del.dataset.siDel), 1);
+        renderScanSplitItems();
+      });
+
       document.getElementById('btnApplyScan').addEventListener('click', () => {
+        const splitOn = document.getElementById('scanSplitToggle')?.checked;
+        if (splitOn && !scanTargetTxId) {
+          const validItems = scanSplitItems.filter(it => (Number(it.amount) || 0) > 0);
+          if (!validItems.length) { showToast('Tambahkan minimal 1 item dengan nominal valid.', 'error'); return; }
+          const walletId = document.getElementById('scanResWallet').value || (state.wallets[0] && state.wallets[0].id);
+          const date = document.getElementById('scanResDate').value || todayISO();
+          const type = document.getElementById('scanResType').value;
+          const adminFee = parseMoneyInput(document.getElementById('scanResAdminFee').value) || 0;
+          validItems.forEach((it, idx) => {
+            state.transactions.push({
+              id: uid('tx'),
+              type,
+              amount: it.amount,
+              adminFee: idx === 0 ? adminFee : 0,
+              category: it.category,
+              walletId,
+              date,
+              note: it.name || 'Item Scan Nota',
+              source: 'scan'
+            });
+          });
+          saveState(); closeModal('modalScan'); resetScanModal(); renderAll();
+          showToast(`${validItems.length} item nota disimpan terpisah sesuai kategori!`);
+          return;
+        }
         const prefill = {
           amount: parseMoneyInput(document.getElementById('scanResAmount').value) || '',
           adminFee: parseMoneyInput(document.getElementById('scanResAdminFee').value) || 0,
@@ -4802,7 +5120,8 @@
           category: document.getElementById('scanResCategory').value,
           walletId: document.getElementById('scanResWallet').value,
           date: document.getElementById('scanResDate').value || todayISO(),
-          note: document.getElementById('scanResNote').value.trim()
+          note: document.getElementById('scanResNote').value.trim(),
+          source: 'scan'
         };
         if (scanTargetTxId) {
           const existingTx = state.transactions.find(t => t.id === scanTargetTxId);
@@ -4917,7 +5236,8 @@
           category: document.getElementById('txCategory').value,
           walletId: document.getElementById('txWallet').value,
           date: document.getElementById('txDate').value,
-          note: document.getElementById('txNote').value.trim()
+          note: document.getElementById('txNote').value.trim(),
+          source: currentTxSource || 'manual'
         };
         if (id) {
           const idx = state.transactions.findIndex(t => t.id === id);
@@ -5456,7 +5776,7 @@
           listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl">Belum ada riwayat cicilan atau pembayaran.</div>`;
         } else {
           listEl.innerHTML = payments.map(tx => `
-            <div class="rounded-xl border border-blue-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 flex items-center justify-between gap-2">
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <p class="text-sm font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">${displayMoney(tx.amount)}</p>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${formatDateID(tx.date)} • ${escapeHtml(getWalletName(tx.walletId))}</p>
@@ -6112,7 +6432,7 @@
               ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">${(r.cycle !== 'daily' && r.cycle !== 'weekly' && day < curDay) ? 'Terlambat' : 'Jatuh Tempo'}</span>`
               : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-bca-800 dark:bg-blue-950/60 dark:text-sky-300">Tgl ${day}</span>`;
           return `
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border ${isDue ? 'border-rose-300 dark:border-rose-800' : 'border-blue-100 dark:border-slate-800'} p-4 shadow-sm space-y-3 flex flex-col">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border ${isDue ? 'border-rose-300 dark:border-rose-800' : 'border-slate-200 dark:border-slate-800'} p-4 shadow-sm space-y-3 flex flex-col">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5 mb-1">
@@ -6380,42 +6700,82 @@
         return parseMoneyInput(t);
       }
 
+      function extractSmartDate(lower, baseISO) {
+        const base = new Date(baseISO + 'T00:00:00');
+        const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        if (/\bkemarin\b/i.test(lower)) { base.setDate(base.getDate() - 1); return fmt(base); }
+        if (/\blusa\b/i.test(lower)) { base.setDate(base.getDate() + 2); return fmt(base); }
+        if (/\bbesok\b/i.test(lower)) { base.setDate(base.getDate() + 1); return fmt(base); }
+        if (/\bhari\s*ini\b/i.test(lower)) return baseISO;
+        const mIso = lower.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+        if (mIso) return mIso[1];
+        const mDmy = lower.match(/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?\b/);
+        if (mDmy) {
+          const dd = Number(mDmy[1]), mm = Number(mDmy[2]);
+          const yy = mDmy[3] ? (mDmy[3].length === 2 ? 2000 + Number(mDmy[3]) : Number(mDmy[3])) : base.getFullYear();
+          if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) return `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+        }
+        const mTgl = lower.match(/\btgl\.?\s*(\d{1,2})\b/i);
+        if (mTgl) {
+          const dd = Number(mTgl[1]);
+          if (dd >= 1 && dd <= 31) return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+        }
+        return baseISO;
+      }
+      function extractSmartAdminFee(lower, baseAmount) {
+        let fee = 0;
+        const mAdmin = lower.match(/(?:biaya\s*)?admin\s*(?:rp\.?\s*)?(\d+(?:[.,]\d+)?\s*(?:rb|ribu|k)?|\d{1,3}(?:[.,]\d{3})+)/i);
+        if (mAdmin) fee += parseSmartAmount(mAdmin[1]);
+        const mTaxPct = lower.match(/(?:pajak|ppn|tax)\s*(\d+(?:[.,]\d+)?)\s*%/i);
+        if (mTaxPct && baseAmount > 0) {
+          fee += Math.round(baseAmount * (parseFloat(mTaxPct[1].replace(',', '.')) / 100));
+        } else {
+          const mTax = lower.match(/(?:pajak|ppn|tax)\s*(?:rp\.?\s*)?(\d+(?:[.,]\d+)?\s*(?:rb|ribu|k)?|\d{1,3}(?:[.,]\d{3})+)/i);
+          if (mTax) fee += parseSmartAmount(mTax[1]);
+        }
+        return Math.max(0, fee);
+      }
       function parseSmartPasteLines(raw) {
         const lines = splitSmartEntries(raw);
         const expCats = getExpenseCats().filter(c => !['utang', 'piutang'].includes(c.toLowerCase()));
         const incCats = getIncomeCats().filter(c => !['utang', 'piutang'].includes(c.toLowerCase()));
+        const today = todayISO();
         const out = [];
-
         for (const line of lines) {
           const lower = line.toLowerCase();
-          // Priority 1: Explicit unit (18rb, 5jt, 50k, 1,5jt)
-          // Priority 2: Thousands formatted with . or , (50.000,00 / 25,000 / 18.500)
-          // Priority 3: Glued Rp/IDR or standalone number >= 100 or decimal (Rp25.000 / 20,5 / 15000)
+          const cleanedForAmt = lower
+            .replace(/(?:biaya\s*)?admin\s*(?:rp\.?\s*)?\d+(?:[.,]\d+)?\s*(?:rb|ribu|k)?/gi, ' ')
+            .replace(/(?:pajak|ppn|tax)\s*(?:rp\.?\s*)?\d+(?:[.,]\d+)?\s*(?:%|rb|ribu|k)?/gi, ' ')
+            .replace(/(?:jt|jatuh\s*tempo)\s*(?:tgl\.?\s*)?\d{1,2}(?:[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?)?/gi, ' ');
           const unitRe = /(?:rp\.?|idr)?\s*(\d+(?:[.,]\d+)?\s*(?:rb|ribu|k|jt|juta))\b/i;
           const fmtRe = /(?:rp\.?|idr)?\s*(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?)\b/i;
           const decRe = /(?:rp\.?|idr)?\s*(\d+[.,]\d{1,2})\b/i;
           const rawRe = /(?:rp\.?|idr)\s*(\d+)|\b(\d{3,})\b/i;
-
           let amtToken = '';
-          const mUnit = lower.match(unitRe);
-          const mFmt = lower.match(fmtRe);
-          const mDec = lower.match(decRe);
-          const mRaw = lower.match(rawRe);
+          const mUnit = cleanedForAmt.match(unitRe);
+          const mFmt = cleanedForAmt.match(fmtRe);
+          const mDec = cleanedForAmt.match(decRe);
+          const mRaw = cleanedForAmt.match(rawRe);
           if (mUnit) amtToken = mUnit[1];
           else if (mFmt) amtToken = mFmt[1];
           else if (mDec) amtToken = mDec[1];
           else if (mRaw) amtToken = mRaw[1] || mRaw[2];
-
           const amount = amtToken ? parseSmartAmount(amtToken) : 0;
-
-          // Detect type (supports Pindah Dana / transfer antar-dompet so pure cashflow stays accurate!)
+          const adminFee = extractSmartAdminFee(lower, amount);
+          const txDate = extractSmartDate(lower.replace(/(?:jt|jatuh\s*tempo)\s*[^\s]+/gi, ' '), today);
+          let dueDate = '';
+          const mDue = lower.match(/(?:jt|jatuh\s*tempo)\s*(.+)/i);
+          if (mDue) dueDate = extractSmartDate(mDue[1], today);
+          let cycle = 'monthly';
+          if (/\/thn|tahunan|per\s*tahun/i.test(lower)) cycle = 'yearly';
+          else if (/\/mgg|mingguan|per\s*minggu/i.test(lower)) cycle = 'weekly';
+          else if (/\/hr|harian|per\s*hari/i.test(lower)) cycle = 'daily';
           let type = 'expense';
-          if (/\b(tf|transfer|pindah\s*dana|top\s*up|topup)\b/i.test(lower)) type = 'transfer';
+          if (/\b(langganan|subscrib|rutin)\b|\/(?:bln|bulan|thn|tahun|mgg|minggu)/i.test(lower)) type = 'recurring';
+          else if (/\b(tf|transfer|pindah\s*dana|top\s*up|topup)\b/i.test(lower)) type = 'transfer';
           else if (/\b(gaji|bonus|freelance|masuk|terima|refund|cashback|dividen|bunga)\b/i.test(lower)) type = 'income';
           else if (/\b(talangin|pinjemin|piutang)\b/i.test(lower)) type = 'piutang';
           else if (/\b(utang|hutang|pinjam|cicil)\b/i.test(lower)) type = 'utang';
-
-          // Detect wallet
           let walletId = '';
           let matchedWalletName = '';
           for (const w of state.wallets) {
@@ -6431,13 +6791,12 @@
             }
           }
           if (!walletId && state.wallets[0]) walletId = state.wallets[0].id;
-
-          // Detect category matched cleanly to type
           let category = type === 'transfer' ? 'Transfer Masuk' : type === 'income' ? (incCats[0] || 'Lainnya') : type === 'utang' ? 'Utang' : type === 'piutang' ? 'Piutang' : (expCats[0] || 'Lainnya');
-          if (type === 'expense') {
+          if (type === 'expense' || type === 'recurring') {
             if (/kopi|makan|minum|nasi|bakso|mie|ayam|resto|kfc|mcd|cafe|jajan/i.test(lower) && expCats.includes('Makanan & Minuman')) category = 'Makanan & Minuman';
             else if (/bensin|ojol|gojek|grab|parkir|tol|kereta|bus/i.test(lower) && expCats.includes('Transportasi')) category = 'Transportasi';
             else if (/listrik|pln|wifi|air|pdam|pulsa|paket|internet|tagihan/i.test(lower) && expCats.includes('Tagihan & Utilitas')) category = 'Tagihan & Utilitas';
+            else if (/netflix|spotify|youtube|disney|vidio|hiburan|game/i.test(lower) && expCats.includes('Hiburan')) category = 'Hiburan';
             else if (/obat|dokter|apotek|vitamin|rs|klinik/i.test(lower) && expCats.includes('Kesehatan')) category = 'Kesehatan';
             else if (/baju|sepatu|shopee|tokped|belanja|mall/i.test(lower) && expCats.includes('Belanja')) category = 'Belanja';
           } else if (type === 'income') {
@@ -6445,24 +6804,20 @@
             else if (/bunga|deposito|dividen/i.test(lower) && incCats.includes('Bunga & Imbal Hasil')) category = 'Bunga & Imbal Hasil';
             else if (/freelance|proyek/i.test(lower) && incCats.includes('Freelance')) category = 'Freelance';
           }
-
-          // Clean personName for utang/piutang (strips keyword, nominal, and wallet name)
           let personName = '';
           if (type === 'utang' || type === 'piutang') {
             personName = line
-              .replace(/\b(talangin|pinjemin|piutang|utang|hutang|pinjam|cicil|ke|dari|rp\.?|idr)\b/gi, ' ')
+              .replace(/\b(talangin|pinjemin|piutang|utang|hutang|pinjam|cicil|ke|dari|rp\.?|idr|jt|jatuh|tempo|tgl)\b/gi, ' ')
               .replace(amtToken ? new RegExp(amtToken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi') : /$^/, ' ')
-              .replace(/\b(bca|gopay|ovo|dana|shopeepay|mandiri|bri|bni|tunai|cash)\b/gi, ' ')
+              .replace(/\b(bca|gopay|ovo|dana|shopeepay|mandiri|bri|bni|tunai|cash|\d{1,2}[\/\-]\d{1,2})\b/gi, ' ')
               .replace(matchedWalletName ? matchedWalletName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : /$^/, ' ')
               .replace(/\s{2,}/g, ' ')
               .trim() || 'Tanpa Nama';
           }
-
-          out.push({ type, amount, category, walletId, personName, note: line });
+          out.push({ type, amount, adminFee, date: txDate, dueDate, cycle, category, walletId, personName, note: line });
         }
         return out;
       }
-
       function getValidCatsForSmartType(type) {
         if (type === 'transfer') return ['Transfer Masuk'];
         if (type === 'utang') return ['Utang'];
@@ -6470,7 +6825,6 @@
         if (type === 'income') return getIncomeCats().filter(c => !['utang', 'piutang'].includes(c.toLowerCase()));
         return getExpenseCats().filter(c => !['utang', 'piutang'].includes(c.toLowerCase()));
       }
-
       function renderSmartPastePreview() {
         const body = document.getElementById('spPreviewBody');
         const wrap = document.getElementById('spPreviewWrap');
@@ -6488,19 +6842,21 @@
                   <option value="transfer" ${r.type === 'transfer' ? 'selected' : ''}>Pindah Dana</option>
                   <option value="utang" ${r.type === 'utang' ? 'selected' : ''}>Utang</option>
                   <option value="piutang" ${r.type === 'piutang' ? 'selected' : ''}>Piutang</option>
+                  <option value="recurring" ${r.type === 'recurring' ? 'selected' : ''}>Langganan</option>
                 </select>
               </td>
               <td class="px-2 py-1.5"><input data-sp-idx="${i}" data-sp-field="amount" data-money="true" inputmode="decimal" type="text" value="${r.amount ? formatMoneyDots(r.amount) : ''}" placeholder="Isi!" class="w-24 px-1.5 py-1 rounded border ${incomplete ? 'border-amber-500' : 'border-slate-200 dark:border-slate-700'} bg-white dark:bg-slate-900 font-bold tabular-nums" /></td>
               <td class="px-2 py-1.5"><select data-sp-idx="${i}" data-sp-field="category" class="px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">${catOpts.map(c => `<option value="${escapeHtml(c)}" ${c === r.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select></td>
               <td class="px-2 py-1.5"><select data-sp-idx="${i}" data-sp-field="walletId" class="px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">${state.wallets.map(w => `<option value="${escapeHtml(w.id)}" ${w.id === r.walletId ? 'selected' : ''}>${escapeHtml(w.name)}</option>`).join('')}</select></td>
-              <td class="px-2 py-1.5"><input data-sp-idx="${i}" data-sp-field="note" type="text" value="${escapeHtml(r.note)}" class="w-36 px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" /></td>
+              <td class="px-2 py-1.5"><input data-sp-idx="${i}" data-sp-field="date" type="date" value="${escapeHtml(r.date || todayISO())}" class="px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" /></td>
+              <td class="px-2 py-1.5"><input data-sp-idx="${i}" data-sp-field="adminFee" data-money="true" inputmode="decimal" type="text" value="${r.adminFee ? formatMoneyDots(r.adminFee) : '0'}" class="w-20 px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 tabular-nums" /></td>
+              <td class="px-2 py-1.5"><input data-sp-idx="${i}" data-sp-field="note" type="text" value="${escapeHtml(r.note)}" class="w-32 px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" /></td>
               <td class="px-1.5 py-1.5"><button type="button" data-sp-del="${i}" class="text-rose-500 hover:text-rose-700 font-bold">✕</button></td>
             </tr>
           `;
         }).join('');
         wrap.classList.remove('hidden');
       }
-
       document.getElementById('btnOpenSmartPaste').addEventListener('click', () => {
         spDraftRows = [];
         document.getElementById('spInputText').value = '';
@@ -6517,13 +6873,13 @@
         const idx = Number(e.target.dataset.spIdx);
         const f = e.target.dataset.spField;
         if (!spDraftRows[idx] || !f) return;
-        spDraftRows[idx][f] = f === 'amount' ? parseMoneyInput(e.target.value) : e.target.value;
+        spDraftRows[idx][f] = (f === 'amount' || f === 'adminFee') ? parseMoneyInput(e.target.value) : e.target.value;
       });
       document.getElementById('spPreviewBody').addEventListener('change', e => {
         const idx = Number(e.target.dataset.spIdx);
         const f = e.target.dataset.spField;
         if (!spDraftRows[idx] || !f) return;
-        spDraftRows[idx][f] = f === 'amount' ? parseMoneyInput(e.target.value) : e.target.value;
+        spDraftRows[idx][f] = (f === 'amount' || f === 'adminFee') ? parseMoneyInput(e.target.value) : e.target.value;
         if (f === 'type') {
           const validCats = getValidCatsForSmartType(spDraftRows[idx].type);
           spDraftRows[idx].category = validCats[0] || 'Lainnya';
@@ -6545,16 +6901,21 @@
         duePlus7.setDate(duePlus7.getDate() + 7);
         const defaultDue = `${duePlus7.getFullYear()}-${String(duePlus7.getMonth() + 1).padStart(2, '0')}-${String(duePlus7.getDate()).padStart(2, '0')}`;
         valid.forEach(r => {
-          if (r.type === 'transfer') {
+          const txDate = r.date || todayStr;
+          const fee = Number(r.adminFee) || 0;
+          if (r.type === 'recurring') {
+            state.recurring = state.recurring || [];
+            state.recurring.push({ id: uid('rec'), name: r.note.slice(0, 40) || r.category, amount: r.amount, cycle: r.cycle || 'monthly', category: r.category, walletId: r.walletId, nextDate: txDate, active: true, isTrial: false, trialEndDate: '', note: r.note });
+          } else if (r.type === 'transfer') {
             const altW = state.wallets.find(w => w.id !== r.walletId);
-            state.transactions.push({ id: uid('tr'), type: 'transfer', direction: 'in', amount: r.amount, adminFee: 0, category: 'Transfer Masuk', fromWalletId: altW ? altW.id : undefined, walletId: r.walletId, date: todayStr, note: r.note });
+            state.transactions.push({ id: uid('tr'), type: 'transfer', direction: 'in', amount: r.amount, adminFee: fee, category: 'Transfer Masuk', fromWalletId: altW ? altW.id : undefined, walletId: r.walletId, date: txDate, note: r.note, source: 'smart_paste' });
           } else if (r.type === 'utang' || r.type === 'piutang') {
             const newId = uid('d');
             const pName = (r.personName || r.note || 'Tanpa Nama').slice(0, 50);
-            state.debts.push({ id: newId, kind: r.type, personName: pName, amount: r.amount, paidAmount: 0, initialPaidAmount: 0, walletId: r.walletId, dueDate: defaultDue, note: r.note, tenor: 0, interestPct: 0, interestType: 'monthly' });
-            state.transactions.push({ id: uid('tx'), type: r.type === 'utang' ? 'income' : 'expense', amount: r.amount, adminFee: 0, category: r.type === 'utang' ? 'Utang' : 'Piutang', walletId: r.walletId, date: todayStr, debtId: newId, debtRole: 'origin', note: r.note });
+            state.debts.push({ id: newId, kind: r.type, personName: pName, amount: r.amount, paidAmount: 0, initialPaidAmount: 0, walletId: r.walletId, dueDate: r.dueDate || defaultDue, note: r.note, tenor: 0, interestPct: 0, interestType: 'monthly' });
+            state.transactions.push({ id: uid('tx'), type: r.type === 'utang' ? 'income' : 'expense', amount: r.amount, adminFee: fee, category: r.type === 'utang' ? 'Utang' : 'Piutang', walletId: r.walletId, date: txDate, debtId: newId, debtRole: 'origin', note: r.note, source: 'smart_paste' });
           } else {
-            state.transactions.push({ id: uid('tx'), type: r.type, amount: r.amount, adminFee: 0, category: r.category, walletId: r.walletId, date: todayStr, note: r.note });
+            state.transactions.push({ id: uid('tx'), type: r.type, amount: r.amount, adminFee: fee, category: r.category, walletId: r.walletId, date: txDate, note: r.note, source: 'smart_paste' });
           }
         });
         saveState(); closeModal('modalSmartPaste'); renderAll();
@@ -6679,14 +7040,43 @@
             category: r.type === 'income' ? (getIncomeCats()[0] || 'Lainnya') : (getExpenseCats()[0] || 'Lainnya'),
             walletId,
             date: r.date,
-            note: r.note
+            note: r.note,
+            source: 'estatement'
           });
         });
         saveState(); closeModal('modalImportStatement'); renderAll();
         showToast(`${picked.length} mutasi berhasil diimpor!`);
       });
 
-      // === FITUR #8: ASISTEN ANALISIS KEUANGAN AI (OPT-IN & PRIVASI ANONIM) ===
+      // === FITUR #8: ASISTEN HYBRID (PANDUAN OFFLINE + KONSULTASI ANONIM) ===
+      const AI_QUOTA_KEY = 'dompetku_ai_daily_quota_v1';
+      const AI_DAILY_LIMIT = 5;
+      function getAiQuotaLeft() {
+        const hasByok = Boolean((localStorage.getItem('dompetku_byok_gemini_key') || '').trim());
+        if (hasByok) return { unlimited: true, left: 999 };
+        try {
+          const today = todayISO();
+          const q = JSON.parse(localStorage.getItem(AI_QUOTA_KEY) || '{}');
+          const used = q.date === today ? (Number(q.used) || 0) : 0;
+          return { unlimited: false, left: Math.max(0, AI_DAILY_LIMIT - used) };
+        } catch (_) { return { unlimited: false, left: AI_DAILY_LIMIT }; }
+      }
+      function consumeAiQuota() {
+        const hasByok = Boolean((localStorage.getItem('dompetku_byok_gemini_key') || '').trim());
+        if (hasByok) return;
+        try {
+          const today = todayISO();
+          const q = JSON.parse(localStorage.getItem(AI_QUOTA_KEY) || '{}');
+          const used = q.date === today ? (Number(q.used) || 0) : 0;
+          localStorage.setItem(AI_QUOTA_KEY, JSON.stringify({ date: today, used: used + 1 }));
+        } catch (_) {}
+      }
+      function refreshAiQuotaBadge() {
+        const el = document.getElementById('aiQuotaBadge');
+        if (!el) return;
+        const q = getAiQuotaLeft();
+        el.textContent = q.unlimited ? 'Bebas (BYOK)' : `${q.left}/${AI_DAILY_LIMIT}`;
+      }
       function computeLocalFinanceRatios() {
         const curYM = todayISO().slice(0, 7);
         const mTxs = state.transactions.filter(t => (t.date || '').startsWith(curYM));
@@ -6696,9 +7086,37 @@
         const savingRate = inc > 0 ? Math.round(((inc - exp) / inc) * 100) : 0;
         const debtRem = (state.debts || []).filter(d => d.kind === 'utang').reduce((s, d) => s + getDebtRemaining(d), 0);
         const recEst = (state.recurring || []).reduce((s, r) => s + (Number(r.amount) || 0) * (CYCLE_TO_MONTHLY[r.cycle] || 1), 0);
-        return { curYM, inc, exp, fee, savingRate, debtRem, recEst };
+        const recurringRatio = inc > 0 ? Math.round((recEst / inc) * 100) : 0;
+        const feeRatio = inc > 0 ? Math.round((fee / inc) * 100) : 0;
+        const debtRatio = inc > 0 ? Math.round((debtRem / inc) * 100) : 0;
+        return { curYM, inc, exp, fee, savingRate, debtRem, recEst, recurringRatio, feeRatio, debtRatio };
       }
-
+      function switchAiTab(mode) {
+        const isGuide = mode === 'guide';
+        document.getElementById('aiPanelGuide').classList.toggle('hidden', !isGuide);
+        document.getElementById('aiPanelConsult').classList.toggle('hidden', isGuide);
+        document.getElementById('btnAiTabGuide').className = isGuide ? 'py-2 rounded-lg bg-white dark:bg-slate-900 text-bca-900 dark:text-white shadow-sm' : 'py-2 rounded-lg text-slate-600 dark:text-slate-300';
+        document.getElementById('btnAiTabConsult').className = !isGuide ? 'py-2 rounded-lg bg-white dark:bg-slate-900 text-bca-900 dark:text-white shadow-sm' : 'py-2 rounded-lg text-slate-600 dark:text-slate-300';
+      }
+      document.getElementById('btnAiTabGuide').addEventListener('click', () => switchAiTab('guide'));
+      document.getElementById('btnAiTabConsult').addEventListener('click', () => switchAiTab('consult'));
+      function runLocalGuideSearch() {
+        const q = (document.getElementById('aiGuideSearch').value || '').trim().toLowerCase();
+        const box = document.getElementById('aiGuideResults');
+        const faqItems = Array.from(document.querySelectorAll('#settingsFaqView details'));
+        if (!q) { box.innerHTML = '<p class="text-[11px] text-slate-500">Masukkan kata kunci seperti <em>cicilan</em>, <em>nota</em>, <em>langganan</em>, atau <em>dompet bersama</em>.</p>'; return; }
+        const words = q.split(/\s+/).filter(Boolean);
+        const hits = faqItems.filter(d => words.every(w => d.innerText.toLowerCase().includes(w))).slice(0, 3);
+        if (!hits.length) { box.innerHTML = '<div class="rounded-xl border border-amber-200 bg-amber-50/50 dark:bg-amber-950/30 p-3 text-[11px]">Topik belum ditemukan. Coba kata lain seperti <strong>backup</strong>, <strong>pindah dana</strong>, atau <strong>reset</strong>.</div>'; return; }
+        box.innerHTML = hits.map(d => {
+          const title = d.querySelector('summary')?.textContent || 'Panduan';
+          const clone = d.cloneNode(true);
+          clone.querySelector('summary')?.remove();
+          return `<div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-bca-50/40 dark:bg-slate-800/60 p-3 space-y-1"><p class="font-bold text-bca-900 dark:text-white">${escapeHtml(title)}</p><div class="text-[11px] leading-relaxed">${clone.innerHTML}</div></div>`;
+        }).join('');
+      }
+      document.getElementById('btnAiGuideSearch').addEventListener('click', runLocalGuideSearch);
+      document.getElementById('aiGuideSearch').addEventListener('keydown', e => { if (e.key === 'Enter') runLocalGuideSearch(); });
       document.getElementById('btnOpenAiAdvisor').addEventListener('click', () => {
         const r = computeLocalFinanceRatios();
         const health = r.savingRate >= 20 ? 'Sehat (≥20%)' : r.savingRate >= 0 ? 'Cukup (perlu ditingkatkan)' : 'Defisit (pengeluaran > pemasukan)';
@@ -6706,16 +7124,47 @@
           <p class="font-extrabold text-bca-900 dark:text-white">Ringkasan Instan Bulan ${escapeHtml(formatYMName(r.curYM))}</p>
           <p>• Pemasukan murni: <strong>${displayMoney(r.inc)}</strong> | Pengeluaran: <strong>${displayMoney(r.exp)}</strong></p>
           <p>• Rasio tabungan: <strong>${r.savingRate}%</strong> — Status: <strong>${health}</strong></p>
-          <p>• Estimasi beban langganan/bln: <strong>${displayMoney(r.recEst)}</strong></p>
-          <p>• Biaya admin/pajak bulan ini: <strong>${displayMoney(r.fee)}</strong></p>
+          <p>• Estimasi beban langganan/bln: <strong>${displayMoney(r.recEst)}</strong> (${r.recurringRatio}%)</p>
+          <p>• Biaya admin/pajak bulan ini: <strong>${displayMoney(r.fee)}</strong> (${r.feeRatio}%)</p>
           <p>• Sisa pokok utang aktif: <strong>${displayMoney(r.debtRem)}</strong></p>
         `;
+        refreshAiQuotaBadge();
         document.getElementById('aiDeepOutput').classList.add('hidden');
+        switchAiTab('guide');
         openModal('modalAiAdvisor');
         if (window.lucide) lucide.createIcons();
       });
-
-      document.getElementById('btnAiRunDeep').addEventListener('click', async () => {
+      document.querySelectorAll('[data-ai-preset]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const question = btn.dataset.aiPreset;
+          const out = document.getElementById('aiDeepOutput');
+          const r = computeLocalFinanceRatios();
+          const qState = getAiQuotaLeft();
+          if (!navigator.onLine || qState.left <= 0) {
+            out.textContent = !navigator.onLine ? 'Sedang offline. Gunakan ringkasan lokal atau tombol Analisis Instan (0 Kuota).' : 'Kuota harian konsultasi AI bawaan sudah habis. Gunakan API Key pribadi di Pengaturan untuk akses bebas.';
+            out.classList.remove('hidden');
+            return;
+          }
+          out.textContent = 'Menganalisis rasio keuangan anonim Anda...';
+          out.classList.remove('hidden');
+          try {
+            const byok = (localStorage.getItem('dompetku_byok_gemini_key') || '').trim();
+            const headers = { 'Content-Type': 'application/json' };
+            if (byok) headers['X-User-Gemini-Key'] = byok;
+            const res = await fetch('https://ocr.dompetkuu.workers.dev', {
+              method: 'POST', headers,
+              body: JSON.stringify({ mode: 'chat', question, ratios: { savingRate: r.savingRate, recurringRatio: r.recurringRatio, feeRatio: r.feeRatio, debtRatio: r.debtRatio } })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+            consumeAiQuota(); refreshAiQuotaBadge();
+            out.textContent = data.reply || 'Belum ada saran tambahan saat ini.';
+          } catch (err) {
+            out.textContent = 'Gagal menghubungi AI (' + (err.message || 'error') + '). Klik "Analisis Instan (Lokal, 0 Kuota)" di atas untuk saran offline.';
+          }
+        });
+      });
+      document.getElementById('btnAiRunDeep').addEventListener('click', () => {
         const out = document.getElementById('aiDeepOutput');
         const r = computeLocalFinanceRatios();
         const tips = [];
@@ -6962,6 +7411,12 @@
         doc.save(`rekap-kas-bersama-${todayISO()}.pdf`);
         showToast('Rekap PDF Dompet Bersama berhasil diunduh!');
       });
+      document.getElementById('btnSwExportMenu')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('swExportDropdown')?.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => { document.getElementById('swExportDropdown')?.classList.add('hidden'); });
+      document.getElementById('swExportDropdown')?.addEventListener('click', () => { document.getElementById('swExportDropdown')?.classList.add('hidden'); });
       document.getElementById('btnSwRestoreBackup').addEventListener('click', () => {
         document.getElementById('swRestoreInput').click();
       });
@@ -7020,6 +7475,14 @@
       const IDB_STORE = 'app_state';
       const IDB_KEY = 'main_database';
       const DEBOUNCE_MS = 2500;
+      let isInitialSyncComplete = false;
+      function isStateTrulyEmpty(st) {
+        if (!st) return true;
+        return (!st.transactions || st.transactions.length === 0) &&
+          (!st.debts || st.debts.length === 0) &&
+          (!st.recurring || st.recurring.length === 0) &&
+          (!st.wallets || st.wallets.every(w => (Number(w.initialBalance) || 0) === 0));
+      }
 
       const statusLabel = document.getElementById('syncStatusLabel');
       const statusDot = document.getElementById('syncStatusDot');
@@ -7041,10 +7504,41 @@
       }
 
       let deferredPrompt = null;
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
+      function updateInstallButtonsUI() {
+        const isAndroid = /android/i.test(navigator.userAgent || '');
+        const btnApk = document.getElementById('btnDownloadApk');
+        const btnPc = document.getElementById('btnInstallPwaDesktop');
+        if (btnApk && btnPc) {
+          if (isAndroid) { btnApk.classList.remove('hidden'); btnPc.classList.add('hidden'); }
+          else { btnApk.classList.add('hidden'); btnPc.classList.remove('hidden'); }
+        }
+      }
+      updateInstallButtonsUI();
+      document.getElementById('btnInstallPwaDesktop')?.addEventListener('click', async () => {
+        if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice.catch(() => {}); deferredPrompt = null; }
+        else { window.__dompetkuBridge && window.__dompetkuBridge.showToast('Klik ikon Instal di sebelah kanan atas bar alamat browser (Chrome/Edge) untuk memasang DompetKu di PC.', 'info'); }
       });
+      window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; updateInstallButtonsUI(); });
+
+      (async function loadSeasonalTheme() {
+        const ornaments = {
+          ramadan: '<svg width="110" height="64" viewBox="0 0 110 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M74 12C62 15 55 28 60 40C64 49 74 54 84 52C71 57 55 51 49 38C43 24 51 9 65 6C69 6 72 8 74 12Z" fill="white"/><circle cx="88" cy="18" r="2.5" fill="white"/><circle cx="96" cy="28" r="1.5" fill="white"/></svg>',
+          imlek: '<svg width="110" height="64" viewBox="0 0 110 64" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="76" cy="34" rx="16" ry="18" stroke="white" stroke-width="2"/><line x1="76" y1="0" x2="76" y2="16" stroke="white" stroke-width="1.5"/><line x1="76" y1="52" x2="76" y2="62" stroke="white" stroke-width="1.5"/></svg>',
+          natal: '<svg width="110" height="64" viewBox="0 0 110 64" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="76,10 60,34 68,34 56,52 96,52 84,34 92,34" fill="white"/></svg>',
+          kemerdekaan: '<svg width="110" height="64" viewBox="0 0 110 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="44" y="14" width="54" height="16" fill="white"/><rect x="44" y="30" width="54" height="16" fill="white" fill-opacity="0.35"/></svg>'
+        };
+        try {
+          const res = await fetch('./theme-config.json', { cache: 'no-cache' });
+          if (!res.ok) return;
+          const cfg = await res.json();
+          const key = (cfg && cfg.activeTheme) ? String(cfg.activeTheme).toLowerCase() : 'default';
+          document.documentElement.setAttribute('data-theme', key);
+          const orn = document.getElementById('themeHeaderOrnament');
+          if (orn) orn.innerHTML = ornaments[key] || '';
+          const lbl = document.getElementById('seasonalThemeLabel');
+          if (lbl && cfg.themes && cfg.themes[key]) lbl.textContent = 'Tema Event: ' + cfg.themes[key].label;
+        } catch (_) {}
+      })();
       window.addEventListener('appinstalled', () => {
         deferredPrompt = null;
         if (modeBadge) modeBadge.textContent = 'Aplikasi (PWA)';
@@ -7334,7 +7828,11 @@
         return saved;
       }
 
-      async function pushToDrive(stamped, isRetry = false) {
+      async function pushToDrive(stamped, isRetry = false, allowEmptyPush = false) {
+        if (!allowEmptyPush && isStateTrulyEmpty(stamped)) {
+          setSyncUI('Menahan Sinkron Data Kosong (Data Drive Aman)', 'warning');
+          return;
+        }
         if (!isSignedIn() && AUTH_WORKER_URL && navigator.onLine) {
           await refreshSessionFromWorker();
         }
@@ -7384,6 +7882,7 @@
         if (!logged && isLocalMode()) {
           if (local && window.__dompetkuBridge) window.__dompetkuBridge.applyRemoteState(local);
           setSyncUI('Mode Lokal (IndexedDB)', 'local');
+          isInitialSyncComplete = true;
           return;
         }
         if (!logged && !pwa) {
@@ -7460,8 +7959,8 @@
             }
 
             try { localStorage.removeItem(LOCAL_MODE_KEY); } catch (_) {}
-            const lt = localIsEmpty ? 0 : (Date.parse(currentLocal.last_updated || 0) || 0);
-            const rt = Date.parse(remote.last_updated || 0) || 0;
+            const lt = localIsEmpty ? 0 : (Date.parse(currentLocal.dataUpdatedAt || currentLocal.last_updated || 0) || 0);
+            const rt = Date.parse(remote.dataUpdatedAt || remote.last_updated || 0) || 0;
             if (!hasPending && (localIsEmpty || rt > lt)) {
               await idbSave(remote);
               window.__dompetkuBridge && window.__dompetkuBridge.applyRemoteState(remote);
@@ -7477,6 +7976,7 @@
             if (pwa) await idbSave(remote);
             window.__dompetkuBridge && window.__dompetkuBridge.applyRemoteState(remote);
           }
+          isInitialSyncComplete = true;
           setSyncUI('Tersimpan di Drive', 'synced');
         } catch (err) {
           if (err && err.code === 'authExpired') {
@@ -7509,6 +8009,14 @@
 
         if (!isSignedIn() && !AUTH_WORKER_URL) {
           setSyncUI(pwa ? 'Tersimpan di Perangkat (Offline)' : 'Tidak Tersimpan Permanen (Belum Login)', pwa ? 'local' : 'warning');
+          return;
+        }
+        if (!isInitialSyncComplete) {
+          setSyncUI('Menunggu Sinkron Awal dari Drive...', 'syncing');
+          return;
+        }
+        if (isStateTrulyEmpty(newState)) {
+          setSyncUI('Data Lokal Kosong — Tidak Menimpa Drive', 'warning');
           return;
         }
         setSyncUI('Menyimpan...', 'syncing');
