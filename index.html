@@ -115,6 +115,58 @@
     @keyframes toastIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
     .animate-toast { animation: toastIn 0.25s ease-out; }
   </style>
+  <style>
+  .bca-header-gradient{background:var(--dk-header-2);box-shadow:none}
+  .bca-gradient{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--dk-hero-1),var(--dk-hero-2))}
+  main .rounded-2xl{border-radius:14px;box-shadow:0 1px 2px rgba(0,40,90,.06)}
+  button:focus-visible,select:focus-visible{outline:2px solid #00a3e0;outline-offset:2px}
+  #dkBar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px max(16px,calc((100% - 80rem)/2 + 32px));font-size:12px;background:var(--dk-card);border-bottom:1px solid var(--dk-border);color:#64748b}
+  #dkGreet{font-weight:700;color:var(--dk-accent)}.dark #dkGreet{color:#93c5fd}
+  #dkSync{margin-left:auto}#dkSyncBtn{font-weight:700;padding:4px 10px;border-radius:8px;border:1px solid var(--dk-border)}
+  #dkMap{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;font-size:11px;font-weight:600}
+  #dkMap select{display:block;width:100%;margin-top:2px;padding:6px;border-radius:8px;border:1px solid var(--dk-border);background:var(--dk-card)}
+  #themeHeaderOrnament{display:none}
+  html[data-theme=ramadan]{--dk-accent:#0F766E;--dk-header-1:#053f34;--dk-header-2:#0b6b57;--dk-header-3:#0b6b57;--dk-hero-1:#053f34;--dk-hero-2:#0b6b57;--dk-hero-3:#0b6b57;--dk-orn:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2780%27%20height%3D%2744%27%20viewBox%3D%270%200%2080%2044%27%3E%3Cpath%20d%3D%27M0%202Q40%2010%2080%202%27%20stroke%3D%27%23f5c451%27%20fill%3D%27none%27/%3E%3Cpath%20d%3D%27M40%206v8%27%20stroke%3D%27%23f5c451%27/%3E%3Cpath%20d%3D%27M34%2018h12l3%207-3%209H34l-3-9z%27%20fill%3D%27%23f5c451%27/%3E%3C/svg%3E")}
+  html[data-theme=idulfitri]{--dk-accent:#15803d;--dk-header-1:#14432a;--dk-header-2:#2f7d46;--dk-header-3:#2f7d46;--dk-hero-1:#14432a;--dk-hero-2:#2f7d46;--dk-hero-3:#2f7d46;--dk-orn:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2780%27%20height%3D%2744%27%20viewBox%3D%270%200%2080%2044%27%3E%3Cpath%20d%3D%27M0%202Q40%2010%2080%202%27%20stroke%3D%27%23f5c451%27%20fill%3D%27none%27/%3E%3Cpath%20d%3D%27M40%206v8%27%20stroke%3D%27%23f5c451%27/%3E%3Cpath%20d%3D%27M40%2013l12%2012-12%2012-12-12z%27%20fill%3D%27%23a3c94f%27/%3E%3Cpath%20d%3D%27M34%2019l12%2012M46%2019L34%2031%27%20stroke%3D%27%23f5c451%27/%3E%3C/svg%3E")}
+  html[data-theme=imlek]{--dk-accent:#9F1239;--dk-header-1:#6d0f16;--dk-header-2:#a3141f;--dk-header-3:#a3141f;--dk-hero-1:#6d0f16;--dk-hero-2:#a3141f;--dk-hero-3:#a3141f;--dk-orn:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2780%27%20height%3D%2744%27%20viewBox%3D%270%200%2080%2044%27%3E%3Cpath%20d%3D%27M0%202Q40%2010%2080%202%27%20stroke%3D%27%23f5c451%27%20fill%3D%27none%27/%3E%3Cpath%20d%3D%27M40%206v8%27%20stroke%3D%27%23f5c451%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%2724%27%20rx%3D%2711%27%20ry%3D%2710%27%20fill%3D%27%23e23b3b%27%20stroke%3D%27%23f5c451%27/%3E%3Cpath%20d%3D%27M40%2034v8%27%20stroke%3D%27%23f5c451%27%20stroke-width%3D%273%27/%3E%3C/svg%3E")}
+  html[data-theme=natal]{--dk-accent:#166534;--dk-header-1:#103d27;--dk-header-2:#1b5e3a;--dk-header-3:#1b5e3a;--dk-hero-1:#103d27;--dk-hero-2:#1b5e3a;--dk-hero-3:#1b5e3a;--dk-orn:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2780%27%20height%3D%2744%27%20viewBox%3D%270%200%2080%2044%27%3E%3Cpath%20d%3D%27M0%202Q40%2010%2080%202%27%20stroke%3D%27%23f5c451%27%20fill%3D%27none%27/%3E%3Cpath%20d%3D%27M40%206v8%27%20stroke%3D%27%23f5c451%27/%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%2722%27%20r%3D%278%27%20fill%3D%27%23d8343f%27/%3E%3Ccircle%20cx%3D%278%27%20cy%3D%278%27%20r%3D%273%27%20fill%3D%27%23fff%27/%3E%3C/svg%3E")}
+  html[data-theme=tahunbaru]{--dk-accent:#3730a3;--dk-header-1:#0b1640;--dk-header-2:#26338a;--dk-header-3:#26338a;--dk-hero-1:#0b1640;--dk-hero-2:#26338a;--dk-hero-3:#26338a;--dk-orn:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2780%27%20height%3D%2744%27%20viewBox%3D%270%200%2080%2044%27%3E%3Cpath%20d%3D%27M40%208v8M40%2028v8M26%2022h8M46%2022h8M30%2012l6%206M44%2026l6%206M50%2012l-6%206M36%2026l-6%206%27%20stroke%3D%27%23f5c451%27%20stroke-width%3D%272%27/%3E%3Ccircle%20cx%3D%278%27%20cy%3D%2712%27%20r%3D%272%27%20fill%3D%27%237dd3fc%27/%3E%3Ccircle%20cx%3D%2770%27%20cy%3D%2736%27%20r%3D%272%27%20fill%3D%27%23f9a8d4%27/%3E%3C/svg%3E")}
+  html[data-theme=kemerdekaan]{--dk-accent:#B91C1C;--dk-header-1:#8f1018;--dk-header-2:#c1121f;--dk-header-3:#c1121f;--dk-hero-1:#8f1018;--dk-hero-2:#c1121f;--dk-hero-3:#c1121f;--dk-orn:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2780%27%20height%3D%2744%27%20viewBox%3D%270%200%2080%2044%27%3E%3Cpath%20d%3D%27M0%202h80%27%20stroke%3D%27%23fff%27/%3E%3Cpath%20d%3D%27M4%202h30L19%2028z%27%20fill%3D%27%23e11d2e%27%20stroke%3D%27%23fff%27/%3E%3Cpath%20d%3D%27M44%202h30L59%2028z%27%20fill%3D%27%23fff%27/%3E%3C/svg%3E")}
+  html[data-theme=valentine]{--dk-accent:#be185d;--dk-header-1:#831843;--dk-header-2:#be185d;--dk-header-3:#be185d;--dk-hero-1:#831843;--dk-hero-2:#be185d;--dk-hero-3:#be185d;--dk-orn:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2780%27%20height%3D%2744%27%20viewBox%3D%270%200%2080%2044%27%3E%3Cpath%20d%3D%27M0%202Q40%2010%2080%202%27%20stroke%3D%27%23f5c451%27%20fill%3D%27none%27/%3E%3Cpath%20d%3D%27M40%206v8%27%20stroke%3D%27%23f5c451%27/%3E%3Cpath%20d%3D%27M40%2034C22%2022%2032%2010%2040%2019c8-9%2018%203%200%2015z%27%20fill%3D%27%23fda4c0%27/%3E%3C/svg%3E")}
+  html[data-theme=batik]{--dk-accent:#92400e;--dk-header-1:#3b2413;--dk-header-2:#7a4a22;--dk-header-3:#7a4a22;--dk-hero-1:#3b2413;--dk-hero-2:#7a4a22;--dk-hero-3:#7a4a22;--dk-orn:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2780%27%20height%3D%2744%27%20viewBox%3D%270%200%2080%2044%27%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%2711%27%20rx%3D%276%27%20ry%3D%2710%27%20fill%3D%27none%27%20stroke%3D%27%23f5c451%27%20stroke-width%3D%271.5%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%2733%27%20rx%3D%276%27%20ry%3D%2710%27%20fill%3D%27none%27%20stroke%3D%27%23f5c451%27%20stroke-width%3D%271.5%27/%3E%3Cellipse%20cx%3D%2729%27%20cy%3D%2722%27%20rx%3D%2710%27%20ry%3D%276%27%20fill%3D%27none%27%20stroke%3D%27%23f5c451%27%20stroke-width%3D%271.5%27/%3E%3Cellipse%20cx%3D%2751%27%20cy%3D%2722%27%20rx%3D%2710%27%20ry%3D%276%27%20fill%3D%27none%27%20stroke%3D%27%23f5c451%27%20stroke-width%3D%271.5%27/%3E%3C/svg%3E")}
+  html[data-theme] header.bca-header-gradient::after{content:"";position:absolute;left:0;right:0;top:0;height:44px;background:var(--dk-orn,none) repeat-x;opacity:.5;pointer-events:none}
+  html[data-theme] .bca-gradient::after{content:"";position:absolute;right:-8px;bottom:-8px;width:240px;height:132px;background:var(--dk-orn,none) 0 0/80px 44px;opacity:.22;pointer-events:none}
+  </style>
+  <script>
+  const dkJSON=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(_){return {}}};
+  const dkGet=(k)=>Number(localStorage.getItem(k))||0, dkSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+  const dkKey=(n)=>String(n||'').toLowerCase().replace(/\b(rp|idr|rb|ribu|jt|juta|k|kemarin|besok|lusa|hari ini|tgl|admin|pajak|bca|gopay|ovo|dana|mandiri|bri|bni|tunai|cash)\b|[\d.,%\/-]+(rb|k|jt)?/g,' ').replace(/\s+/g,' ').trim();
+  function dkLearn(n,c){const k=dkKey(n);if(!k)return;const m=dkJSON('dompetku_learn');m[k]=c;dkSet('dompetku_learn',JSON.stringify(m))}
+  function dkLearned(n,valid){const c=dkJSON('dompetku_learn')[dkKey(n)];return valid.includes(c)?c:''}
+  const DK_LISTS=['wallets','transactions','goals','debts','recurring'];
+  const dkIds=(s)=>DK_LISTS.flatMap(l=>(s[l]||[]).map(x=>x.id));
+  let dkPrev=null;
+  function dkSnapshot(s){dkPrev=new Set(dkIds(s))}
+  function dkTrackDeletes(s){const now=new Set(dkIds(s));s.deleted=s.deleted||{};if(dkPrev)dkPrev.forEach(id=>{if(!now.has(id))s.deleted[id]=new Date().toISOString()});now.forEach(id=>delete s.deleted[id]);dkPrev=now}
+  function dkDropDeleted(s){DK_LISTS.forEach(l=>s[l]=(s[l]||[]).filter(x=>!s.deleted[x.id]));return s}
+  function dkMapCols(headers,auto){
+    const sig='dompetku_map_'+headers.join('|'),saved=dkJSON(sig),cols=auto.map((a,i)=>i in saved?saved[i]:a);
+    let box=document.getElementById('dkMap');
+    if(!box){box=document.createElement('div');box.id='dkMap';document.getElementById('impStmtWrap').before(box)}
+    box.replaceChildren(...['Tanggal','Keterangan','Jenis','Debit','Kredit','Nominal'].map((name,i)=>{
+      const l=document.createElement('label'),sel=document.createElement('select');l.textContent=name;
+      sel.add(new Option('Tidak ada',-1));headers.forEach((h,n)=>sel.add(new Option(h||'Kolom '+(n+1),n)));sel.value=cols[i];
+      sel.onchange=()=>{saved[i]=Number(sel.value);dkSet(sig,JSON.stringify(saved));document.getElementById('impStmtFile').dispatchEvent(new Event('change'))};
+      l.append(sel);return l}));
+    return cols}
+  function dkAutoTheme(){const d=new Date(),m=d.getMonth()+1,t=d.getDate();return (m===12&&t>=30)||(m===1&&t<=7)?'tahunbaru':m===12?'natal':m===2&&t<=14?'valentine':m===8?'kemerdekaan':m===10&&t<=3?'batik':'default'}
+  const DK_GREET={ramadan:'Selamat menjalankan ibadah puasa',idulfitri:'Selamat Idulfitri',imlek:'Gong Xi Fa Cai',natal:'Selamat Natal',tahunbaru:'Selamat Tahun Baru',kemerdekaan:'Dirgahayu Republik Indonesia',valentine:'Selamat Hari Kasih Sayang',batik:'Selamat Hari Batik'};
+  function dkBar(){const $=(i)=>document.getElementById(i);if(!$('dkBar'))return;
+    const at=dkGet('dompetku_saved_at'),n=dkGet('dompetku_waiting');
+    $('dkGreet').textContent=DK_GREET[document.documentElement.dataset.theme]||'';
+    $('dkSync').textContent=(at?'Terakhir tersimpan '+new Date(at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Belum pernah tersimpan ke Drive')+(n?', '+n+' perubahan menunggu':'')}
+  addEventListener('DOMContentLoaded',()=>{dkSnapshot(window.__dompetkuBridge.getState());dkBar();setInterval(dkBar,2000)});
+  </script>
 </head>
 <body class="h-full bca-soft-bg text-slate-800 dark:text-slate-100 transition-colors duration-200">
   <div class="min-h-full flex flex-col">
@@ -219,6 +271,7 @@
         </div>
       </div>
     </header>
+    <div id="dkBar"><span id="dkGreet"></span><span id="dkSync"></span><button type="button" id="dkSyncBtn" onclick="window.__dkSyncNow && window.__dkSyncNow()">Sinkron sekarang</button></div>
 
     <!-- Main Container -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-6 space-y-5">
@@ -1683,7 +1736,7 @@
             </div>
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">Catatan Pembaruan</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.1.1</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.2.0</span>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
@@ -1839,6 +1892,7 @@
             <li>Membuka kunci <code>isInitialSyncComplete</code> di seluruh jalur sinkronisasi awal &amp; dialog Merge vs Timpa.</li>
             <li>Proteksi data belum terunggah saat <strong>Keluar Akun Google</strong> (tawarkan simpan di Mode Lokal).</li>
             <li>Integrasi <strong>Google Picker</strong> pada tombol <em>Tautkan File</em> Dompet Bersama &amp; cegah penimpaan file saat tautan tidak dapat diakses.</li>
+            <li><strong>v3.2.0:</strong> pemetaan kolom impor, kategori yang belajar, status sinkron, tampilan baru, tema acara, dan penanda hapus data pribadi.</li>
             <li>Soft-delete (<code>deletedAt</code> + pembersihan 30 hari) pada fungsi merge pribadi &amp; Kas Bersama.</li>
             <li>Perbaikan deteksi kolom <em>Nominal</em> &amp; tahun 2 digit (<code>DD/MM/YY</code>) pada Impor e-Statement; perbaikan arah transfer, <code>5jt</code> vs <code>jt</code>, dan kata kunci kategori (<code>kursus</code>) di Smart Paste.</li>
             <li>Penyeragaman kunci <code>dompetku_byok_gemini</code>, penegakan <em>opt-in</em> AI Vision di Scan Nota (default OCR lokal), laporan gagal hapus Drive saat Reset, update <strong>SheetJS 0.20.3</strong>, <code>orientation: any</code>, dan teks footer.</li>
@@ -2803,6 +2857,7 @@
       }
 
       function saveState() {
+        dkTrackDeletes(state);
         const __nowIso = new Date().toISOString();
         state.last_updated = __nowIso;
         state.dataUpdatedAt = __nowIso;
@@ -2820,14 +2875,14 @@
         getState: () => state,
         applyRemoteState: (newState) => {
           if (!newState || !Array.isArray(newState.wallets) || !Array.isArray(newState.transactions)) return;
-          state = migrateState(newState);
+          state = migrateState(newState); dkSnapshot(state);
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           renderAll();
         },
         showToast: (msg, type) => showToast(msg, type),
         openConfirm: (title, msg, onOk) => openConfirm(title, msg, onOk),
         resetToEmpty: () => {
-          state = buildEmptyState();
+          state = buildEmptyState(); dkSnapshot(state);
           try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
           activeTab = 'dashboard';
           showDashWallets = false;
@@ -6857,6 +6912,7 @@
               .replace(/\s{2,}/g, ' ')
               .trim() || 'Tanpa Nama';
           }
+          if (['expense','income','recurring'].includes(type)) category = dkLearned(line, getValidCatsForSmartType(type)) || category;
           out.push({ type, amount, adminFee, date: txDate, dueDate, cycle, category, fromWalletId, walletId, personName, note: line });
         }
         return out;
@@ -6945,6 +7001,7 @@
         const defaultDue = `${duePlus7.getFullYear()}-${String(duePlus7.getMonth() + 1).padStart(2, '0')}-${String(duePlus7.getDate()).padStart(2, '0')}`;
         valid.forEach(r => {
           const txDate = r.date || todayStr;
+          if (['expense','income','recurring'].includes(r.type)) dkLearn(r.note, r.category);
           const fee = Number(r.adminFee) || 0;
           if (r.type === 'recurring') {
             state.recurring = state.recurring || [];
@@ -6998,27 +7055,28 @@
           const colDeb = headers.findIndex(h => /\b(debit|debet|keluar|out|db|dr)\b/.test(h));
           const colCre = headers.findIndex(h => /\b(kredit|credit|masuk|in|cr)\b/.test(h));
           const colAmt = headers.findIndex(h => /\b(nominal|jumlah|amount|nilai)\b/.test(h));
+          const [mDate,mNote,mType,mDeb,mCre,mAmt] = dkMapCols(headers,[colDate,colNote,colType,colDeb,colCre,colAmt]);
 
           stmtRows = [];
           for (let i = headerIdx + 1; i < aoa.length; i++) {
             const r = aoa[i] || [];
-            const rawDate = colDate >= 0 ? String(r[colDate] || '').trim() : '';
-            const note = colNote >= 0 ? String(r[colNote] || '').trim() : String(r[1] || '').trim();
+            const rawDate = mDate >= 0 ? String(r[mDate] || '').trim() : '';
+            const note = mNote >= 0 ? String(r[mNote] || '').trim() : String(r[1] || '').trim();
             if (!note && !rawDate) continue;
             let type = 'expense', amount = 0;
-            if (colDeb >= 0 && r[colDeb]) { amount = parseMoneyInput(r[colDeb]); type = 'expense'; }
-            if ((!amount || amount <= 0) && colCre >= 0 && r[colCre]) { amount = parseMoneyInput(r[colCre]); type = 'income'; }
-            if ((!amount || amount <= 0) && colAmt >= 0 && r[colAmt]) {
-              const s = String(r[colAmt]);
+            if (mDeb >= 0 && r[mDeb]) { amount = parseMoneyInput(r[mDeb]); type = 'expense'; }
+            if ((!amount || amount <= 0) && mCre >= 0 && r[mCre]) { amount = parseMoneyInput(r[mCre]); type = 'income'; }
+            if ((!amount || amount <= 0) && mAmt >= 0 && r[mAmt]) {
+              const s = String(r[mAmt]);
               amount = parseMoneyInput(s);
-              const tCell = colType >= 0 ? String(r[colType] || '').toLowerCase() : '';
+              const tCell = mType >= 0 ? String(r[mType] || '').toLowerCase() : '';
               if (tCell && /\b(db|dr|debit|debet|keluar|out|expense)\b/.test(tCell)) type = 'expense';
               else if (tCell && /\b(cr|kredit|credit|masuk|in|income)\b/.test(tCell)) type = 'income';
               else type = /-|^\s*db\b|\bdb\s*$/i.test(s) ? 'expense' : 'income';
             }
             if (amount <= 0) continue;
             let date = todayISO();
-            const rawCellDate = colDate >= 0 ? r[colDate] : '';
+            const rawCellDate = mDate >= 0 ? r[mDate] : '';
             if (typeof rawCellDate === 'number' && rawCellDate > 30000 && rawCellDate < 80000) {
               const dt = new Date(Math.round((rawCellDate - 25569) * 86400 * 1000));
               if (!isNaN(dt.getTime())) date = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
@@ -7086,7 +7144,7 @@
             type: r.type,
             amount: r.amount,
             adminFee: 0,
-            category: r.type === 'income' ? (getIncomeCats()[0] || 'Lainnya') : (getExpenseCats()[0] || 'Lainnya'),
+            category: dkLearned(r.note, r.type === 'income' ? getIncomeCats() : getExpenseCats()) || (r.type === 'income' ? (getIncomeCats()[0] || 'Lainnya') : (getExpenseCats()[0] || 'Lainnya')),
             walletId,
             date: r.date,
             note: r.note,
@@ -7608,11 +7666,12 @@
           if (!res.ok) return;
           const cfg = await res.json();
           const key = (cfg && cfg.activeTheme) ? String(cfg.activeTheme).toLowerCase() : 'default';
-          document.documentElement.setAttribute('data-theme', key);
+          const key2 = key === 'auto' ? dkAutoTheme() : key;
+          document.documentElement.setAttribute('data-theme', key2);
           const orn = document.getElementById('themeHeaderOrnament');
-          if (orn) orn.innerHTML = ornaments[key] || '';
+          if (orn) orn.innerHTML = ornaments[key2] || '';
           const lbl = document.getElementById('seasonalThemeLabel');
-          if (lbl && cfg.themes && cfg.themes[key]) lbl.textContent = 'Tema Event: ' + cfg.themes[key].label;
+          if (lbl && cfg.themes && cfg.themes[key2]) lbl.textContent = 'Tema Event: ' + cfg.themes[key2].label;
         } catch (_) {}
       })();
       window.addEventListener('appinstalled', () => {
@@ -7756,9 +7815,11 @@
 
       function mergeStatesById(localState, remoteState) {
         const mergedBudgets = { ...(remoteState.budgets || {}), ...(localState.budgets || {}) };
-        return {
+        const deleted = { ...(remoteState.deleted || {}), ...(localState.deleted || {}) };
+        return dkDropDeleted({
           ...remoteState,
           ...localState,
+          deleted,
           categories: mergeArraysById(localState.categories, remoteState.categories),
           wallets: mergeArraysById(localState.wallets, remoteState.wallets),
           transactions: mergeArraysById(localState.transactions, remoteState.transactions),
@@ -7767,7 +7828,7 @@
           recurring: mergeArraysById(localState.recurring, remoteState.recurring),
           budgets: mergedBudgets,
           last_updated: new Date().toISOString()
-        };
+        });
       }
 
       function formatStateStats(st) {
@@ -7926,7 +7987,9 @@
           return;
         }
         try {
+          const waiting0 = dkGet('dompetku_waiting');
           await writeToDrive(accessToken, stamped);
+          dkSet('dompetku_waiting', Math.max(0, dkGet('dompetku_waiting') - waiting0)); dkSet('dompetku_saved_at', Date.now());
           pendingSync = false;
           try { localStorage.removeItem('dompetku_pending_sync'); } catch (_) {}
           setSyncUI('Tersimpan di Drive', 'synced');
@@ -8080,8 +8143,19 @@
         }
       }
 
+      window.__dkSyncNow = async function () {
+        if (!isSignedIn() && AUTH_WORKER_URL) await refreshSessionFromWorker();
+        const t = window.__dompetkuBridge.showToast;
+        if (!navigator.onLine) return t('Masih offline. Coba lagi saat tersambung.', 'info');
+        if (!isSignedIn()) return t('Masuk dengan Google dulu di Pengaturan.', 'info');
+        if (!isInitialSyncComplete) return initSyncOnLoad();
+        if (pendingSync || localStorage.getItem('dompetku_pending_sync') === '1') return pushToDrive(window.__dompetkuBridge.getState());
+        return pullLatestFromDrive();
+      };
+
       // Auto-save hook called by DompetKu saveState()
       window.__dompetkuOnSave = function (newState) {
+        if (!isLocalMode()) dkSet('dompetku_waiting', dkGet('dompetku_waiting') + 1);
         const pwa = isInstalledPWA();
         let hadSession = false;
         try { hadSession = localStorage.getItem(SESSION_FLAG_KEY) === '1'; } catch (_) {}
