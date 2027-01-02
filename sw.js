@@ -1,5 +1,5 @@
 /* DompetKu Service Worker — Full Offline Support (Local + CDN Cache + Seasonal Theme) */
-const CACHE_NAME = 'dompetku-offline-v2';
+const CACHE_NAME = 'dompetku-offline-v3';
 
 const CORE_ASSETS = [
   './',
@@ -14,7 +14,7 @@ const CDN_ASSETS = [
   'https://cdn.tailwindcss.com/3.4.17',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
   'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js',
-  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
   'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
   'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js',
   'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js',
@@ -24,6 +24,7 @@ const CDN_ASSETS = [
 const CACHEABLE_HOSTS = [
   'cdn.tailwindcss.com',
   'cdn.jsdelivr.net',
+  'cdn.sheetjs.com',
   'unpkg.com',
   'fonts.googleapis.com',
   'fonts.gstatic.com'
