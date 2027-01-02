@@ -130,8 +130,17 @@
   html.dark[data-theme]:not([data-theme=default]) body{background-image:var(--t-bg-dark)}
   html[data-theme=default] body{background-image:var(--t-bg)}
   #dkGreet:not(:empty){color:var(--t-p,#00529c)}.dark #dkGreet:not(:empty){color:var(--t-ad,#93c5fd)}
-  html[data-theme]:not([data-theme=default]) main .rounded-2xl:not(.dk-wallet):not(.bca-gradient){border:1px solid transparent;background-image:linear-gradient(var(--dk-card),var(--dk-card)),var(--t-border);background-origin:border-box;background-clip:padding-box,border-box;box-shadow:0 6px 18px -12px var(--t-p)}
-  html[data-theme] .bg-bca-600{background-color:var(--t-p)!important}
+  html[data-theme]:not([data-theme=default]) main .rounded-2xl:not(button):not(.bg-bca-600):not(.dk-wallet):not(.bca-gradient){border:1px solid transparent;background-image:linear-gradient(var(--dk-card),var(--dk-card)),var(--t-border);background-origin:border-box;background-clip:padding-box,border-box;box-shadow:0 6px 18px -12px var(--t-p)}
+  html[data-theme] .bg-bca-600,
+  html[data-theme] #btnAddTxHeader{background-color:var(--t-p,#00529c)!important;background-image:none!important;color:#FFFFFF!important;border-color:rgba(0,0,0,0.12)!important}
+  html[data-theme] .bg-bca-600:hover,
+  html[data-theme] #btnAddTxHeader:hover{filter:brightness(1.08)}
+  html[data-theme] #btnAddTxHeader>span:first-child{background-color:rgba(255,255,255,0.2)!important;color:#FFFFFF!important}
+  html.dark[data-theme] .bg-bca-600,
+  html.dark[data-theme] #btnAddTxHeader{background-color:var(--t-btn-dark,var(--t-ad,#38bdf8))!important;background-image:none!important;color:var(--t-btn-dark-text,#0B132B)!important;border-color:transparent!important}
+  html.dark[data-theme] .bg-bca-600:hover,
+  html.dark[data-theme] #btnAddTxHeader:hover{filter:brightness(1.06)}
+  html.dark[data-theme] #btnAddTxHeader>span:first-child{background-color:rgba(11,19,43,0.16)!important;color:var(--t-btn-dark-text,#0B132B)!important}
   html[data-theme] .bca-gradient::after{content:"";position:absolute;right:8px;top:8px;width:72px;height:72px;background:var(--t-orn-white) center/contain no-repeat;pointer-events:none}
   html[data-theme] .modal-backdrop>div{position:relative;border-top:3px solid var(--t-a)}
   html[data-theme] .modal-backdrop>div::before{content:"";position:absolute;left:0;top:0;width:56px;height:56px;background:var(--t-orn) center/contain no-repeat;opacity:.7;pointer-events:none;z-index:1}
@@ -206,6 +215,7 @@
     root.setAttribute('data-theme',key);
     const pl=dkHex(c.primaryLight,'#00529c'),al=dkHex(c.accentLight,'#0072ce'),pd=dkHex(c.primaryDark,'#1e3a8a'),ad=dkHex(c.accentDark,'#38bdf8');
     set('--t-p',pl);set('--t-a',al);set('--t-pd',pd);set('--t-ad',ad);
+    set('--t-btn-dark',ad);set('--t-btn-dark-text','#0B132B');
     ['1','2','3'].forEach((n,i)=>{set('--dk-header-'+n,i?pl:pd);set('--dk-hero-'+n,i?pl:pd)});
     const grad=String(c.cardBorderGradient||'');set('--t-border',/^linear-gradient\([#\w\s%.,()-]+\)$/.test(grad)&&!grad.includes('url')?grad:`linear-gradient(135deg,${al},${ad})`);
     const pat=DK_PATTERN[t.bgPattern]||DK_PATTERN.geometric;
