@@ -1193,6 +1193,19 @@
               <input id="scanSplitToggle" type="checkbox" class="w-4 h-4 accent-bca-600 rounded" />
             </label>
             <div id="scanItemsWrap" class="hidden space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <!-- Pilihan Pembayar Nota (Bayar Sendiri vs Dibayari Teman) -->
+              <div class="space-y-2">
+                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
+                  <button id="btnScanPayerSelf" type="button" class="py-1.5 px-2 rounded-lg bg-bca-600 text-white shadow-sm transition">Bayar Sendiri</button>
+                  <button id="btnScanPayerFriend" type="button" class="py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-bca-700 transition">Dibayari Teman (Utang)</button>
+                </div>
+                <div id="scanPaidByFriendWrap" class="hidden rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/30 p-2.5 space-y-1.5 text-[11px]">
+                  <label for="scanPaidByFriendInput" class="block font-bold text-rose-900 dark:text-rose-200">Dibayari oleh (Nama Teman) <span class="text-rose-500">*</span></label>
+                  <input id="scanPaidByFriendInput" type="text" list="scanDebtPeopleList" placeholder="Contoh: Budi" class="w-full px-2.5 py-1.5 rounded-lg border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 font-semibold" />
+                  <p class="text-[10px] leading-snug text-rose-800/90 dark:text-rose-200/85"><strong>Analogi:</strong> Seperti teman membayar kasir dulu — jajanmu tetap tercatat sebagai pengeluaran bulan ini, utang ke teman otomatis dicatat, dan saldo dompetmu hari ini tetap utuh sampai kamu menggantinya nanti.</p>
+                </div>
+              </div>
+
               <!-- Panel Pembagi Biaya Admin / Pajak (muncul saat Admin/Pajak > 0) -->
               <div id="scanAdminSplitPanel" class="hidden rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-2.5 space-y-2 text-[11px]">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1846,11 +1859,12 @@
           </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">7. Scan Nota, Bagi Admin/Pajak &amp; Piutang Talangan</summary>
-          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">7. Scan Nota, Bagi Admin/Pajak &amp; Patungan</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1.5">
             <li>Tekan <strong>Scan Nota</strong> lalu foto struk langsung atau pilih gambar. Bawaannya diproses lokal di perangkat; centang <strong>Gunakan AI Vision (Opt-in)</strong> hanya jika ingin memakai Gemini Flash.</li>
-            <li>Untuk struk ramai/patungan, nyalakan <strong>Pisahkan Item per Kategori</strong>. Jika ada <strong>Biaya Admin / Pajak</strong>, pilih <em>Proporsional Harga</em> atau <em>Bagi Rata</em> lalu tekan <strong>Bagikan ke Item</strong> (item terakhir menyerap sisa pembulatan, dan ikon gembok mengunci porsi item).</li>
-            <li>Centang <strong>Talangi (Piutang)</strong> pada item milik teman lalu isi namanya — saat disimpan, item otomatis masuk ke menu <strong>Utang &amp; Piutang</strong> (jatuh tempo +7 hari) dan memotong saldo dompet pembayar.</li>
+            <li>Nyalakan <strong>Pisahkan Item per Kategori</strong>. Jika ada <strong>Biaya Admin / Pajak</strong>, pilih <em>Proporsional Harga</em> atau <em>Bagi Rata</em> lalu tekan <strong>Bagikan ke Item</strong> (item terakhir menyerap sisa pembulatan, dan ikon gembok mengunci porsi item).</li>
+            <li><strong>Menalangi Teman (Piutang):</strong> Pilih <em>Bayar Sendiri</em> lalu centang <strong>Talangi (Piutang)</strong> pada item milik teman. <em>Analogi:</em> Uangmu keluar dulu di kasir → saldo dompetmu berkurang sekarang, dan tagihan teman masuk ke daftar <strong>Piutang</strong> (jatuh tempo +7 hari).</li>
+            <li><strong>Ditalangi Teman (Utang):</strong> Pilih <strong>Dibayari Teman (Utang)</strong>, isi nama teman pembayar, lalu sisakan item pesananmu saja. <em>Analogi:</em> Temanmu yang bayar kasir dulu → saldo dompetmu hari ini tidak berkurang, jajanmu tetap dihitung sebagai <strong>Pengeluaran</strong>, dan kewajiban bayar ke teman masuk ke daftar <strong>Utang</strong> (jatuh tempo +7 hari).</li>
             <li>Tekan <strong>Salin Rincian</strong> untuk menyalin rekap patungan rapi yang siap dikirim ke WhatsApp.</li>
           </ol>
         </details>
@@ -1931,12 +1945,12 @@
 
         <details open class="group rounded-2xl border-2 border-bca-500 bg-bca-50/60 dark:bg-slate-800/70 p-3 text-xs transition">
           <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
-            <div class="flex items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.2.4</span><span class="font-bold text-bca-900 dark:text-white leading-snug">Pembagi Admin/Pajak, Piutang Talangan &amp; Panduan Inti</span><span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500 text-white shrink-0">Terbaru</span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.2.4</span><span class="font-bold text-bca-900 dark:text-white leading-snug">Pembagi Admin/Pajak, Piutang &amp; Utang Patungan, serta Panduan Inti Terbaru</span><span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500 text-white shrink-0">Terbaru</span></div>
             <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
             <li><strong>Pembagi Biaya Admin / Pajak (Scan Nota):</strong> Pilihan <em>Proporsional Harga</em> &amp; <em>Bagi Rata</em>, tombol <em>Bagikan ke Item</em>, sisa pembulatan otomatis masuk ke item terakhir yang tidak dikunci, serta tombol kunci porsi per item.</li>
-            <li><strong>Piutang Talangan Otomatis:</strong> Kotak centang <em>Talangi (Piutang)</em> per item dengan input nama teman + autocomplete dari daftar Utang/Piutang yang otomatis masuk ke modul Utang &amp; Piutang (jatuh tempo +7 hari) dan memotong saldo dompet.</li>
+            <li><strong>Piutang Talangan &amp; Dibayari Teman (Utang):</strong> Mendukung dua sisi patungan di Scan Nota — <em>Bayar Sendiri</em> + centang <em>Talangi (Piutang)</em> untuk memotong saldo &amp; mencatat piutang, atau <em>Dibayari Teman (Utang)</em> yang mencatat pengeluaran + utang otomatis dengan efek bersih saldo hari ini <strong>Rp 0</strong> (lengkap dengan analogi di modal &amp; Panduan #7).</li>
             <li><strong>Salin Rincian Patungan (Split Bill):</strong> Tombol satu klik untuk menyalin rekap rapi siap tempel ke WhatsApp.</li>
             <li><strong>Perapian Panduan &amp; FAQ:</strong> Merampingkan panduan ke 15 menu inti (menghapus topik non-inti) dengan bahasa sederhana.</li>
           </ul>
@@ -5182,6 +5196,28 @@
 
       let scanSplitItems = [];
       let scanHasDistributedAdmin = false;
+      let scanPayerMode = 'self'; // 'self' | 'friend'
+
+      function setScanPayerMode(mode) {
+        scanPayerMode = mode === 'friend' ? 'friend' : 'self';
+        const isFriend = scanPayerMode === 'friend';
+        const btnSelf = document.getElementById('btnScanPayerSelf');
+        const btnFriend = document.getElementById('btnScanPayerFriend');
+        const wrap = document.getElementById('scanPaidByFriendWrap');
+        if (btnSelf) btnSelf.className = !isFriend
+          ? 'py-1.5 px-2 rounded-lg bg-bca-600 text-white shadow-sm transition'
+          : 'py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-bca-700 transition';
+        if (btnFriend) btnFriend.className = isFriend
+          ? 'py-1.5 px-2 rounded-lg bg-rose-600 text-white shadow-sm transition'
+          : 'py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-rose-700 transition';
+        if (wrap) wrap.classList.toggle('hidden', !isFriend);
+        if (document.getElementById('scanSplitToggle')?.checked) {
+          document.getElementById('btnApplyScan').textContent = isFriend
+            ? 'Simpan Pengeluaran & Catat Utang ke Teman'
+            : 'Simpan Item Terpisah (Pribadi & Piutang)';
+        }
+        renderScanSplitItems();
+      }
 
       function refreshScanDebtPeopleDatalist() {
         const dl = document.getElementById('scanDebtPeopleList');
@@ -5261,6 +5297,9 @@
         const splitToggle = document.getElementById('scanSplitToggle');
         const itemsWrap = document.getElementById('scanItemsWrap');
         scanHasDistributedAdmin = false;
+        const pfInp = document.getElementById('scanPaidByFriendInput');
+        if (pfInp) pfInp.value = '';
+        setScanPayerMode('self');
         if (splitToggle) splitToggle.checked = false;
         if (itemsWrap) itemsWrap.classList.add('hidden');
         document.getElementById('btnApplyScan').textContent = 'Masukkan ke Form Catat Transaksi';
@@ -5325,7 +5364,7 @@
                 <div class="grid grid-cols-12 gap-1.5 items-center">
                   <input data-si-idx="${i}" data-si-field="name" type="text" value="${escapeHtml(it.name)}" placeholder="Nama item" class="col-span-4 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
                   <input data-si-idx="${i}" data-si-field="amount" type="text" inputmode="decimal" data-money="true" value="${baseAmt ? formatMoneyDots(baseAmt) : ''}" placeholder="Harga" class="col-span-3 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold tabular-nums" />
-                  ${it.isTalangi
+                  ${(scanPayerMode !== 'friend' && it.isTalangi)
                     ? `<input data-si-idx="${i}" data-si-field="friendName" type="text" list="scanDebtPeopleList" value="${escapeHtml(it.friendName || '')}" placeholder="Nama teman..." class="col-span-4 px-2 py-1 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 font-semibold" />`
                     : `<select data-si-idx="${i}" data-si-field="category" class="col-span-4 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">${cats.map(c => `<option value="${escapeHtml(c)}" ${c === it.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select>`
                   }
@@ -5333,10 +5372,13 @@
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
                   <div class="flex items-center gap-2">
-                    <label class="inline-flex items-center gap-1 cursor-pointer select-none font-semibold ${it.isTalangi ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}">
-                      <input type="checkbox" data-si-talangi="${i}" ${it.isTalangi ? 'checked' : ''} class="w-3.5 h-3.5 accent-emerald-600 rounded" />
-                      <span>Talangi (Piutang)</span>
-                    </label>
+                    ${scanPayerMode === 'friend'
+                      ? `<span class="text-[10px] font-semibold text-rose-700 dark:text-rose-300">Pesanan saya (Utang)</span>`
+                      : `<label class="inline-flex items-center gap-1 cursor-pointer select-none font-semibold ${it.isTalangi ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}">
+                          <input type="checkbox" data-si-talangi="${i}" ${it.isTalangi ? 'checked' : ''} class="w-3.5 h-3.5 accent-emerald-600 rounded" />
+                          <span>Talangi (Piutang)</span>
+                        </label>`
+                    }
                     ${totalAdminTarget > 0 || shareAmt > 0 ? `
                       <button type="button" data-si-lock="${i}" title="${it.locked ? 'Porsi admin dikunci (klik untuk buka)' : 'Kunci porsi admin item ini'}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-bold transition ${lockCls}">
                         <i data-lucide="${it.locked ? 'lock' : 'unlock'}" class="w-3 h-3"></i>
@@ -5414,6 +5456,8 @@
         }
       });
 
+      document.getElementById('btnScanPayerSelf')?.addEventListener('click', () => setScanPayerMode('self'));
+      document.getElementById('btnScanPayerFriend')?.addEventListener('click', () => setScanPayerMode('friend'));
       document.getElementById('btnScanDistributeAdmin')?.addEventListener('click', () => {
         const method = document.getElementById('scanAdminSplitMethod')?.value || 'proportional';
         distributeAdminFeeToItems(method, true);
@@ -5436,7 +5480,11 @@
         const valid = scanSplitItems.filter(it => (Number(it.amount) || 0) > 0);
         if (!valid.length) { showToast('Belum ada item dengan nominal valid untuk disalin.', 'info'); return; }
         const scanDate = document.getElementById('scanResDate').value || todayISO();
-        const lines = ['*Rincian Patungan — DompetKu*', `Tanggal: ${formatDateID(scanDate)}`, ''];
+        const isFriendPaid = scanPayerMode === 'friend';
+        const payerName = (document.getElementById('scanPaidByFriendInput')?.value || '').trim() || 'Teman';
+        const lines = ['*Rincian Patungan — DompetKu*', `Tanggal: ${formatDateID(scanDate)}`];
+        if (isFriendPaid) lines.push(`Struk ditalangi oleh: *${payerName}*`);
+        lines.push('');
         const byPerson = {};
         let sumBase = 0, sumAdmin = 0;
 
@@ -5445,20 +5493,27 @@
           const share = Number(it.adminShare) || 0;
           const sub = Math.round((base + share) * 100) / 100;
           sumBase += base; sumAdmin += share;
-          const who = it.isTalangi ? (String(it.friendName || '').trim() || 'Teman') : 'Saya';
+          const who = (!isFriendPaid && it.isTalangi) ? (String(it.friendName || '').trim() || 'Teman') : 'Saya';
           byPerson[who] = Math.round(((byPerson[who] || 0) + sub) * 100) / 100;
-          const tag = it.isTalangi ? ` (${who} - Piutang)` : ' (Saya)';
+          const tag = (!isFriendPaid && it.isTalangi) ? ` (${who} - Piutang)` : ' (Saya)';
           const feeTxt = share > 0 ? ` + Pajak/Admin ${formatIDR(share)}` : '';
           lines.push(`• ${it.name || 'Item'}${tag}: ${formatIDR(base)}${feeTxt} = *${formatIDR(sub)}*`);
         });
 
-        lines.push('', '*Ringkasan per Orang:*');
-        Object.entries(byPerson).forEach(([p, total]) => {
-          lines.push(`- ${p}: *${formatIDR(total)}*`);
-        });
-        lines.push('', `Subtotal Item: ${formatIDR(sumBase)}`);
-        if (sumAdmin > 0) lines.push(`Admin / Pajak: ${formatIDR(sumAdmin)}`);
-        lines.push(`*Total Struk: ${formatIDR(Math.round((sumBase + sumAdmin) * 100) / 100)}*`);
+        const grandTotal = Math.round((sumBase + sumAdmin) * 100) / 100;
+        if (isFriendPaid) {
+          lines.push('', `Subtotal Item: ${formatIDR(sumBase)}`);
+          if (sumAdmin > 0) lines.push(`Admin / Pajak: ${formatIDR(sumAdmin)}`);
+          lines.push(`*Total yang harus ditransfer ke ${payerName}: ${formatIDR(grandTotal)}*`);
+        } else {
+          lines.push('', '*Ringkasan per Orang:*');
+          Object.entries(byPerson).forEach(([p, total]) => {
+            lines.push(`- ${p}: *${formatIDR(total)}*`);
+          });
+          lines.push('', `Subtotal Item: ${formatIDR(sumBase)}`);
+          if (sumAdmin > 0) lines.push(`Admin / Pajak: ${formatIDR(sumAdmin)}`);
+          lines.push(`*Total Struk: ${formatIDR(grandTotal)}*`);
+        }
 
         const text = lines.join('\n');
         try {
@@ -5551,6 +5606,72 @@
           const duePlus7 = new Date(date + 'T00:00:00');
           duePlus7.setDate(duePlus7.getDate() + 7);
           const defaultDue = `${duePlus7.getFullYear()}-${String(duePlus7.getMonth() + 1).padStart(2, '0')}-${String(duePlus7.getDate()).padStart(2, '0')}`;
+
+          if (scanPayerMode === 'friend') {
+            const payerName = (document.getElementById('scanPaidByFriendInput')?.value || '').trim();
+            if (!payerName) {
+              showToast('Isi nama teman yang membayar nota terlebih dahulu.', 'error');
+              document.getElementById('scanPaidByFriendInput')?.focus();
+              return;
+            }
+            let myTotal = 0;
+            const itemNames = [];
+            validItems.forEach((it, idx) => {
+              const baseAmt = Number(it.amount) || 0;
+              const shareAmt = (Number(it.adminShare) || 0) + (idx === 0 ? fallbackAdminOnFirst : 0);
+              const subtotal = Math.round((baseAmt + shareAmt) * 100) / 100;
+              const itemName = (it.name || 'Item Scan Nota').trim();
+              const breakdownNote = shareAmt > 0 ? ` (${formatIDR(baseAmt)} + Admin/Pajak ${formatIDR(shareAmt)})` : '';
+              myTotal = Math.round((myTotal + subtotal) * 100) / 100;
+              itemNames.push(itemName);
+              state.transactions.push({
+                id: uid('tx'),
+                type: 'expense',
+                amount: subtotal,
+                adminFee: 0,
+                category: it.category,
+                walletId,
+                date,
+                note: `${itemName}${breakdownNote} [Dibayari ${payerName}]`,
+                source: 'scan',
+                updatedAt: new Date().toISOString()
+              });
+            });
+            // Catat Utang otomatis + transaksi origin 'income' kategori Utang agar efek bersih ke saldo dompet hari ini = Rp 0
+            const newDebtId = uid('d');
+            const summaryItems = itemNames.slice(0, 3).join(', ') + (itemNames.length > 3 ? ` +${itemNames.length - 3} item` : '');
+            state.debts.push({
+              id: newDebtId,
+              kind: 'utang',
+              personName: payerName,
+              amount: myTotal,
+              paidAmount: 0,
+              initialPaidAmount: 0,
+              walletId,
+              dueDate: defaultDue,
+              note: `Ditalangi Scan Nota: ${summaryItems}`,
+              tenor: 0,
+              interestPct: 0,
+              interestType: 'monthly'
+            });
+            state.transactions.push({
+              id: uid('tx'),
+              type: 'income',
+              amount: myTotal,
+              adminFee: 0,
+              category: 'Utang',
+              walletId,
+              date,
+              debtId: newDebtId,
+              debtRole: 'origin',
+              note: `Berutang dari ${payerName} - Ditalangi Scan Nota (${summaryItems})`,
+              source: 'scan',
+              updatedAt: new Date().toISOString()
+            });
+            saveState(); closeModal('modalScan'); resetScanModal(); renderAll();
+            showToast(`${validItems.length} pengeluaran & utang ke ${payerName} (${formatIDR(myTotal)}) tersimpan! Saldo hari ini tetap utuh.`);
+            return;
+          }
 
           let personalCount = 0;
           let piutangCount = 0;
