@@ -1,26 +1,25 @@
 {
-  "id": "/",
   "name": "DompetKu — Pengatur Keuangan Pribadi",
   "short_name": "DompetKu",
-  "description": "Aplikasi pencatat keuangan pribadi dengan sinkronisasi Google Drive dan mode offline.",
-  "start_url": "/",
-  "scope": "/",
+  "description": "Aplikasi pencatat keuangan pribadi Local-First dengan sinkronisasi Google Drive pribadi.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#00356b",
-  "theme_color": "#004e98",
+  "orientation": "any",
+  "background_color": "#0B132B",
+  "theme_color": "#00529C",
   "icons": [
     {
-      "src": "https://myfl.dompetkuu.workers.dev/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "https://myfl.dompetkuu.workers.dev/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
