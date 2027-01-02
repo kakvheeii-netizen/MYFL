@@ -1,6 +1,6 @@
 {
-  "activeTheme": "natal",
-  "note": "Ubah activeTheme ke salah satu pilihan: default, ramadan, imlek, natal, kemerdekaan. Tema hanya menghias warna aksen & ornamen SVG tipis di header tanpa mengubah tata letak myBCA.",
+  "activeTheme": "tahunbaru",
+  "note": "Ganti nilai activeTheme: auto, default, ramadan, idulfitri, imlek, natal, tahunbaru, kemerdekaan, valentine, batik.",
   "themes": {
     "default": {
       "label": "BCA Klasik",
@@ -21,6 +21,21 @@
     "kemerdekaan": {
       "label": "Hari Kemerdekaan RI",
       "description": "Nuansa merah putih minimalis yang tenang."
+    },
+    "idulfitri": {
+      "label": "Idulfitri"
+    },
+    "tahunbaru": {
+      "label": "Tahun Baru"
+    },
+    "valentine": {
+      "label": "Hari Kasih Sayang"
+    },
+    "batik": {
+      "label": "Hari Batik"
+    },
+    "auto": {
+      "label": "Otomatis sesuai tanggal"
     }
   }
 }
