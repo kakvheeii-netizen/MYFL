@@ -1,4 +1,4 @@
-# DompetKu (v3.2.4)
+# DompetKu (v3.3.1)
 
 Aplikasi pencatat keuangan pribadi **100% Free-Tier**, **Local-First (`IndexedDB`)**, dan **BYOS Google Drive** (`appDataFolder` + `drive.file` untuk Dompet Bersama).
 
