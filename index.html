@@ -1222,6 +1222,7 @@
               </div>
 
               <datalist id="scanDebtPeopleList"></datalist>
+              <p class="text-[10px] leading-snug text-slate-600 dark:text-slate-300"><strong>Analogi satu struk:</strong> baksomu kamu bayar sendiri, es teman kamu talangi (dia berutang padamu), dan camilanmu dibayari teman (kamu berutang padanya). Pilih status tiap item, lalu kunci agar tidak ikut berubah oleh tombol pilihan di atas.</p>
               <div id="scanItemsList" class="space-y-2"></div>
 
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-slate-800">
@@ -1863,7 +1864,8 @@
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1.5">
             <li>Tekan <strong>Scan Nota</strong> lalu foto struk langsung atau pilih gambar. Bawaannya diproses lokal di perangkat; centang <strong>Gunakan AI Vision (Opt-in)</strong> hanya jika ingin memakai Gemini Flash.</li>
             <li>Nyalakan <strong>Pisahkan Item per Kategori</strong>. Jika ada <strong>Biaya Admin / Pajak</strong>, pilih <em>Proporsional Harga</em> atau <em>Bagi Rata</em> lalu tekan <strong>Bagikan ke Item</strong> (item terakhir menyerap sisa pembulatan, dan ikon gembok mengunci porsi item).</li>
-            <li><strong>Menalangi Teman (Piutang):</strong> Pilih <em>Bayar Sendiri</em> lalu centang <strong>Talangi (Piutang)</strong> pada item milik teman. <em>Analogi:</em> Uangmu keluar dulu di kasir → saldo dompetmu berkurang sekarang, dan tagihan teman masuk ke daftar <strong>Piutang</strong> (jatuh tempo +7 hari).</li>
+            <li><strong>Campur dalam satu nota:</strong> tiap item bisa <em>Bayar Sendiri</em>, <em>Talangi (Piutang)</em>, atau <em>Dibayari (Utang)</em>. Tekan <em>Kunci status</em> agar tombol pilihan di atas tidak mengubah item itu.</li>
+            <li><strong>Menalangi Teman (Piutang):</strong> Pilih status <strong>Talangi (Piutang)</strong> pada item milik teman. <em>Analogi:</em> Uangmu keluar dulu di kasir → saldo dompetmu berkurang sekarang, dan tagihan teman masuk ke daftar <strong>Piutang</strong> (jatuh tempo +7 hari).</li>
             <li><strong>Ditalangi Teman (Utang):</strong> Pilih <strong>Dibayari Teman (Utang)</strong>, isi nama teman pembayar, lalu sisakan item pesananmu saja. <em>Analogi:</em> Temanmu yang bayar kasir dulu → saldo dompetmu hari ini tidak berkurang, jajanmu tetap dihitung sebagai <strong>Pengeluaran</strong>, dan kewajiban bayar ke teman masuk ke daftar <strong>Utang</strong> (jatuh tempo +7 hari).</li>
             <li>Tekan <strong>Salin Rincian</strong> untuk menyalin rekap patungan rapi yang siap dikirim ke WhatsApp.</li>
           </ol>
@@ -1949,6 +1951,9 @@
             <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Satu Scan Nota kini bisa memuat <em>Bayar Sendiri</em>, <em>Piutang</em>, dan <em>Utang</em> per item, dengan tombol <em>Kunci status</em>.</li>
+            <li>Status item tidak lagi tersimpan tersembunyi saat berganti pilihan.</li>
+            <li>Menghapus utang dari Scan Nota ikut menghapus pengeluaran pasangannya (untuk nota yang disimpan mulai pembaruan ini).</li>
             <li><strong>Pembagi Biaya Admin / Pajak (Scan Nota):</strong> Pilihan <em>Proporsional Harga</em> &amp; <em>Bagi Rata</em>, tombol <em>Bagikan ke Item</em>, sisa pembulatan otomatis masuk ke item terakhir yang tidak dikunci, serta tombol kunci porsi per item.</li>
             <li><strong>Piutang Talangan &amp; Dibayari Teman (Utang):</strong> Mendukung dua sisi patungan di Scan Nota — <em>Bayar Sendiri</em> + centang <em>Talangi (Piutang)</em> untuk memotong saldo &amp; mencatat piutang, atau <em>Dibayari Teman (Utang)</em> yang mencatat pengeluaran + utang otomatis dengan efek bersih saldo hari ini <strong>Rp 0</strong> (lengkap dengan analogi di modal &amp; Panduan #7).</li>
             <li><strong>Salin Rincian Patungan (Split Bill):</strong> Tombol satu klik untuk menyalin rekap rapi siap tempel ke WhatsApp.</li>
@@ -5200,23 +5205,17 @@
 
       function setScanPayerMode(mode) {
         scanPayerMode = mode === 'friend' ? 'friend' : 'self';
-        const isFriend = scanPayerMode === 'friend';
-        const btnSelf = document.getElementById('btnScanPayerSelf');
-        const btnFriend = document.getElementById('btnScanPayerFriend');
-        const wrap = document.getElementById('scanPaidByFriendWrap');
-        if (btnSelf) btnSelf.className = !isFriend
-          ? 'py-1.5 px-2 rounded-lg bg-bca-600 text-white shadow-sm transition'
-          : 'py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-bca-700 transition';
-        if (btnFriend) btnFriend.className = isFriend
-          ? 'py-1.5 px-2 rounded-lg bg-rose-600 text-white shadow-sm transition'
-          : 'py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-rose-700 transition';
-        if (wrap) wrap.classList.toggle('hidden', !isFriend);
-        if (document.getElementById('scanSplitToggle')?.checked) {
-          document.getElementById('btnApplyScan').textContent = isFriend
-            ? 'Simpan Pengeluaran & Catat Utang ke Teman'
-            : 'Simpan Item Terpisah (Pribadi & Piutang)';
-        }
+        scanSplitItems.forEach(it => { if (!it.payerLocked) it.payer = scanPayerMode === 'friend' ? 'utang' : 'self'; });
         renderScanSplitItems();
+      }
+
+      function syncScanPayerUI() {
+        const all = (p) => scanSplitItems.length ? scanSplitItems.every(it => (it.payer || 'self') === p) : scanPayerMode === (p === 'utang' ? 'friend' : 'self');
+        const base = 'py-1.5 px-2 rounded-lg transition ', off = base + 'text-slate-600 dark:text-slate-300';
+        document.getElementById('btnScanPayerSelf').className = all('self') ? base + 'bg-bca-600 text-white shadow-sm' : off;
+        document.getElementById('btnScanPayerFriend').className = all('utang') ? base + 'bg-rose-600 text-white shadow-sm' : off;
+        document.getElementById('scanPaidByFriendWrap').classList.toggle('hidden', !(scanPayerMode === 'friend' || scanSplitItems.some(it => it.payer === 'utang')));
+        if (document.getElementById('scanSplitToggle')?.checked) document.getElementById('btnApplyScan').textContent = 'Simpan Rincian Item';
       }
 
       function refreshScanDebtPeopleDatalist() {
@@ -5311,7 +5310,7 @@
             category: avail.includes(it.category) ? it.category : (defaultCat || avail[0] || 'Lainnya'),
             adminShare: 0,
             locked: false,
-            isTalangi: false,
+            payer: 'self',
             friendName: ''
           })).filter(it => it.amount > 0);
         } else {
@@ -5328,7 +5327,7 @@
                   category: defaultCat || (getExpenseCats()[0] || 'Lainnya'),
                   adminShare: 0,
                   locked: false,
-                  isTalangi: false,
+                  payer: 'self',
                   friendName: ''
                 });
               }
@@ -5360,29 +5359,22 @@
               ? 'bg-amber-100 dark:bg-amber-900/60 border-amber-400 text-amber-800 dark:text-amber-200'
               : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-bca-600';
             return `
-              <div class="rounded-xl border ${it.isTalangi ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30'} p-2 space-y-1.5 text-[11px]">
+              <div class="rounded-xl border ${it.payer === 'piutang' ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30'} p-2 space-y-1.5 text-[11px]">
                 <div class="grid grid-cols-12 gap-1.5 items-center">
                   <input data-si-idx="${i}" data-si-field="name" type="text" value="${escapeHtml(it.name)}" placeholder="Nama item" class="col-span-4 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
                   <input data-si-idx="${i}" data-si-field="amount" type="text" inputmode="decimal" data-money="true" value="${baseAmt ? formatMoneyDots(baseAmt) : ''}" placeholder="Harga" class="col-span-3 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold tabular-nums" />
-                  ${(scanPayerMode !== 'friend' && it.isTalangi)
-                    ? `<input data-si-idx="${i}" data-si-field="friendName" type="text" list="scanDebtPeopleList" value="${escapeHtml(it.friendName || '')}" placeholder="Nama teman..." class="col-span-4 px-2 py-1 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 font-semibold" />`
-                    : `<select data-si-idx="${i}" data-si-field="category" class="col-span-4 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">${cats.map(c => `<option value="${escapeHtml(c)}" ${c === it.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select>`
-                  }
+                  <select data-si-idx="${i}" data-si-field="category" ${it.payer === 'piutang' ? 'disabled title="Dicatat sebagai Piutang"' : ''} class="col-span-4 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-50">${cats.map(c => `<option value="${escapeHtml(c)}" ${c === it.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select>
                   <button type="button" data-si-del="${i}" title="Hapus item" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-center">✕</button>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
                   <div class="flex items-center gap-2">
-                    ${scanPayerMode === 'friend'
-                      ? `<span class="text-[10px] font-semibold text-rose-700 dark:text-rose-300">Pesanan saya (Utang)</span>`
-                      : `<label class="inline-flex items-center gap-1 cursor-pointer select-none font-semibold ${it.isTalangi ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}">
-                          <input type="checkbox" data-si-talangi="${i}" ${it.isTalangi ? 'checked' : ''} class="w-3.5 h-3.5 accent-emerald-600 rounded" />
-                          <span>Talangi (Piutang)</span>
-                        </label>`
-                    }
+                    <select data-si-idx="${i}" data-si-field="payer" ${it.payerLocked ? 'disabled' : ''} aria-label="Status pembayaran item" class="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold disabled:opacity-60">${[['self','Bayar Sendiri'],['piutang','Talangi (Piutang)'],['utang','Dibayari (Utang)']].map(([v, l]) => `<option value="${v}" ${(it.payer || 'self') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+                    ${it.payer === 'piutang' || it.payer === 'utang' ? `<input data-si-idx="${i}" data-si-field="friendName" type="text" list="scanDebtPeopleList" ${it.payerLocked ? 'disabled' : ''} value="${escapeHtml(it.friendName || '')}" placeholder="${it.payer === 'utang' ? 'Dibayari siapa?' : 'Nama teman'}" class="w-28 px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-60" />` : ''}
+                    <button type="button" data-si-paylock="${i}" aria-pressed="${!!it.payerLocked}" class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${it.payerLocked ? 'bg-amber-100 dark:bg-amber-900/60 border-amber-400' : 'border-slate-300 dark:border-slate-700'}">${it.payerLocked ? '🔒 Status terkunci' : '🔓 Kunci status'}</button>
                     ${totalAdminTarget > 0 || shareAmt > 0 ? `
                       <button type="button" data-si-lock="${i}" title="${it.locked ? 'Porsi admin dikunci (klik untuk buka)' : 'Kunci porsi admin item ini'}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-bold transition ${lockCls}">
                         <i data-lucide="${it.locked ? 'lock' : 'unlock'}" class="w-3 h-3"></i>
-                        <span>${it.locked ? 'Dikunci' : 'Kunci'}</span>
+                        <span>${it.locked ? 'Admin dikunci' : 'Kunci admin'}</span>
                       </button>
                     ` : ''}
                   </div>
@@ -5427,6 +5419,7 @@
             }
           }
         }
+        syncScanPayerUI();
         syncAdminSplitPanelUI();
         if (window.lucide) lucide.createIcons();
       }
@@ -5434,7 +5427,7 @@
       document.getElementById('scanSplitToggle')?.addEventListener('change', e => {
         document.getElementById('scanItemsWrap').classList.toggle('hidden', !e.target.checked);
         document.getElementById('btnApplyScan').textContent = e.target.checked
-          ? 'Simpan Item Terpisah (Pribadi & Piutang)'
+          ? 'Simpan Rincian Item'
           : 'Masukkan ke Form Catat Transaksi';
         if (e.target.checked) {
           refreshScanDebtPeopleDatalist();
@@ -5447,7 +5440,7 @@
                 category: document.getElementById('scanResCategory').value,
                 adminShare: 0,
                 locked: false,
-                isTalangi: false,
+                payer: 'self',
                 friendName: ''
               });
             }
@@ -5470,7 +5463,7 @@
           category: document.getElementById('scanResCategory').value,
           adminShare: 0,
           locked: false,
-          isTalangi: false,
+          payer: 'self',
           friendName: ''
         });
         renderScanSplitItems();
@@ -5480,40 +5473,23 @@
         const valid = scanSplitItems.filter(it => (Number(it.amount) || 0) > 0);
         if (!valid.length) { showToast('Belum ada item dengan nominal valid untuk disalin.', 'info'); return; }
         const scanDate = document.getElementById('scanResDate').value || todayISO();
-        const isFriendPaid = scanPayerMode === 'friend';
         const payerName = (document.getElementById('scanPaidByFriendInput')?.value || '').trim() || 'Teman';
-        const lines = ['*Rincian Patungan — DompetKu*', `Tanggal: ${formatDateID(scanDate)}`];
-        if (isFriendPaid) lines.push(`Struk ditalangi oleh: *${payerName}*`);
-        lines.push('');
-        const byPerson = {};
-        let sumBase = 0, sumAdmin = 0;
-
+        const lines = ['*Rincian Patungan — DompetKu*', `Tanggal: ${formatDateID(scanDate)}`, ''];
+        const owesMe = {}, iOwe = {};
+        let total = 0;
         valid.forEach(it => {
-          const base = Number(it.amount) || 0;
-          const share = Number(it.adminShare) || 0;
-          const sub = Math.round((base + share) * 100) / 100;
-          sumBase += base; sumAdmin += share;
-          const who = (!isFriendPaid && it.isTalangi) ? (String(it.friendName || '').trim() || 'Teman') : 'Saya';
-          byPerson[who] = Math.round(((byPerson[who] || 0) + sub) * 100) / 100;
-          const tag = (!isFriendPaid && it.isTalangi) ? ` (${who} - Piutang)` : ' (Saya)';
-          const feeTxt = share > 0 ? ` + Pajak/Admin ${formatIDR(share)}` : '';
-          lines.push(`• ${it.name || 'Item'}${tag}: ${formatIDR(base)}${feeTxt} = *${formatIDR(sub)}*`);
+          const sub = Math.round(((Number(it.amount) || 0) + (Number(it.adminShare) || 0)) * 100) / 100;
+          total += sub;
+          const name = String(it.friendName || '').trim() || (it.payer === 'utang' ? payerName : 'Teman');
+          if (it.payer === 'piutang') owesMe[name] = (owesMe[name] || 0) + sub;
+          if (it.payer === 'utang') iOwe[name] = (iOwe[name] || 0) + sub;
+          const tag = it.payer === 'piutang' ? `ditalangi untuk ${name}` : it.payer === 'utang' ? `dibayari ${name}` : 'bayar sendiri';
+          lines.push(`• ${it.name || 'Item'} (${tag}): *${formatIDR(sub)}*`);
         });
-
-        const grandTotal = Math.round((sumBase + sumAdmin) * 100) / 100;
-        if (isFriendPaid) {
-          lines.push('', `Subtotal Item: ${formatIDR(sumBase)}`);
-          if (sumAdmin > 0) lines.push(`Admin / Pajak: ${formatIDR(sumAdmin)}`);
-          lines.push(`*Total yang harus ditransfer ke ${payerName}: ${formatIDR(grandTotal)}*`);
-        } else {
-          lines.push('', '*Ringkasan per Orang:*');
-          Object.entries(byPerson).forEach(([p, total]) => {
-            lines.push(`- ${p}: *${formatIDR(total)}*`);
-          });
-          lines.push('', `Subtotal Item: ${formatIDR(sumBase)}`);
-          if (sumAdmin > 0) lines.push(`Admin / Pajak: ${formatIDR(sumAdmin)}`);
-          lines.push(`*Total Struk: ${formatIDR(grandTotal)}*`);
-        }
+        lines.push('');
+        Object.entries(owesMe).forEach(([n, v]) => lines.push(`${n} perlu membayar saya: *${formatIDR(v)}*`));
+        Object.entries(iOwe).forEach(([n, v]) => lines.push(`Saya perlu membayar ${n}: *${formatIDR(v)}*`));
+        lines.push(`*Total Struk: ${formatIDR(total)}*`);
 
         const text = lines.join('\n');
         try {
@@ -5552,23 +5528,19 @@
       });
 
       document.getElementById('scanItemsList')?.addEventListener('change', e => {
-        const talangiIdx = e.target.dataset.siTalangi;
-        if (talangiIdx !== undefined) {
-          const idx = Number(talangiIdx);
-          if (scanSplitItems[idx]) {
-            scanSplitItems[idx].isTalangi = e.target.checked;
-            renderScanSplitItems();
-          }
-          return;
+        if (e.target.dataset.siField === 'payer') {
+          const it = scanSplitItems[Number(e.target.dataset.siIdx)];
+          if (it) { it.payer = e.target.value; renderScanSplitItems(); }
         }
-        const i = Number(e.target.dataset.siIdx);
-        const f = e.target.dataset.siField;
-        if (!scanSplitItems[i] || !f) return;
-        scanSplitItems[i][f] = f === 'amount' ? parseMoneyInput(e.target.value) : e.target.value;
-        if (f === 'amount') renderScanSplitItems();
       });
 
       document.getElementById('scanItemsList')?.addEventListener('click', e => {
+        const payLock = e.target.closest('[data-si-paylock]');
+        if (payLock) {
+          const it = scanSplitItems[Number(payLock.dataset.siPaylock)];
+          if (it) { it.payerLocked = !it.payerLocked; renderScanSplitItems(); }
+          return;
+        }
         const lockBtn = e.target.closest('[data-si-lock]');
         if (lockBtn) {
           const idx = Number(lockBtn.dataset.siLock);
@@ -5607,134 +5579,51 @@
           duePlus7.setDate(duePlus7.getDate() + 7);
           const defaultDue = `${duePlus7.getFullYear()}-${String(duePlus7.getMonth() + 1).padStart(2, '0')}-${String(duePlus7.getDate()).padStart(2, '0')}`;
 
-          if (scanPayerMode === 'friend') {
-            const payerName = (document.getElementById('scanPaidByFriendInput')?.value || '').trim();
-            if (!payerName) {
-              showToast('Isi nama teman yang membayar nota terlebih dahulu.', 'error');
-              document.getElementById('scanPaidByFriendInput')?.focus();
-              return;
-            }
-            let myTotal = 0;
-            const itemNames = [];
-            validItems.forEach((it, idx) => {
-              const baseAmt = Number(it.amount) || 0;
-              const shareAmt = (Number(it.adminShare) || 0) + (idx === 0 ? fallbackAdminOnFirst : 0);
-              const subtotal = Math.round((baseAmt + shareAmt) * 100) / 100;
-              const itemName = (it.name || 'Item Scan Nota').trim();
-              const breakdownNote = shareAmt > 0 ? ` (${formatIDR(baseAmt)} + Admin/Pajak ${formatIDR(shareAmt)})` : '';
-              myTotal = Math.round((myTotal + subtotal) * 100) / 100;
-              itemNames.push(itemName);
-              state.transactions.push({
-                id: uid('tx'),
-                type: 'expense',
-                amount: subtotal,
-                adminFee: 0,
-                category: it.category,
-                walletId,
-                date,
-                note: `${itemName}${breakdownNote} [Dibayari ${payerName}]`,
-                source: 'scan',
-                updatedAt: new Date().toISOString()
-              });
-            });
-            // Catat Utang otomatis + transaksi origin 'income' kategori Utang agar efek bersih ke saldo dompet hari ini = Rp 0
-            const newDebtId = uid('d');
-            const summaryItems = itemNames.slice(0, 3).join(', ') + (itemNames.length > 3 ? ` +${itemNames.length - 3} item` : '');
-            state.debts.push({
-              id: newDebtId,
-              kind: 'utang',
-              personName: payerName,
-              amount: myTotal,
-              paidAmount: 0,
-              initialPaidAmount: 0,
-              walletId,
-              dueDate: defaultDue,
-              note: `Ditalangi Scan Nota: ${summaryItems}`,
-              tenor: 0,
-              interestPct: 0,
-              interestType: 'monthly'
-            });
-            state.transactions.push({
-              id: uid('tx'),
-              type: 'income',
-              amount: myTotal,
-              adminFee: 0,
-              category: 'Utang',
-              walletId,
-              date,
-              debtId: newDebtId,
-              debtRole: 'origin',
-              note: `Berutang dari ${payerName} - Ditalangi Scan Nota (${summaryItems})`,
-              source: 'scan',
-              updatedAt: new Date().toISOString()
-            });
-            saveState(); closeModal('modalScan'); resetScanModal(); renderAll();
-            showToast(`${validItems.length} pengeluaran & utang ke ${payerName} (${formatIDR(myTotal)}) tersimpan! Saldo hari ini tetap utuh.`);
-            return;
-          }
+          const globalName = (document.getElementById('scanPaidByFriendInput')?.value || '').trim();
+          const nameOf = (it) => String(it.friendName || '').trim() || (it.payer === 'utang' ? globalName : 'Teman');
+          if (type === 'income' && validItems.some(it => it.payer === 'piutang' || it.payer === 'utang')) { showToast('Utang/Piutang hanya untuk nota Pengeluaran.', 'error'); return; }
+          if (validItems.some(it => it.payer === 'utang' && !nameOf(it))) { showToast('Isi nama teman yang membayari item.', 'error'); return; }
 
-          let personalCount = 0;
-          let piutangCount = 0;
+          let personalCount = 0, piutangCount = 0;
+          const owed = new Map();
+          const addDebt = (kind, personName, amount, note) => {
+            const id = uid('d');
+            state.debts.push({ id, kind, personName, amount, paidAmount: 0, initialPaidAmount: 0, walletId, dueDate: defaultDue, note, tenor: 0, interestPct: 0, interestType: 'monthly' });
+            return id;
+          };
+          const addTx = (data) => state.transactions.push({ id: uid('tx'), adminFee: 0, walletId, date, source: 'scan', updatedAt: new Date().toISOString(), ...data });
 
           validItems.forEach((it, idx) => {
             const baseAmt = Number(it.amount) || 0;
             const shareAmt = (Number(it.adminShare) || 0) + (idx === 0 ? fallbackAdminOnFirst : 0);
             const subtotal = Math.round((baseAmt + shareAmt) * 100) / 100;
             const itemName = (it.name || 'Item Scan Nota').trim();
-            const breakdownNote = shareAmt > 0 ? ` (${formatIDR(baseAmt)} + Admin/Pajak ${formatIDR(shareAmt)})` : '';
-
-            if (it.isTalangi) {
-              const friendName = (String(it.friendName || '').trim()) || 'Teman';
-              const newDebtId = uid('d');
-              state.debts.push({
-                id: newDebtId,
-                kind: 'piutang',
-                personName: friendName,
-                amount: subtotal,
-                paidAmount: 0,
-                initialPaidAmount: 0,
-                walletId,
-                dueDate: defaultDue,
-                note: `Talangan Scan Nota: ${itemName}${breakdownNote}`,
-                tenor: 0,
-                interestPct: 0,
-                interestType: 'monthly'
-              });
-              state.transactions.push({
-                id: uid('tx'),
-                type: 'expense',
-                amount: subtotal,
-                adminFee: 0,
-                category: 'Piutang',
-                walletId,
-                date,
-                debtId: newDebtId,
-                debtRole: 'origin',
-                note: `Meminjamkan ke ${friendName} - ${itemName}${breakdownNote}`,
-                source: 'scan',
-                updatedAt: new Date().toISOString()
-              });
+            const detail = itemName + (shareAmt > 0 ? ` (${formatIDR(baseAmt)} + Admin/Pajak ${formatIDR(shareAmt)})` : '');
+            if (it.payer === 'piutang') {
+              const debtId = addDebt('piutang', nameOf(it), subtotal, `Talangan Scan Nota: ${detail}`);
+              addTx({ type: 'expense', amount: subtotal, category: 'Piutang', debtId, debtRole: 'origin', note: `Meminjamkan ke ${nameOf(it)} - ${detail}` });
               piutangCount++;
+            } else if (it.payer === 'utang') {
+              const key = nameOf(it).toLowerCase();
+              if (!owed.has(key)) owed.set(key, { name: nameOf(it), items: [] });
+              owed.get(key).items.push({ itemName, detail, subtotal, category: it.category });
             } else {
-              state.transactions.push({
-                id: uid('tx'),
-                type,
-                amount: subtotal,
-                adminFee: 0,
-                category: it.category,
-                walletId,
-                date,
-                note: `${itemName}${breakdownNote}`,
-                source: 'scan',
-                updatedAt: new Date().toISOString()
-              });
+              addTx({ type, amount: subtotal, category: it.category, note: detail });
               personalCount++;
             }
+          });
+          owed.forEach(({ name, items }) => {
+            const total = Math.round(items.reduce((a, b) => a + b.subtotal, 0) * 100) / 100;
+            const summary = items.map(x => x.itemName).slice(0, 3).join(', ') + (items.length > 3 ? ` +${items.length - 3} item` : '');
+            const debtId = addDebt('utang', name, total, `Ditalangi Scan Nota: ${summary}`);
+            items.forEach(x => addTx({ type: 'expense', amount: x.subtotal, category: x.category, linkedDebtId: debtId, note: `${x.detail} [Dibayari ${name}]` }));
+            addTx({ type: 'income', amount: total, category: 'Utang', debtId, debtRole: 'origin', note: `Berutang dari ${name} - Ditalangi Scan Nota (${summary})` });
           });
 
           saveState(); closeModal('modalScan'); resetScanModal(); renderAll();
           const msgParts = [];
           if (personalCount > 0) msgParts.push(`${personalCount} transaksi pribadi`);
+          if (owed.size > 0) msgParts.push(`utang ke ${owed.size} teman (saldo untuk item itu tetap)`);
           if (piutangCount > 0) msgParts.push(`${piutangCount} piutang talangan`);
           showToast(`Berhasil menyimpan ${msgParts.join(' & ')}!`);
           return;
@@ -5949,7 +5838,7 @@
         if (delBtn) {
           const id = delBtn.dataset.delTx;
           const target = state.transactions.find(t => t.id === id);
-          if (target && target.debtId) {
+          if (target && (target.debtId || (target.linkedDebtId && state.debts.some(d => d.id === target.linkedDebtId)))) {
             activeTab = 'debts';
             renderAll();
             showToast('Hapus utang/piutang hanya bisa lewat menu Utang Piutang agar saldo tetap sinkron.', 'info');
@@ -6306,13 +6195,13 @@
         const delBtn = e.target.closest('[data-del-debt]');
         if (delBtn) {
           const id = delBtn.dataset.delDebt;
-          const linkedCount = state.transactions.filter(t => t.debtId === id).length;
+          const linkedCount = state.transactions.filter(t => t.debtId === id || t.linkedDebtId === id).length;
           openConfirm(
             'Hapus Utang / Piutang?',
             `Catatan ini beserta ${linkedCount} transaksi histori terkait akan dihapus serentak agar saldo dompet tetap sinkron.`,
             () => {
               state.debts = state.debts.filter(d => d.id !== id);
-              state.transactions = state.transactions.filter(t => t.debtId !== id);
+              state.transactions = state.transactions.filter(t => t.debtId !== id && t.linkedDebtId !== id);
               saveState(); renderAll(); showToast('Utang/piutang & histori terkait dihapus.');
             }
           );
