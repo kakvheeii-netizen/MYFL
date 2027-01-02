@@ -1192,11 +1192,36 @@
               </div>
               <input id="scanSplitToggle" type="checkbox" class="w-4 h-4 accent-bca-600 rounded" />
             </label>
-            <div id="scanItemsWrap" class="hidden space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div id="scanItemsWrap" class="hidden space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <!-- Panel Pembagi Biaya Admin / Pajak (muncul saat Admin/Pajak > 0) -->
+              <div id="scanAdminSplitPanel" class="hidden rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-2.5 space-y-2 text-[11px]">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold text-amber-900 dark:text-amber-200">Bagi Biaya Admin / Pajak</span>
+                  <span id="scanAdminRemainBadge" class="text-[10px] font-bold tabular-nums text-amber-800 dark:text-amber-300"></span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select id="scanAdminSplitMethod" aria-label="Metode pembagian admin dan pajak" class="flex-1 min-w-[130px] px-2 py-1.5 rounded-lg border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 font-semibold text-slate-700 dark:text-slate-200">
+                    <option value="proportional">Proporsional Harga</option>
+                    <option value="equal">Bagi Rata</option>
+                  </select>
+                  <button id="btnScanDistributeAdmin" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold shrink-0 transition">Bagikan ke Item</button>
+                </div>
+              </div>
+
+              <datalist id="scanDebtPeopleList"></datalist>
               <div id="scanItemsList" class="space-y-2"></div>
-              <div class="flex items-center justify-between gap-2 pt-1">
-                <button id="btnScanAddItem" type="button" class="px-2.5 py-1.5 rounded-lg border border-blue-200 dark:border-slate-700 text-[11px] font-bold text-bca-700 dark:text-sky-300 hover:bg-bca-50 dark:hover:bg-slate-800">+ Tambah Item</button>
-                <span id="scanSplitTotalLabel" class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">Total: Rp 0</span>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-1.5">
+                  <button id="btnScanAddItem" type="button" class="px-2.5 py-1.5 rounded-lg border border-blue-200 dark:border-slate-700 text-[11px] font-bold text-bca-700 dark:text-sky-300 hover:bg-bca-50 dark:hover:bg-slate-800">+ Tambah Item</button>
+                  <button id="btnScanCopySplit" type="button" title="Salin rincian patungan untuk WhatsApp" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 inline-flex items-center gap-1 transition">
+                    <i data-lucide="copy" class="w-3 h-3"></i> Salin Rincian
+                  </button>
+                </div>
+                <div class="text-right">
+                  <span id="scanSplitTotalLabel" class="block text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">Total: Rp 0</span>
+                  <span id="scanSplitDiffWarn" class="hidden block text-[10px] font-bold text-rose-600 dark:text-rose-400 tabular-nums"></span>
+                </div>
               </div>
             </div>
           </div>
@@ -1748,7 +1773,7 @@
             </div>
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">Catatan Pembaruan</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.2.3</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.2.4</span>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
@@ -1774,146 +1799,120 @@
       <!-- DEDICATED PANDUAN / FAQ SUB-VIEW (v3.1.0 — Ramah Orang Awam) -->
       <div id="settingsFaqView" class="hidden p-5 space-y-2.5 overflow-y-auto scrollbar-thin flex-1">
         <details open class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">1. Mulai Pakai DompetKu dari Nol</summary>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">1. Ringkasan &amp; Bilah Status Sinkronisasi</summary>
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Pilih <strong>Masuk dengan Google</strong> agar catatan tersimpan otomatis di Google Drive pribadi Anda, atau langsung pakai tanpa login untuk menyimpan di HP/PC ini saja.</li>
-            <li>Buka menu <strong>Dompet</strong> lalu tambahkan rekening bank, dompet digital, atau uang tunai beserta saldo awal Anda.</li>
-            <li>Mulai catat lewat tombol <strong>Catat Transaksi</strong>, <strong>Scan Nota</strong>, <strong>Tempel Catatan</strong>, atau <strong>Impor Mutasi Bank</strong>.</li>
+            <li>Menu <strong>Ringkasan</strong> menampilkan total saldo seluruh dompet, pemasukan, pengeluaran, arus kas bersih, ringkasan utang/piutang, serta akumulasi biaya admin &amp; pajak.</li>
+            <li>Tekan <strong>Rincian Rekening</strong> untuk melihat saldo tiap dompet atau tekan <strong>Pindah Dana</strong> untuk memindahkan saldo antar rekening.</li>
+            <li>Bilah tipis di bawah header menampilkan status penyimpanan ke Google Drive dan tombol <strong>Sinkron sekarang</strong> bila Anda ingin menyamakan data antar perangkat secara langsung.</li>
           </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">2. Aman Saat Pindah HP/PC &amp; Saat Keluar Akun</summary>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">2. Transaksi &amp; Filter Riwayat</summary>
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Jika Anda masuk dengan akun Google yang sama di HP dan PC, catatan akan disamakan otomatis dan menunggu data awal selesai dimuat agar tidak menimpa saldo menjadi Rp 0.</li>
-            <li>Saat menekan <strong>Keluar Akun Google</strong>, Anda bebas memilih masuk lagi nanti atau lanjut mencatat secara offline di perangkat.</li>
-            <li>Jika suatu saat catatan di perangkat dan di Google Drive berbeda, aplikasi akan menampilkan pilihan <strong>Gabungkan</strong> atau <strong>Pakai Salah Satu</strong> supaya tidak ada data yang hilang.</li>
+            <li>Tekan tombol <strong>Catat Transaksi</strong> untuk mencatat Pemasukan atau Pengeluaran baru lengkap dengan kolom <strong>Biaya Admin / Pajak</strong>.</li>
+            <li>Gunakan pencarian, filter jenis/kategori/dompet, atau pilih tampilan <strong>Per Bulan</strong> maupun <strong>Rentang Tanggal</strong> (maks. 1 tahun).</li>
+            <li>Setiap transaksi memiliki lencana kecil asal pencatatan (<em>Manual, Scan Nota, Smart Paste, Mutasi,</em> atau <em>Langganan</em>).</li>
           </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">3. Tempel Catatan Cepat (Smart Paste)</summary>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">3. Dompet &amp; Rekening</summary>
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Klik tombol <strong>Tempel</strong> di dalam jendela <strong>Catat Transaksi</strong>, atau buka <strong>Menu Lainnya → Smart Paste</strong>.</li>
-            <li>Ketik atau tempel banyak catatan bebas sekaligus, misalnya: <em>"kopi 18rb gopay kemarin"</em>, <em>"tf bca ke dana 100rb admin 2500"</em>, atau <em>"langganan netflix 54rb/bln bca"</em>.</li>
-            <li>Klik <strong>Ekstrak Cepat</strong>. Jika ada baris berwarna kuning, lengkapi nominal atau tanggalnya lalu tekan <strong>Simpan Semua</strong>.</li>
+            <li>Buka menu <strong>Dompet</strong> lalu tekan <strong>Tambah Dompet</strong> untuk membuat rekening bank, dompet digital, uang tunai, atau investasi beserta saldo awalnya.</li>
+            <li>Gunakan tombol <strong>Pindah Dana</strong> untuk memindahkan uang antar dompet tanpa memengaruhi angka pemasukan maupun pengeluaran bulanan.</li>
           </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">4. Impor Mutasi Bank / Dompet Digital</summary>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">4. Utang &amp; Piutang (Cicilan &amp; Riwayat)</summary>
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Buka <strong>Menu Lainnya → Impor e-Statement</strong>.</li>
-            <li>Pilih rekening tujuan dan masukkan file mutasi (Excel atau CSV) dari aplikasi bank Anda.</li>
-            <li>Periksa daftar yang muncul. Transaksi yang mirip akan otomatis ditandai agar tidak tercatat ganda, namun Anda tetap bisa mencentang ulang jika memang dua transaksi berbeda.</li>
+            <li>Buka <strong>Catat Transaksi → Utang/Piutang</strong>, pilih jenisnya, lalu isi nama pihak, nominal, dompet terkait, dan tanggal jatuh tempo.</li>
+            <li>Centang <strong>Skema Cicilan</strong> bila ingin mengatur tenor bulanan &amp; bunga (% per bulan).</li>
+            <li>Kelola pembayaran cicilan, koreksi data asal, dan biaya admin melalui tombol <strong>Riwayat</strong> atau <strong>+ Bayar / Cicil</strong> pada setiap kartu.</li>
           </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">5. Foto Nota / Struk Belanja &amp; Pisah Kategori</summary>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">5. Anggaran &amp; Target Tabungan</summary>
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Tekan <strong>Scan Nota</strong> di atas, lalu foto struk secara langsung atau pilih foto dari galeri.</li>
-            <li>Secara bawaan, total belanja digabung menjadi 1 transaksi dengan rincian barang di bagian catatan.</li>
-            <li>Ingin memisahkan kategori (misal makanan &amp; minuman)? Nyalakan saklar <strong>Pisahkan Item per Kategori</strong>, hapus item yang tidak diperlukan, lalu simpan sekaligus.</li>
-            <li>Bawaannya nota dibaca di perangkat. Centang <strong>Gunakan AI Vision</strong> hanya jika setuju foto dikirim ke Gemini.</li>
+            <li>Buka <strong>Menu Lainnya → Anggaran &amp; Target Tabungan</strong>.</li>
+            <li>Tekan <strong>Atur Anggaran</strong> untuk membatasi pengeluaran per kategori; jika terlampaui akan muncul pengingat di halaman Ringkasan.</li>
+            <li>Tekan <strong>Tambah Target</strong> untuk memantau tabungan impian dan gunakan <strong>+ Tambah Dana</strong> setiap kali menyisihkan uang.</li>
           </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">6. Langganan &amp; Masa Coba Gratis</summary>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">6. Langganan &amp; Transaksi Rutin (Free Trial)</summary>
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Tambahkan lewat <strong>Catat Transaksi → Langganan</strong>, lalu pilih jadwal tagihan (harian sampai tahunan).</li>
-            <li>Centang <strong>Free Trial</strong> jika masih gratis agar muncul pengingat 2 hari sebelum masa gratis berakhir.</li>
-            <li>Saat masa gratis selesai, Anda dapat memilih <strong>Lanjutkan Jadi Berbayar</strong> atau <strong>Batalkan / Hentikan</strong> langsung dari kartu langganan.</li>
+            <li>Tambahkan lewat <strong>Catat Transaksi → Langganan</strong> dan pilih siklus tagihan (harian hingga tahunan).</li>
+            <li>Aktifkan <strong>Masa Percobaan (Free Trial)</strong> agar muncul pengingat 2 hari sebelum berakhir, lalu pilih <em>Lanjutkan Jadi Berbayar</em> atau <em>Batalkan / Hentikan</em> saat masa coba habis.</li>
+            <li>Setelah menekan <strong>Catat Hari Ini</strong>, tombol terkunci menjadi <em>Sudah Dicatat</em> agar tagihan tidak tercatat dua kali di siklus yang sama.</li>
           </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">7. Utang, Piutang, Cicilan &amp; Biaya Admin</summary>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">7. Scan Nota, Bagi Admin/Pajak &amp; Piutang Talangan</summary>
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Buka <strong>Catat Transaksi → Utang/Piutang</strong> dan isi nama pihak beserta nominalnya.</li>
-            <li>Nyalakan <strong>Skema Cicilan</strong> bila ingin membagi pembayaran per bulan lengkap dengan bunganya.</li>
-            <li>Saat mencatat pembayaran, <strong>Biaya Admin</strong> selalu dicatat terpisah agar perhitungan uang keluar bulanan tetap rapi.</li>
+            <li>Tekan <strong>Scan Nota</strong> lalu foto struk langsung atau pilih gambar. Bawaannya diproses lokal di perangkat; centang <strong>Gunakan AI Vision (Opt-in)</strong> hanya jika ingin memakai Gemini Flash.</li>
+            <li>Untuk struk ramai/patungan, nyalakan <strong>Pisahkan Item per Kategori</strong>. Jika ada <strong>Biaya Admin / Pajak</strong>, pilih <em>Proporsional Harga</em> atau <em>Bagi Rata</em> lalu tekan <strong>Bagikan ke Item</strong> (item terakhir menyerap sisa pembulatan, dan ikon gembok mengunci porsi item).</li>
+            <li>Centang <strong>Talangi (Piutang)</strong> pada item milik teman lalu isi namanya — saat disimpan, item otomatis masuk ke menu <strong>Utang &amp; Piutang</strong> (jatuh tempo +7 hari) dan memotong saldo dompet pembayar.</li>
+            <li>Tekan <strong>Salin Rincian</strong> untuk menyalin rekap patungan rapi yang siap dikirim ke WhatsApp.</li>
           </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">8. Dompet Bersama (Pasangan / Keluarga)</summary>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">8. Smart Paste (Tempel Catatan Cepat)</summary>
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li><strong>Untuk pembuat:</strong> Buka <strong>Menu Lainnya → Dompet Bersama</strong>, klik <strong>Sinkron Drive Bersama</strong>, lalu buka file di Google Drive dan bagikan akses <em>Editor</em> ke email pasangan Anda.</li>
-            <li><strong>Untuk anggota:</strong> Biarkan kolom tautan kosong, klik <strong>Tautkan File</strong>, pilih file yang dibagikan lewat pemilih Google, lalu tekan <strong>Sinkron Drive Bersama</strong>.</li>
-            <li>Catatan kas bersama <strong>terpisah penuh</strong> dari dompet pribadi dan tidak memotong saldo rekening pribadi secara otomatis. Gunakan tombol <strong>Unduh Rekap</strong> untuk menyimpan laporan khusus kas bersama.</li>
-            <li>Menekan <strong>Putuskan Tautan</strong> hanya melepas sambungan di HP/PC Anda sendiri tanpa menghapus catatan milik anggota lain.</li>
+            <li>Klik tombol <strong>Tempel</strong> di modal Catat Transaksi, atau buka <strong>Menu Lainnya → Smart Paste</strong>.</li>
+            <li>Tempel banyak baris catatan bebas sekaligus (contoh: <em>kopi 18rb gopay kemarin</em>, <em>tf bca ke dana 100rb admin 2500</em>, atau <em>langganan netflix 54rb/bln bca</em>).</li>
+            <li>Tekan <strong>Ekstrak Cepat</strong>, lengkapi baris kuning bila ada, lalu klik <strong>Simpan Semua</strong>.</li>
           </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">9. Asisten Bantuan &amp; Konsultasi Keuangan</summary>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">9. Impor e-Statement (CSV / Excel)</summary>
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Buka <strong>Menu Lainnya → Asisten Analisis AI</strong>.</li>
-            <li>Gunakan tab <strong>Panduan Aplikasi</strong> untuk mencari cara pakai fitur secara instan tanpa internet.</li>
-            <li>Gunakan tab <strong>Konsultasi Keuangan</strong> untuk melihat saran berdasarkan persentase keuangan Anda (tanpa mengirim nama atau rincian catatan pribadi).</li>
+            <li>Buka <strong>Menu Lainnya → Impor e-Statement</strong>, pilih dompet tujuan, lalu unggah file mutasi bank atau e-wallet.</li>
+            <li>Periksa daftar pratinjau; aplikasi otomatis menandai baris yang mirip agar tidak tercatat ganda (tetap bisa dicentang lewat <strong>Tetap Centang Semua</strong>).</li>
           </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">10. Memindahkan Uang Antar Dompet (Pindah Dana)</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed">Gunakan tombol <strong>Pindah Dana</strong> saat memindahkan uang dari rekening bank ke dompet digital (atau sebaliknya) agar tidak salah terhitung sebagai pengeluaran belanja bulanan.</p>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">10. Dompet Bersama (Pasangan / Keluarga)</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li><strong>Pembuat:</strong> Buka <strong>Menu Lainnya → Dompet Bersama</strong>, tekan <strong>Sinkron Drive Bersama</strong>, lalu bagikan file Drive tersebut sebagai <em>Editor</em> ke email pasangan/anggota.</li>
+            <li><strong>Anggota:</strong> Kosongkan kolom tautan, tekan <strong>Tautkan File</strong>, pilih file bersama lewat pemilih Google, lalu tekan <strong>Sinkron Drive Bersama</strong>.</li>
+            <li>Catatan kas bersama <strong>terpisah penuh</strong> dari dompet pribadi. Gunakan dropdown <strong>Unduh Rekap</strong> atau <strong>Pulihkan</strong> khusus untuk kas bersama, dan <strong>Putuskan Tautan</strong> bila ingin melepas dari perangkat Anda saja.</li>
+          </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">11. Penulisan Nominal Uang &amp; Desimal</summary>
-          <p class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed">Anda bisa mengetik angka biasa maupun memakai koma maksimal 2 angka di belakang koma (contoh: <code>50.000,75</code>). Format tempelan dari mutasi bank juga langsung dikenali dengan benar.</p>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">11. Asisten Analisis AI &amp; API Key Gemini Pribadi</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Buka <strong>Menu Lainnya → Asisten Analisis AI</strong>. Tab <strong>Panduan Aplikasi</strong> bekerja offline (0 kuota), sedangkan tab <strong>Konsultasi Keuangan</strong> hanya mengirim persentase/rasio anonim.</li>
+            <li>Jika kuota harian bawaan habis, Anda dapat memasukkan API Key Gemini pribadi di <strong>Pengaturan → API Key Gemini Pribadi (Opsional)</strong>. Kunci hanya tersimpan lokal di perangkat Anda.</li>
+          </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">12. Memasang Aplikasi di HP &amp; PC</summary>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">12. Rekap Laporan &amp; Pulihkan Data Backup</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Tekan tombol <strong>Rekap</strong> di kanan atas untuk mengunduh laporan PDF atau Excel berdasarkan rentang tanggal.</li>
+            <li>Untuk cadangan penuh yang paling akurat, gunakan <strong>Pengaturan → Ekspor .JSON</strong> atau file Excel (<code>.xlsx</code>). File PDF disarankan sebagai arsip bacaan atau cadangan darurat.</li>
+            <li>Gunakan <strong>Pulihkan File</strong> di Pengaturan untuk mengembalikan data dari file cadangan Anda.</li>
+          </ol>
+        </details>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">13. Panduan Login Google, Mode Lokal &amp; Sinkronisasi</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Buka <strong>Pengaturan → Masuk dengan Google</strong> untuk menyimpan dan menyamakan data otomatis di Google Drive pribadi Anda.</li>
+            <li>Tanpa login, data tetap tersimpan di perangkat (<strong>Mode Lokal</strong>). Saat login ulang ketika data lokal &amp; Drive sama-sama terisi, muncul pilihan <strong>Gabungkan (Merge)</strong> agar catatan tidak hilang.</li>
+            <li>Saat menekan <strong>Keluar Akun Google</strong>, aplikasi menahan penghapusan lokal jika masih ada catatan yang belum sempat terunggah ke Drive.</li>
+          </ol>
+        </details>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">14. Panduan Instal Aplikasi (APK Android &amp; PC)</summary>
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
             <li><strong>HP Android:</strong> Buka Pengaturan lalu tekan <strong>Unduh Aplikasi Android (.apk)</strong>.</li>
             <li><strong>PC / Laptop (Chrome atau Edge):</strong> Buka Pengaturan lalu tekan <strong>Instal Aplikasi PC</strong> agar muncul ikon sendiri di desktop.</li>
-            <li><strong>iPhone (Safari):</strong> Tekan tombol <em>Bagikan</em> lalu pilih <strong>Tambah ke Layar Utama</strong>.</li>
+            <li><strong>iPhone (Safari):</strong> Tekan <em>Bagikan</em> lalu pilih <strong>Tambah ke Layar Utama</strong>.</li>
           </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">13. Menyimpan &amp; Memulihkan Cadangan Data</summary>
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">15. Hapus Semua Data &amp; Reset Aplikasi</summary>
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Buka <strong>Pengaturan → Pulihkan Data Backup</strong> untuk menyimpan file cadangan secara rutin.</li>
-            <li>Gunakan file cadangan utama (format <strong>cadangan lengkap</strong> atau <strong>Excel</strong>) untuk pemulihan paling akurat.</li>
-            <li>File <strong>PDF</strong> hanya disarankan sebagai arsip bacaan atau cadangan darurat.</li>
-          </ol>
-        </details>
-        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">14. Pemakaian Tanpa Internet &amp; Reset Aplikasi</summary>
-          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Cukup buka DompetKu satu kali saat ada internet. Setelah itu, mencatat transaksi tetap bisa dilakukan meski sedang offline.</li>
-            <li>Tombol merah <strong>Reset Aplikasi ke Kondisi Awal</strong> akan mengosongkan seluruh catatan di perangkat dan di Google Drive pribadi, <strong>kecuali</strong> file Dompet Bersama di Google Drive.</li>
-          </ol>
-        </details>
-        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">15. Status Sinkron &amp; Tombol Sinkron Sekarang</summary>
-          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Baris di bawah header menampilkan waktu terakhir tersimpan dan jumlah perubahan yang menunggu.</li>
-            <li>Tekan <strong>Sinkron sekarang</strong> setelah kembali online atau jika data antar perangkat belum sama.</li>
-            <li>Data Drive digabungkan dulu sebelum disimpan. Pilihan <strong>Pakai Data Lokal</strong> tetap menimpa Drive.</li>
-            <li>Perbarui aplikasi di semua perangkat dan gunakan jam otomatis.</li>
-          </ol>
-        </details>
-        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">16. Memilih Kolom Saat Impor Mutasi</summary>
-          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Setelah file dipilih, periksa pilihan <strong>Tanggal, Keterangan, Jenis, Debit, Kredit, Nominal</strong>.</li>
-            <li>Ganti kolom yang salah. Daftar dibaca ulang dan pilihan diingat untuk judul kolom yang sama di perangkat ini.</li>
-          </ol>
-        </details>
-        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">17. Kategori yang Belajar</summary>
-          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Perbaiki kategori di Smart Paste lalu simpan. Catatan serupa berikutnya memakai kategori itu.</li>
-            <li>Ingatan ini hanya di perangkat ini, tanpa kuota AI, dan hilang saat aplikasi direset.</li>
-          </ol>
-        </details>
-        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">18. Menghapus Data di Beberapa Perangkat</summary>
-          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Hapus seperti biasa dan tunggu status tersimpan. Perangkat lain mengikuti saat tersinkron.</li>
-            <li>Untuk kas bersama, kedua pihak perlu menekan <strong>Sinkron Drive Bersama</strong>.</li>
-            <li>Penanda hapus kas bersama disimpan 30 hari, jadi sinkronkan secara berkala.</li>
-          </ol>
-        </details>
-        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
-          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">19. Tema Acara</summary>
-          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
-            <li>Tema dan ornamen mengikuti pengaturan pengelola aplikasi, dan nama tema aktif tampil di Pengaturan.</li>
-            <li>Pengelola dapat mengganti nilai <code>activeTheme</code> di <code>theme-config.json</code>, atau memakai <code>auto</code> untuk acara bertanggal tetap.</li>
+            <li>Buka <strong>Pengaturan → Reset Aplikasi ke Kondisi Awal</strong> untuk mengosongkan seluruh data lokal, cache offline, sesi akun Google, dan file cadangan di Google Drive pribadi.</li>
+            <li>File <strong>Dompet Bersama</strong> di Google Drive tidak ikut terhapus oleh tombol Reset.</li>
           </ol>
         </details>
         <button id="btnFaqBackBottom" type="button" class="w-full mt-2 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-bca-50 text-bca-700 dark:text-sky-300 text-xs font-bold transition">
@@ -1924,15 +1923,28 @@
       <!-- DEDICATED CATATAN PEMBARUAN / CHANGELOG SUB-VIEW -->
       <div id="settingsChangelogView" class="hidden p-4 space-y-2.5 overflow-y-auto scrollbar-thin flex-1">
         <div class="rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/60 dark:bg-slate-800/60 p-3 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-          <p class="font-bold text-bca-900 dark:text-white mb-1">Arti Angka Versi (contoh: <code>v3.2.3</code>)</p>
+          <p class="font-bold text-bca-900 dark:text-white mb-1">Arti Angka Versi (contoh: <code>v3.2.4</code>)</p>
           <p>• <strong>Angka 1 (3)</strong>: Update Besar / perombakan arsitektur &amp; tampilan.<br/>
           • <strong>Angka 2 (2)</strong>: Penambahan fitur baru atau peningkatan besar.<br/>
-          • <strong>Angka 3 (3)</strong>: Perbaikan bug kecil, ejaan, atau penyempurnaan ringan.</p>
+          • <strong>Angka 3 (4)</strong>: Perbaikan bug kecil, ejaan, atau penyempurnaan ringan.</p>
         </div>
 
-        <details open class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs">
+        <details open class="group rounded-2xl border-2 border-bca-500 bg-bca-50/60 dark:bg-slate-800/70 p-3 text-xs transition">
           <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
-            <div class="flex items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.2.3</span><span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Panduan Fitur Baru &amp; Perbaikan Pemilih File</span><span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500 text-white shrink-0">Terbaru</span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.2.4</span><span class="font-bold text-bca-900 dark:text-white leading-snug">Pembagi Admin/Pajak, Piutang Talangan &amp; Panduan Inti</span><span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500 text-white shrink-0">Terbaru</span></div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li><strong>Pembagi Biaya Admin / Pajak (Scan Nota):</strong> Pilihan <em>Proporsional Harga</em> &amp; <em>Bagi Rata</em>, tombol <em>Bagikan ke Item</em>, sisa pembulatan otomatis masuk ke item terakhir yang tidak dikunci, serta tombol kunci porsi per item.</li>
+            <li><strong>Piutang Talangan Otomatis:</strong> Kotak centang <em>Talangi (Piutang)</em> per item dengan input nama teman + autocomplete dari daftar Utang/Piutang yang otomatis masuk ke modul Utang &amp; Piutang (jatuh tempo +7 hari) dan memotong saldo dompet.</li>
+            <li><strong>Salin Rincian Patungan (Split Bill):</strong> Tombol satu klik untuk menyalin rekap rapi siap tempel ke WhatsApp.</li>
+            <li><strong>Perapian Panduan &amp; FAQ:</strong> Merampingkan panduan ke 15 menu inti (menghapus topik non-inti) dengan bahasa sederhana.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 dark:bg-slate-700 text-white shrink-0">v3.2.3</span><span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Panduan Fitur Baru &amp; Perbaikan Pemilih File</span></div>
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
             <li>Panduan untuk fitur terbaru dan riwayat pembaruan dilengkapi.</li>
@@ -5036,15 +5048,17 @@
 
       function updateScanTotalPreview() {
         const el = document.getElementById('scanResTotalPreview');
-        if (!el) return;
         const amt = parseMoneyInput(document.getElementById('scanResAmount').value);
         const fee = parseMoneyInput(document.getElementById('scanResAdminFee').value);
-        if (fee > 0 && amt > 0) {
-          el.textContent = `Total keluar: ${formatIDR(amt + fee)}`;
-          el.classList.remove('hidden');
-        } else {
-          el.classList.add('hidden');
+        if (el) {
+          if (fee > 0 && amt > 0) {
+            el.textContent = `Total keluar: ${formatIDR(amt + fee)}`;
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
         }
+        if (typeof syncAdminSplitPanelUI === 'function') syncAdminSplitPanelUI();
       }
       document.getElementById('scanResAmount').addEventListener('input', updateScanTotalPreview);
       document.getElementById('scanResAdminFee').addEventListener('input', updateScanTotalPreview);
@@ -5167,17 +5181,99 @@
       });
 
       let scanSplitItems = [];
+      let scanHasDistributedAdmin = false;
+
+      function refreshScanDebtPeopleDatalist() {
+        const dl = document.getElementById('scanDebtPeopleList');
+        if (!dl) return;
+        const names = [...new Set((state.debts || []).map(d => (d.personName || '').trim()).filter(Boolean))];
+        dl.innerHTML = names.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+      }
+
+      function getScanAdminFeeTarget() {
+        return Math.max(0, Math.round((parseMoneyInput(document.getElementById('scanResAdminFee').value) || 0) * 100) / 100);
+      }
+
+      function syncAdminSplitPanelUI() {
+        const panel = document.getElementById('scanAdminSplitPanel');
+        const badge = document.getElementById('scanAdminRemainBadge');
+        if (!panel) return;
+        const totalAdmin = getScanAdminFeeTarget();
+        panel.classList.toggle('hidden', !(totalAdmin > 0));
+        if (totalAdmin > 0 && badge) {
+          const sumAlloc = Math.round(scanSplitItems.reduce((a, b) => a + (Number(b.adminShare) || 0), 0) * 100) / 100;
+          const diff = Math.round((totalAdmin - sumAlloc) * 100) / 100;
+          badge.textContent = diff === 0
+            ? `Terbagi pas: ${formatIDR(sumAlloc)}`
+            : `Tersisa: ${formatIDR(diff)} / ${formatIDR(totalAdmin)}`;
+        }
+      }
+
+      function distributeAdminFeeToItems(method, showFeedback = true) {
+        const totalAdmin = getScanAdminFeeTarget();
+        if (!scanSplitItems.length) return;
+        if (totalAdmin <= 0) {
+          scanSplitItems.forEach(it => { if (!it.locked) it.adminShare = 0; });
+          scanHasDistributedAdmin = false;
+          renderScanSplitItems();
+          return;
+        }
+        const lockedSum = Math.round(
+          scanSplitItems.filter(it => it.locked).reduce((a, b) => a + (Number(b.adminShare) || 0), 0) * 100
+        ) / 100;
+        if (lockedSum > totalAdmin) {
+          if (showFeedback) showToast(`Porsi yang dikunci (${formatIDR(lockedSum)}) melebihi total admin/pajak (${formatIDR(totalAdmin)}). Buka kunci sebagian item.`, 'error');
+          renderScanSplitItems();
+          return;
+        }
+        const targets = scanSplitItems.filter(it => !it.locked);
+        if (!targets.length) {
+          if (showFeedback) showToast('Semua item sedang dikunci. Buka kunci minimal 1 item untuk membagi ulang.', 'info');
+          renderScanSplitItems();
+          return;
+        }
+        const pool = Math.round((totalAdmin - lockedSum) * 100) / 100;
+        const baseSum = targets.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+        const useEqual = (method === 'equal') || baseSum <= 0;
+
+        let allocated = 0;
+        targets.forEach((it, idx) => {
+          const isLast = idx === targets.length - 1;
+          if (isLast) {
+            // Item terakhir yang tidak dikunci wajib menyerap sisa pembulatan
+            it.adminShare = Math.max(0, Math.round((pool - allocated) * 100) / 100);
+          } else if (useEqual) {
+            const part = Math.floor(pool / targets.length);
+            it.adminShare = part;
+            allocated += part;
+          } else {
+            const part = Math.floor(pool * ((Number(it.amount) || 0) / baseSum));
+            it.adminShare = part;
+            allocated += part;
+          }
+        });
+        scanHasDistributedAdmin = true;
+        renderScanSplitItems();
+        if (showFeedback) showToast(`Admin/pajak ${formatIDR(totalAdmin)} dibagi (${useEqual ? 'Bagi Rata' : 'Proporsional Harga'}).`);
+      }
+
       function populateScanItemsFromResult(aiItems, noteText, defaultCat) {
         const splitToggle = document.getElementById('scanSplitToggle');
         const itemsWrap = document.getElementById('scanItemsWrap');
+        scanHasDistributedAdmin = false;
         if (splitToggle) splitToggle.checked = false;
         if (itemsWrap) itemsWrap.classList.add('hidden');
+        document.getElementById('btnApplyScan').textContent = 'Masukkan ke Form Catat Transaksi';
         const avail = getExpenseCats().concat(getIncomeCats());
         if (Array.isArray(aiItems) && aiItems.length > 0) {
           scanSplitItems = aiItems.map(it => ({
             name: String(it.name || 'Item').trim(),
             amount: Math.max(0, Number(it.amount) || 0),
-            category: avail.includes(it.category) ? it.category : (defaultCat || avail[0] || 'Lainnya')
+            category: avail.includes(it.category) ? it.category : (defaultCat || avail[0] || 'Lainnya'),
+            adminShare: 0,
+            locked: false,
+            isTalangi: false,
+            friendName: ''
           })).filter(it => it.amount > 0);
         } else {
           const parsed = [];
@@ -5186,76 +5282,256 @@
             if (m) {
               const nm = m[1].replace(/^[-•*]\s*/, '').trim();
               const am = parseMoneyInput(m[2]);
-              if (nm && am > 0) parsed.push({ name: nm, amount: am, category: defaultCat || (getExpenseCats()[0] || 'Lainnya') });
+              if (nm && am > 0) {
+                parsed.push({
+                  name: nm,
+                  amount: am,
+                  category: defaultCat || (getExpenseCats()[0] || 'Lainnya'),
+                  adminShare: 0,
+                  locked: false,
+                  isTalangi: false,
+                  friendName: ''
+                });
+              }
             }
           });
           scanSplitItems = parsed;
         }
+        refreshScanDebtPeopleDatalist();
         renderScanSplitItems();
       }
+
       function renderScanSplitItems() {
         const listEl = document.getElementById('scanItemsList');
         const totEl = document.getElementById('scanSplitTotalLabel');
+        const diffEl = document.getElementById('scanSplitDiffWarn');
         if (!listEl) return;
         const t = document.getElementById('scanResType').value;
         const cats = t === 'income' ? getIncomeCats() : getExpenseCats();
+        const totalAdminTarget = getScanAdminFeeTarget();
+
         if (!scanSplitItems.length) {
           listEl.innerHTML = '<p class="text-[11px] text-slate-400">Belum ada item terpisah. Klik <strong>+ Tambah Item</strong> untuk memasukkan manual.</p>';
         } else {
-          listEl.innerHTML = scanSplitItems.map((it, i) => `
-            <div class="grid grid-cols-12 gap-1.5 items-center text-[11px]">
-              <input data-si-idx="${i}" data-si-field="name" type="text" value="${escapeHtml(it.name)}" placeholder="Nama item" class="col-span-4 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
-              <input data-si-idx="${i}" data-si-field="amount" type="text" inputmode="decimal" data-money="true" value="${it.amount ? formatMoneyDots(it.amount) : ''}" placeholder="Nominal" class="col-span-3 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold tabular-nums" />
-              <select data-si-idx="${i}" data-si-field="category" class="col-span-4 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">${cats.map(c => `<option value="${escapeHtml(c)}" ${c === it.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select>
-              <button type="button" data-si-del="${i}" title="Hapus item" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-center">✕</button>
-            </div>
-          `).join('');
+          listEl.innerHTML = scanSplitItems.map((it, i) => {
+            const baseAmt = Number(it.amount) || 0;
+            const shareAmt = Number(it.adminShare) || 0;
+            const subAmt = Math.round((baseAmt + shareAmt) * 100) / 100;
+            const lockCls = it.locked
+              ? 'bg-amber-100 dark:bg-amber-900/60 border-amber-400 text-amber-800 dark:text-amber-200'
+              : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-bca-600';
+            return `
+              <div class="rounded-xl border ${it.isTalangi ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30'} p-2 space-y-1.5 text-[11px]">
+                <div class="grid grid-cols-12 gap-1.5 items-center">
+                  <input data-si-idx="${i}" data-si-field="name" type="text" value="${escapeHtml(it.name)}" placeholder="Nama item" class="col-span-4 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                  <input data-si-idx="${i}" data-si-field="amount" type="text" inputmode="decimal" data-money="true" value="${baseAmt ? formatMoneyDots(baseAmt) : ''}" placeholder="Harga" class="col-span-3 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold tabular-nums" />
+                  ${it.isTalangi
+                    ? `<input data-si-idx="${i}" data-si-field="friendName" type="text" list="scanDebtPeopleList" value="${escapeHtml(it.friendName || '')}" placeholder="Nama teman..." class="col-span-4 px-2 py-1 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 font-semibold" />`
+                    : `<select data-si-idx="${i}" data-si-field="category" class="col-span-4 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">${cats.map(c => `<option value="${escapeHtml(c)}" ${c === it.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select>`
+                  }
+                  <button type="button" data-si-del="${i}" title="Hapus item" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-center">✕</button>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+                  <div class="flex items-center gap-2">
+                    <label class="inline-flex items-center gap-1 cursor-pointer select-none font-semibold ${it.isTalangi ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}">
+                      <input type="checkbox" data-si-talangi="${i}" ${it.isTalangi ? 'checked' : ''} class="w-3.5 h-3.5 accent-emerald-600 rounded" />
+                      <span>Talangi (Piutang)</span>
+                    </label>
+                    ${totalAdminTarget > 0 || shareAmt > 0 ? `
+                      <button type="button" data-si-lock="${i}" title="${it.locked ? 'Porsi admin dikunci (klik untuk buka)' : 'Kunci porsi admin item ini'}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-bold transition ${lockCls}">
+                        <i data-lucide="${it.locked ? 'lock' : 'unlock'}" class="w-3 h-3"></i>
+                        <span>${it.locked ? 'Dikunci' : 'Kunci'}</span>
+                      </button>
+                    ` : ''}
+                  </div>
+                  <div class="text-[10px] tabular-nums text-right ${shareAmt > 0 ? 'text-bca-800 dark:text-sky-300 font-bold' : 'text-slate-500 dark:text-slate-400'}">
+                    ${shareAmt > 0
+                      ? `${formatIDR(baseAmt)} + ${formatIDR(shareAmt)} = <span class="text-emerald-700 dark:text-emerald-300 font-extrabold">${formatIDR(subAmt)}</span>`
+                      : `Subtotal: <strong>${formatIDR(baseAmt)}</strong>`
+                    }
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
         }
-        const sum = scanSplitItems.reduce((a, b) => a + (Number(b.amount) || 0), 0);
-        if (totEl) totEl.textContent = 'Total: ' + formatIDR(sum);
-        if (document.getElementById('scanSplitToggle')?.checked && sum > 0) {
-          setMoneyInputValue('scanResAmount', sum);
-          updateScanTotalPreview();
+
+        const sumBase = Math.round(scanSplitItems.reduce((a, b) => a + (Number(b.amount) || 0), 0) * 100) / 100;
+        const sumAdmin = Math.round(scanSplitItems.reduce((a, b) => a + (Number(b.adminShare) || 0), 0) * 100) / 100;
+        const grandTotal = Math.round((sumBase + sumAdmin) * 100) / 100;
+        if (totEl) {
+          totEl.textContent = sumAdmin > 0
+            ? `Total: ${formatIDR(grandTotal)} (${formatIDR(sumBase)} + ${formatIDR(sumAdmin)})`
+            : `Total: ${formatIDR(sumBase)}`;
         }
+        if (diffEl) {
+          const diff = Math.round((totalAdminTarget - sumAdmin) * 100) / 100;
+          if (totalAdminTarget > 0 && scanHasDistributedAdmin && diff !== 0) {
+            diffEl.textContent = `Selisih admin: ${formatIDR(diff)} (klik Bagikan ke Item)`;
+            diffEl.classList.remove('hidden');
+          } else {
+            diffEl.classList.add('hidden');
+          }
+        }
+        if (document.getElementById('scanSplitToggle')?.checked && sumBase > 0) {
+          setMoneyInputValue('scanResAmount', sumBase);
+          const elPrev = document.getElementById('scanResTotalPreview');
+          if (elPrev) {
+            if (totalAdminTarget > 0) {
+              elPrev.textContent = `Total keluar: ${formatIDR(sumBase + totalAdminTarget)}`;
+              elPrev.classList.remove('hidden');
+            } else {
+              elPrev.classList.add('hidden');
+            }
+          }
+        }
+        syncAdminSplitPanelUI();
+        if (window.lucide) lucide.createIcons();
       }
+
       document.getElementById('scanSplitToggle')?.addEventListener('change', e => {
         document.getElementById('scanItemsWrap').classList.toggle('hidden', !e.target.checked);
         document.getElementById('btnApplyScan').textContent = e.target.checked
-          ? 'Simpan Item Terpisah sesuai Kategori'
+          ? 'Simpan Item Terpisah (Pribadi & Piutang)'
           : 'Masukkan ke Form Catat Transaksi';
         if (e.target.checked) {
+          refreshScanDebtPeopleDatalist();
           if (!scanSplitItems.length) {
             const amt = parseMoneyInput(document.getElementById('scanResAmount').value);
-            if (amt > 0) scanSplitItems.push({ name: 'Item 1', amount: amt, category: document.getElementById('scanResCategory').value });
+            if (amt > 0) {
+              scanSplitItems.push({
+                name: 'Item 1',
+                amount: amt,
+                category: document.getElementById('scanResCategory').value,
+                adminShare: 0,
+                locked: false,
+                isTalangi: false,
+                friendName: ''
+              });
+            }
           }
           renderScanSplitItems();
         }
       });
+
+      document.getElementById('btnScanDistributeAdmin')?.addEventListener('click', () => {
+        const method = document.getElementById('scanAdminSplitMethod')?.value || 'proportional';
+        distributeAdminFeeToItems(method, true);
+      });
+
       document.getElementById('btnScanAddItem')?.addEventListener('click', () => {
-        scanSplitItems.push({ name: '', amount: 0, category: document.getElementById('scanResCategory').value });
+        scanSplitItems.push({
+          name: '',
+          amount: 0,
+          category: document.getElementById('scanResCategory').value,
+          adminShare: 0,
+          locked: false,
+          isTalangi: false,
+          friendName: ''
+        });
         renderScanSplitItems();
       });
+
+      document.getElementById('btnScanCopySplit')?.addEventListener('click', async () => {
+        const valid = scanSplitItems.filter(it => (Number(it.amount) || 0) > 0);
+        if (!valid.length) { showToast('Belum ada item dengan nominal valid untuk disalin.', 'info'); return; }
+        const scanDate = document.getElementById('scanResDate').value || todayISO();
+        const lines = ['*Rincian Patungan — DompetKu*', `Tanggal: ${formatDateID(scanDate)}`, ''];
+        const byPerson = {};
+        let sumBase = 0, sumAdmin = 0;
+
+        valid.forEach(it => {
+          const base = Number(it.amount) || 0;
+          const share = Number(it.adminShare) || 0;
+          const sub = Math.round((base + share) * 100) / 100;
+          sumBase += base; sumAdmin += share;
+          const who = it.isTalangi ? (String(it.friendName || '').trim() || 'Teman') : 'Saya';
+          byPerson[who] = Math.round(((byPerson[who] || 0) + sub) * 100) / 100;
+          const tag = it.isTalangi ? ` (${who} - Piutang)` : ' (Saya)';
+          const feeTxt = share > 0 ? ` + Pajak/Admin ${formatIDR(share)}` : '';
+          lines.push(`• ${it.name || 'Item'}${tag}: ${formatIDR(base)}${feeTxt} = *${formatIDR(sub)}*`);
+        });
+
+        lines.push('', '*Ringkasan per Orang:*');
+        Object.entries(byPerson).forEach(([p, total]) => {
+          lines.push(`- ${p}: *${formatIDR(total)}*`);
+        });
+        lines.push('', `Subtotal Item: ${formatIDR(sumBase)}`);
+        if (sumAdmin > 0) lines.push(`Admin / Pajak: ${formatIDR(sumAdmin)}`);
+        lines.push(`*Total Struk: ${formatIDR(Math.round((sumBase + sumAdmin) * 100) / 100)}*`);
+
+        const text = lines.join('\n');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showToast('Rincian patungan disalin! Siap ditempel ke WhatsApp.');
+        } catch (_) {
+          showToast('Gagal menyalin otomatis. Coba ulang di browser yang mendukung clipboard.', 'error');
+        }
+      });
+
       document.getElementById('scanItemsList')?.addEventListener('input', e => {
         const i = Number(e.target.dataset.siIdx);
         const f = e.target.dataset.siField;
         if (!scanSplitItems[i] || !f) return;
         scanSplitItems[i][f] = f === 'amount' ? parseMoneyInput(e.target.value) : e.target.value;
-        const sum = scanSplitItems.reduce((a, b) => a + (Number(b.amount) || 0), 0);
-        const totEl = document.getElementById('scanSplitTotalLabel');
-        if (totEl) totEl.textContent = 'Total: ' + formatIDR(sum);
-        if (sum > 0) { setMoneyInputValue('scanResAmount', sum); updateScanTotalPreview(); }
+        if (f === 'amount') {
+          const sumBase = Math.round(scanSplitItems.reduce((a, b) => a + (Number(b.amount) || 0), 0) * 100) / 100;
+          const sumAdmin = Math.round(scanSplitItems.reduce((a, b) => a + (Number(b.adminShare) || 0), 0) * 100) / 100;
+          const totEl = document.getElementById('scanSplitTotalLabel');
+          if (totEl) {
+            totEl.textContent = sumAdmin > 0
+              ? `Total: ${formatIDR(sumBase + sumAdmin)} (${formatIDR(sumBase)} + ${formatIDR(sumAdmin)})`
+              : `Total: ${formatIDR(sumBase)}`;
+          }
+          if (sumBase > 0) { setMoneyInputValue('scanResAmount', sumBase); }
+        }
       });
+
       document.getElementById('scanItemsList')?.addEventListener('change', e => {
+        const talangiIdx = e.target.dataset.siTalangi;
+        if (talangiIdx !== undefined) {
+          const idx = Number(talangiIdx);
+          if (scanSplitItems[idx]) {
+            scanSplitItems[idx].isTalangi = e.target.checked;
+            renderScanSplitItems();
+          }
+          return;
+        }
         const i = Number(e.target.dataset.siIdx);
         const f = e.target.dataset.siField;
         if (!scanSplitItems[i] || !f) return;
         scanSplitItems[i][f] = f === 'amount' ? parseMoneyInput(e.target.value) : e.target.value;
+        if (f === 'amount') renderScanSplitItems();
       });
+
       document.getElementById('scanItemsList')?.addEventListener('click', e => {
+        const lockBtn = e.target.closest('[data-si-lock]');
+        if (lockBtn) {
+          const idx = Number(lockBtn.dataset.siLock);
+          if (scanSplitItems[idx]) {
+            scanSplitItems[idx].locked = !scanSplitItems[idx].locked;
+            renderScanSplitItems();
+          }
+          return;
+        }
         const del = e.target.closest('[data-si-del]');
         if (!del) return;
         scanSplitItems.splice(Number(del.dataset.siDel), 1);
-        renderScanSplitItems();
+        if (scanHasDistributedAdmin && getScanAdminFeeTarget() > 0) {
+          const method = document.getElementById('scanAdminSplitMethod')?.value || 'proportional';
+          distributeAdminFeeToItems(method, false);
+        } else {
+          renderScanSplitItems();
+        }
       });
 
       document.getElementById('btnApplyScan').addEventListener('click', () => {
@@ -5263,25 +5539,83 @@
         if (splitOn && !scanTargetTxId) {
           const validItems = scanSplitItems.filter(it => (Number(it.amount) || 0) > 0);
           if (!validItems.length) { showToast('Tambahkan minimal 1 item dengan nominal valid.', 'error'); return; }
+
           const walletId = document.getElementById('scanResWallet').value || (state.wallets[0] && state.wallets[0].id);
           const date = document.getElementById('scanResDate').value || todayISO();
           const type = document.getElementById('scanResType').value;
-          const adminFee = parseMoneyInput(document.getElementById('scanResAdminFee').value) || 0;
+          const totalAdminReceipt = getScanAdminFeeTarget();
+          const allocatedAdminSum = Math.round(validItems.reduce((a, b) => a + (Number(b.adminShare) || 0), 0) * 100) / 100;
+
+          // Jika admin/pajak > 0 dan belum pernah dibagi ke item, otomatis bagi terlebih dahulu ke item pertama sebagai fallback aman
+          const fallbackAdminOnFirst = (totalAdminReceipt > 0 && allocatedAdminSum === 0) ? totalAdminReceipt : 0;
+          const duePlus7 = new Date(date + 'T00:00:00');
+          duePlus7.setDate(duePlus7.getDate() + 7);
+          const defaultDue = `${duePlus7.getFullYear()}-${String(duePlus7.getMonth() + 1).padStart(2, '0')}-${String(duePlus7.getDate()).padStart(2, '0')}`;
+
+          let personalCount = 0;
+          let piutangCount = 0;
+
           validItems.forEach((it, idx) => {
-            state.transactions.push({
-              id: uid('tx'),
-              type,
-              amount: it.amount,
-              adminFee: idx === 0 ? adminFee : 0,
-              category: it.category,
-              walletId,
-              date,
-              note: it.name || 'Item Scan Nota',
-              source: 'scan'
-            });
+            const baseAmt = Number(it.amount) || 0;
+            const shareAmt = (Number(it.adminShare) || 0) + (idx === 0 ? fallbackAdminOnFirst : 0);
+            const subtotal = Math.round((baseAmt + shareAmt) * 100) / 100;
+            const itemName = (it.name || 'Item Scan Nota').trim();
+            const breakdownNote = shareAmt > 0 ? ` (${formatIDR(baseAmt)} + Admin/Pajak ${formatIDR(shareAmt)})` : '';
+
+            if (it.isTalangi) {
+              const friendName = (String(it.friendName || '').trim()) || 'Teman';
+              const newDebtId = uid('d');
+              state.debts.push({
+                id: newDebtId,
+                kind: 'piutang',
+                personName: friendName,
+                amount: subtotal,
+                paidAmount: 0,
+                initialPaidAmount: 0,
+                walletId,
+                dueDate: defaultDue,
+                note: `Talangan Scan Nota: ${itemName}${breakdownNote}`,
+                tenor: 0,
+                interestPct: 0,
+                interestType: 'monthly'
+              });
+              state.transactions.push({
+                id: uid('tx'),
+                type: 'expense',
+                amount: subtotal,
+                adminFee: 0,
+                category: 'Piutang',
+                walletId,
+                date,
+                debtId: newDebtId,
+                debtRole: 'origin',
+                note: `Meminjamkan ke ${friendName} - ${itemName}${breakdownNote}`,
+                source: 'scan',
+                updatedAt: new Date().toISOString()
+              });
+              piutangCount++;
+            } else {
+              state.transactions.push({
+                id: uid('tx'),
+                type,
+                amount: subtotal,
+                adminFee: 0,
+                category: it.category,
+                walletId,
+                date,
+                note: `${itemName}${breakdownNote}`,
+                source: 'scan',
+                updatedAt: new Date().toISOString()
+              });
+              personalCount++;
+            }
           });
+
           saveState(); closeModal('modalScan'); resetScanModal(); renderAll();
-          showToast(`${validItems.length} item nota disimpan terpisah sesuai kategori!`);
+          const msgParts = [];
+          if (personalCount > 0) msgParts.push(`${personalCount} transaksi pribadi`);
+          if (piutangCount > 0) msgParts.push(`${piutangCount} piutang talangan`);
+          showToast(`Berhasil menyimpan ${msgParts.join(' & ')}!`);
           return;
         }
         const prefill = {
