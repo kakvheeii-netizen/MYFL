@@ -1,118 +1,142 @@
 {
-  "activeTheme": "auto",
-  "note": "Ganti activeTheme: auto, default, tahun_baru, imlek, ramadan, kemerdekaan, natal.",
-  "themes": {
-    "default": {
-      "name": "BCA Klasik",
-      "greetingTitle": "",
-      "greetingSubtitle": "Pantau saldo realtime, rekening, serta arus kas pribadimu.",
-      "actionIcon": "plus",
-      "countdownTarget": null,
-      "colors": {
-        "primaryLight": "#00529C",
-        "accentLight": "#0072CE",
-        "primaryDark": "#1E3A8A",
-        "accentDark": "#38BDF8",
-        "cardBorderGradient": "linear-gradient(135deg, rgba(0,82,156,0.25), rgba(56,189,248,0.15))"
-      },
-      "bgPattern": "geometric",
-      "modalOrnament": "minimal-wave",
-      "walletMotif": "classic-blue"
-    },
-    "tahun_baru": {
-      "name": "Tahun Baru",
-      "greetingTitle": "Selamat Tahun Baru 2027",
-      "greetingSubtitle": "Awali tahun baru dengan target tabungan dan arus kas yang lebih sehat.",
-      "actionIcon": "sparkles",
-      "countdownTarget": null,
-      "colors": {
-        "primaryLight": "#00468B",
-        "accentLight": "#D97706",
-        "primaryDark": "#0F172A",
-        "accentDark": "#FBBF24",
-        "cardBorderGradient": "linear-gradient(135deg, rgba(251,191,36,0.45), rgba(56,189,248,0.25))"
-      },
-      "bgPattern": "fireworks",
-      "modalOrnament": "corner-firework",
-      "walletMotif": "midnight-gold",
-      "start": "2026-12-30",
-      "end": "2027-01-07"
-    },
-    "imlek": {
-      "name": "Tahun Baru Imlek",
-      "greetingTitle": "Gong Xi Fa Cai",
-      "greetingSubtitle": "Atur alokasi angpao dan pengeluaran keluarga tetap terkendali.",
-      "actionIcon": "lantern",
-      "countdownTarget": null,
-      "colors": {
-        "primaryLight": "#991B1B",
-        "accentLight": "#D97706",
-        "primaryDark": "#7F1D1D",
-        "accentDark": "#FBBF24",
-        "cardBorderGradient": "linear-gradient(135deg, rgba(239,68,68,0.45), rgba(251,191,36,0.4))"
-      },
-      "bgPattern": "cloud-knot",
-      "modalOrnament": "corner-red-lantern",
-      "walletMotif": "crimson-gold",
-      "start": "2027-01-30",
-      "end": "2027-02-07"
-    },
-    "ramadan": {
-      "name": "Ramadan & Idulfitri",
-      "greetingTitle": "Marhaban ya Ramadan",
-      "greetingSubtitle": "Kelola anggaran buka puasa, zakat, dan THR dengan tenang.",
-      "actionIcon": "crescent",
-      "countdownTarget": "2027-03-09T00:00:00+07:00",
-      "colors": {
-        "primaryLight": "#065F46",
-        "accentLight": "#D97706",
-        "primaryDark": "#064E3B",
-        "accentDark": "#34D399",
-        "cardBorderGradient": "linear-gradient(135deg, rgba(16,185,129,0.4), rgba(251,191,36,0.35))"
-      },
-      "bgPattern": "ketupat-lantern",
-      "modalOrnament": "corner-lantern",
-      "walletMotif": "emerald-gold",
-      "start": "2027-02-08",
-      "end": "2027-03-17"
-    },
-    "kemerdekaan": {
-      "name": "HUT Kemerdekaan RI",
-      "greetingTitle": "Dirgahayu Republik Indonesia",
-      "greetingSubtitle": "Wujudkan merdeka finansial mulai dari catatan harian yang rapi.",
-      "actionIcon": "flag",
-      "countdownTarget": "2027-08-17T00:00:00+07:00",
-      "colors": {
-        "primaryLight": "#B91C1C",
-        "accentLight": "#00529C",
-        "primaryDark": "#991B1B",
-        "accentDark": "#F87171",
-        "cardBorderGradient": "linear-gradient(135deg, rgba(220,38,38,0.45), rgba(255,255,255,0.35))"
-      },
-      "bgPattern": "bamboo-ribbon",
-      "modalOrnament": "corner-ribbon",
-      "walletMotif": "merah-putih",
-      "start": "2027-08-01",
-      "end": "2027-08-31"
-    },
-    "natal": {
-      "name": "Natal",
-      "greetingTitle": "Selamat Natal",
-      "greetingSubtitle": "Rencanakan hadiah dan liburan tanpa membebani dompet.",
-      "actionIcon": "tree",
-      "countdownTarget": "2027-12-25T00:00:00+07:00",
-      "colors": {
-        "primaryLight": "#166534",
-        "accentLight": "#B91C1C",
-        "primaryDark": "#103D27",
-        "accentDark": "#86EFAC",
-        "cardBorderGradient": "linear-gradient(135deg, rgba(22,101,52,0.4), rgba(185,28,28,0.3))"
-      },
-      "bgPattern": "snow",
-      "modalOrnament": "corner-firework",
-      "walletMotif": "pine-gold",
-      "start": "2027-12-01",
-      "end": "2027-12-29"
-    }
-  }
+"activeTheme": "auto",
+"note": "Ganti activeTheme: auto, default, tahun_baru, imlek, ramadan, kemerdekaan, natal.",
+"themes": {
+"default": {
+"name": "BCA Klasik",
+"greetingTitle": "",
+"greetingSubtitle": "Pantau saldo realtime, rekening, serta arus kas pribadimu.",
+"actionIcon": "plus",
+"countdownTarget": null,
+"colors": {
+"primaryLight": "#00529C",
+"accentLight": "#0072CE",
+"primaryDark": "#1D4ED8",
+"accentDark": "#38BDF8",
+"btnBgLight": "#00529C",
+"btnTextLight": "#FFFFFF",
+"btnBgDark": "#2563EB",
+"btnTextDark": "#FFFFFF",
+"cardBorderGradient": "linear-gradient(135deg, rgba(0,82,156,0.25), rgba(56,189,248,0.15))"
+},
+"bgPattern": "geometric",
+"modalOrnament": "minimal-wave",
+"walletMotif": "classic-blue"
+},
+"tahun_baru": {
+"name": "Tahun Baru",
+"greetingTitle": "Selamat Tahun Baru 2027",
+"greetingSubtitle": "Awali tahun baru dengan target tabungan dan arus kas yang lebih sehat.",
+"actionIcon": "sparkles",
+"countdownTarget": null,
+"colors": {
+"primaryLight": "#00468B",
+"accentLight": "#D97706",
+"primaryDark": "#1E3A8A",
+"accentDark": "#FBBF24",
+"btnBgLight": "#00468B",
+"btnTextLight": "#FFFFFF",
+"btnBgDark": "#F59E0B",
+"btnTextDark": "#0F172A",
+"cardBorderGradient": "linear-gradient(135deg, rgba(251,191,36,0.45), rgba(56,189,248,0.25))"
+},
+"bgPattern": "fireworks",
+"modalOrnament": "corner-firework",
+"walletMotif": "midnight-gold",
+"start": "2026-12-30",
+"end": "2027-01-07"
+},
+"imlek": {
+"name": "Tahun Baru Imlek",
+"greetingTitle": "Gong Xi Fa Cai",
+"greetingSubtitle": "Atur alokasi angpao dan pengeluaran keluarga tetap terkendali.",
+"actionIcon": "lantern",
+"countdownTarget": null,
+"colors": {
+"primaryLight": "#B91C1C",
+"accentLight": "#D97706",
+"primaryDark": "#DC2626",
+"accentDark": "#FBBF24",
+"btnBgLight": "#B91C1C",
+"btnTextLight": "#FFFFFF",
+"btnBgDark": "#EF4444",
+"btnTextDark": "#FFFFFF",
+"cardBorderGradient": "linear-gradient(135deg, rgba(239,68,68,0.45), rgba(251,191,36,0.4))"
+},
+"bgPattern": "cloud-knot",
+"modalOrnament": "corner-red-lantern",
+"walletMotif": "crimson-gold",
+"start": "2027-01-30",
+"end": "2027-02-07"
+},
+"ramadan": {
+"name": "Ramadan & Idulfitri",
+"greetingTitle": "Marhaban ya Ramadan",
+"greetingSubtitle": "Kelola anggaran buka puasa, zakat, dan THR dengan tenang.",
+"actionIcon": "crescent",
+"countdownTarget": "2027-03-09T00:00:00+07:00",
+"colors": {
+"primaryLight": "#065F46",
+"accentLight": "#D97706",
+"primaryDark": "#059669",
+"accentDark": "#34D399",
+"btnBgLight": "#065F46",
+"btnTextLight": "#FFFFFF",
+"btnBgDark": "#10B981",
+"btnTextDark": "#062E24",
+"cardBorderGradient": "linear-gradient(135deg, rgba(16,185,129,0.4), rgba(251,191,36,0.35))"
+},
+"bgPattern": "ketupat-lantern",
+"modalOrnament": "corner-lantern",
+"walletMotif": "emerald-gold",
+"start": "2027-02-08",
+"end": "2027-03-17"
+},
+"kemerdekaan": {
+"name": "HUT Kemerdekaan RI",
+"greetingTitle": "Dirgahayu Republik Indonesia",
+"greetingSubtitle": "Wujudkan merdeka finansial mulai dari catatan harian yang rapi.",
+"actionIcon": "flag",
+"countdownTarget": "2027-08-17T00:00:00+07:00",
+"colors": {
+"primaryLight": "#B91C1C",
+"accentLight": "#00529C",
+"primaryDark": "#DC2626",
+"accentDark": "#F87171",
+"btnBgLight": "#B91C1C",
+"btnTextLight": "#FFFFFF",
+"btnBgDark": "#EF4444",
+"btnTextDark": "#FFFFFF",
+"cardBorderGradient": "linear-gradient(135deg, rgba(220,38,38,0.45), rgba(255,255,255,0.35))"
+},
+"bgPattern": "bamboo-ribbon",
+"modalOrnament": "corner-ribbon",
+"walletMotif": "merah-putih",
+"start": "2027-08-01",
+"end": "2027-08-31"
+},
+"natal": {
+"name": "Natal",
+"greetingTitle": "Selamat Natal",
+"greetingSubtitle": "Rencanakan hadiah dan liburan tanpa membebani dompet.",
+"actionIcon": "tree",
+"countdownTarget": "2027-12-25T00:00:00+07:00",
+"colors": {
+"primaryLight": "#166534",
+"accentLight": "#B91C1C",
+"primaryDark": "#16A34A",
+"accentDark": "#86EFAC",
+"btnBgLight": "#166534",
+"btnTextLight": "#FFFFFF",
+"btnBgDark": "#22C55E",
+"btnTextDark": "#052E16",
+"cardBorderGradient": "linear-gradient(135deg, rgba(22,101,52,0.4), rgba(185,28,28,0.3))"
+},
+"bgPattern": "snow",
+"modalOrnament": "corner-firework",
+"walletMotif": "pine-gold",
+"start": "2027-12-01",
+"end": "2027-12-29"
+}
+}
 }
