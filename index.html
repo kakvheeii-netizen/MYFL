@@ -116,13 +116,16 @@
     .animate-toast { animation: toastIn 0.25s ease-out; }
   </style>
   <style>
-  .bca-header-gradient{background:var(--dk-header-2);box-shadow:none}
+  .bca-header-gradient{position:relative;overflow:hidden;background:linear-gradient(115deg,var(--dk-header-1) 0%,var(--dk-header-2) 58%,var(--dk-header-3) 100%);border-bottom:1px solid var(--t-header-line,rgba(255,255,255,0.12));box-shadow:0 4px 18px -10px rgba(0,20,50,0.45)}
+  header.bca-header-gradient::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent 0%,var(--t-ad,#38bdf8) 35%,var(--t-a,#0072ce) 65%,transparent 100%);opacity:.85;pointer-events:none;z-index:1}
+  header.bca-header-gradient::after{content:"";position:absolute;right:18%;top:50%;transform:translateY(-50%);width:110px;height:110px;background:var(--t-orn-white) center/contain no-repeat;opacity:.14;pointer-events:none;z-index:0}
   .bca-gradient{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--dk-hero-1),var(--dk-hero-2))}
   main .rounded-2xl{border-radius:14px;box-shadow:0 1px 2px rgba(0,40,90,.06)}
   button:focus-visible,select:focus-visible{outline:2px solid #00a3e0;outline-offset:2px}
-  #dkBar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px max(16px,calc((100% - 80rem)/2 + 32px));font-size:12px;background:var(--dk-card);border-bottom:1px solid var(--dk-border);color:#64748b}
+  #dkBar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px max(16px,calc((100% - 80rem)/2 + 32px));font-size:12px;background:var(--dk-card);border-bottom:1px solid var(--t-bar-line,var(--dk-border));color:#64748b;box-shadow:0 1px 0 rgba(0,0,0,.02)}
   #dkGreet{font-weight:700;color:var(--dk-accent)}.dark #dkGreet{color:#93c5fd}
-  #dkSync{margin-left:auto}#dkSyncBtn{font-weight:700;padding:4px 10px;border-radius:8px;border:1px solid var(--dk-border)}
+  #dkSync{margin-left:auto}#dkSyncBtn{font-weight:700;padding:4px 10px;border-radius:8px;border:1px solid var(--t-bar-line,var(--dk-border));transition:background-color .15s,border-color .15s}
+  #dkSyncBtn:hover{border-color:var(--t-a,#0072ce);background:var(--t-soft,rgba(0,114,206,.06))}
   #dkMap{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;font-size:11px;font-weight:600}
   #dkMap select{display:block;width:100%;margin-top:2px;padding:6px;border-radius:8px;border:1px solid var(--dk-border);background:var(--dk-card)}
   #themeHeaderOrnament{display:none}
@@ -141,10 +144,22 @@
   html.dark[data-theme] .bg-bca-600:hover,
   html.dark[data-theme] #btnAddTxHeader:hover{filter:brightness(1.06)}
   html.dark[data-theme] #btnAddTxHeader>span:first-child{background-color:rgba(11,19,43,0.16)!important;color:var(--t-btn-dark-text,#0B132B)!important}
-  html[data-theme] .bca-gradient::after{content:"";position:absolute;right:8px;top:8px;width:72px;height:72px;background:var(--t-orn-white) center/contain no-repeat;pointer-events:none}
-  html[data-theme] .modal-backdrop>div{position:relative;border-top:3px solid var(--t-a)}
-  html[data-theme] .modal-backdrop>div::before{content:"";position:absolute;left:0;top:0;width:56px;height:56px;background:var(--t-orn) center/contain no-repeat;opacity:.7;pointer-events:none;z-index:1}
-  html[data-theme]:not([data-theme=default]) .dk-wallet{background-image:var(--t-wp),linear-gradient(135deg,var(--t-w1),var(--t-w2))}
+  html[data-theme] .bca-gradient::after{content:"";position:absolute;right:10px;top:10px;width:76px;height:76px;background:var(--t-orn-white) center/contain no-repeat;opacity:.55;pointer-events:none}
+  /* Floating Modals: clean top accent + non-overlapping header watermark */
+  html[data-theme] .modal-backdrop{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  html[data-theme] .modal-backdrop>div{position:relative;border-top:3px solid var(--t-a,#0072ce);box-shadow:0 24px 60px -18px rgba(0,15,40,.42),0 0 0 1px var(--t-modal-ring,rgba(0,82,156,.12))}
+  html.dark[data-theme] .modal-backdrop>div{border-top-color:var(--t-ad,#38bdf8);box-shadow:0 24px 64px -16px rgba(0,0,0,.68),0 0 0 1px var(--t-modal-ring,rgba(56,189,248,.22))}
+  html[data-theme] .modal-backdrop>div>.bca-header-gradient{position:relative;overflow:hidden}
+  html[data-theme] .modal-backdrop>div>.bca-header-gradient>*{position:relative;z-index:1}
+  html[data-theme] .modal-backdrop>div>.bca-header-gradient::after{content:"";position:absolute;right:48px;top:50%;transform:translateY(-50%);width:56px;height:56px;background:var(--t-orn-white) center/contain no-repeat;opacity:.22;pointer-events:none;z-index:0}
+  /* Floating Toast */
+  html[data-theme] #toastContainer>div{border-left:3px solid var(--t-a,#0072ce);box-shadow:0 14px 32px -10px rgba(0,15,40,.35)}
+  html.dark[data-theme] #toastContainer>div{border-left-color:var(--t-ad,#38bdf8)}
+  /* Wallet Cards: refined depth + subtle non-intrusive corner watermark */
+  html[data-theme] .dk-wallet{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 26px -12px rgba(0,20,50,.38);transition:transform .18s ease,box-shadow .18s ease}
+  html[data-theme] .dk-wallet:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 30px -10px rgba(0,20,50,.46)}
+  html[data-theme] .dk-wallet::after{content:"";position:absolute;right:10px;bottom:8px;width:62px;height:62px;background:var(--t-orn-white) center/contain no-repeat;opacity:.14;pointer-events:none;z-index:0}
+  html[data-theme] .dk-wallet .dk-wallet-chip{width:28px;height:20px;border-radius:5px;border:1px solid rgba(255,255,255,.32);background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.06));display:inline-flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
   </style>
   <script>
   const dkJSON=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(_){return {}}};
@@ -214,16 +229,24 @@
     const root=document.documentElement,c=t.colors||{},set=(n,v)=>root.style.setProperty(n,v);
     root.setAttribute('data-theme',key);
     const pl=dkHex(c.primaryLight,'#00529c'),al=dkHex(c.accentLight,'#0072ce'),pd=dkHex(c.primaryDark,'#1e3a8a'),ad=dkHex(c.accentDark,'#38bdf8');
+    window.dkActiveThemeKey=key;
+    const dkRgba=(hex,alpha)=>{const n=parseInt(hex.slice(1),16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${alpha})`};
     set('--t-p',pl);set('--t-a',al);set('--t-pd',pd);set('--t-ad',ad);
     set('--t-btn-dark',ad);set('--t-btn-dark-text','#0B132B');
-    ['1','2','3'].forEach((n,i)=>{set('--dk-header-'+n,i?pl:pd);set('--dk-hero-'+n,i?pl:pd)});
+    set('--t-header-line',dkRgba(ad,0.28));
+    set('--t-bar-line',dkRgba(al,0.22));
+    set('--t-modal-ring',dkRgba(al,0.22));
+    set('--t-soft',dkRgba(al,0.08));
+    set('--dk-header-1',pd);set('--dk-header-2',pl);set('--dk-header-3',pd);
+    set('--dk-hero-1',pd);set('--dk-hero-2',pl);set('--dk-hero-3',al);
     const grad=String(c.cardBorderGradient||'');set('--t-border',/^linear-gradient\([#\w\s%.,()-]+\)$/.test(grad)&&!grad.includes('url')?grad:`linear-gradient(135deg,${al},${ad})`);
     const pat=DK_PATTERN[t.bgPattern]||DK_PATTERN.geometric;
     set('--t-bg',dkUri(64,64,dkStroke(pat,pl,.09)));set('--t-bg-dark',dkUri(64,64,dkStroke(pat,ad,.08)));
     const orn=DK_ORN[t.modalOrnament]||DK_ORN['minimal-wave'];
-    set('--t-orn',dkUri(64,64,dkStroke(orn,al,.55,2)));set('--t-orn-white',dkUri(64,64,dkStroke(orn,'#fde68a',.55,2)));
+    const ornTint=key==='default'?'#bae6fd':'#fde68a';
+    set('--t-orn',dkUri(64,64,dkStroke(orn,al,.5,1.8)));set('--t-orn-white',dkUri(64,64,dkStroke(orn,ornTint,.65,1.8)));
     const w=DK_WALLET[t.walletMotif]||DK_WALLET['classic-blue'];
-    set('--t-w1',w[0]);set('--t-w2',w[1]);set('--t-wp',dkUri(64,64,dkStroke(pat,'#fde68a',.16)));
+    set('--t-w1',w[0]);set('--t-w2',w[1]);set('--t-wp',dkUri(64,64,dkStroke(pat,ornTint,.16)));
     DK_GREET=String(t.greetingTitle||'');
     const sub=document.getElementById('pageSubtitle');if(sub&&t.greetingSubtitle)sub.dataset.themeText=t.greetingSubtitle,sub.textContent=t.greetingSubtitle;
     const left=t.countdownTarget?Math.ceil((Date.parse(t.countdownTarget)-Date.now())/864e5):0;
@@ -231,7 +254,8 @@
     const ic=document.querySelector('#btnAddTxHeader > span');
     if(ic)ic.innerHTML=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${DK_ICON[t.actionIcon]||DK_ICON.plus}"/></svg>`;
     const lbl=document.getElementById('seasonalThemeLabel');if(lbl)lbl.textContent='Tema Event: '+(t.name||key);
-    dkBar()}
+    dkBar();
+    if(window.__dompetkuBridge&&window.__dompetkuBridge.refreshWallets)window.__dompetkuBridge.refreshWallets()}
   addEventListener('DOMContentLoaded',()=>{dkSnapshot(window.__dompetkuBridge.getState());dkBar();setInterval(dkBar,2000)});
   </script>
 </head>
@@ -2002,6 +2026,9 @@
             <li>Tombol <em>Tempel</em> dan <em>Scan</em> tetap ada di menu Utang/Piutang, Langganan, dan Pindah Dana.</li>
             <li>Tombol <em>Pindah Dana</em> di dekat Rincian Rekening dan di menu Dompet dihapus. Gunakan <em>Catat Transaksi</em>.</li>
             <li>Tempel lebih tepat membaca pinjaman teman, tarik tunai, dan <em>top up dari</em>. Pembayaran utang tidak lagi menjadi utang baru.</li>
+            <li><strong>Perbaikan Kontras Tombol Utama:</strong> Tombol <em>+ Catat Transaksi</em> dan aksi utama (<code>.bg-bca-600</code>) tidak lagi tertimpa lapisan putih pada tema musiman di Mode Terang maupun Mode Gelap.</li>
+            <li><strong>Elemen Floating Mengikuti Tema:</strong> Header atas, bilah sapaan/sinkron, modal melayang, dan notifikasi toast kini serasi dengan tema aktif. Ornamen sudut modal dipindahkan ke sisi kanan header modal agar tidak lagi menumpuk di atas judul.</li>
+            <li><strong>12 Variasi Kartu Dompet per Tema:</strong> Setiap tema (<em>BCA Klasik, Tahun Baru, Imlek, Ramadan, Kemerdekaan, Natal</em>) kini memiliki 12 desain kartu dompet berbeda (total 72 variasi) lengkap dengan chip visual, tekstur geometris, dan pembaruan otomatis saat ganti tema.</li>
           </ul>
         </details>
 
@@ -2819,14 +2846,117 @@
         'Tunai': 'from-[#0f766e] to-[#14b8a6]',
         'Investasi': 'from-[#1e40af] to-[#3b82f6]'
       };
-      const WALLET_MOTIFS = [
-        { grad: 'from-[#002c60] via-[#004e98] to-[#0077c8]', overlay: 'background-image: radial-gradient(circle at 88% 18%, rgba(255,255,255,0.18) 0%, transparent 45%);' },
-        { grad: 'from-[#00356b] via-[#005caa] to-[#0284c7]', overlay: 'background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 10px, transparent 10px, transparent 22px);' },
-        { grad: 'from-[#001e42] via-[#004080] to-[#0066ae]', overlay: 'background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px); background-size: 16px 16px;' },
-        { grad: 'from-[#003a75] via-[#0066ae] to-[#0ea5e9]', overlay: 'background-image: linear-gradient(120deg, rgba(255,255,255,0.14) 0%, transparent 40%, rgba(125,211,252,0.16) 100%);' },
-        { grad: 'from-[#002b5c] via-[#00509e] to-[#0369a1]', overlay: 'background-image: linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px); background-size: 24px 24px;' },
-        { grad: 'from-[#004080] via-[#0066ae] to-[#38bdf8]', overlay: 'background-image: radial-gradient(ellipse at 10% 90%, rgba(255,255,255,0.16) 0%, transparent 50%);' }
+      const DK_WALLET_TEXTURES = [
+        'radial-gradient(circle at 88% 18%, rgba(255,255,255,0.20) 0%, transparent 45%)',
+        'repeating-linear-gradient(135deg, rgba(255,255,255,0.07) 0px, rgba(255,255,255,0.07) 10px, transparent 10px, transparent 22px)',
+        'radial-gradient(rgba(255,255,255,0.16) 1.1px, transparent 1.1px)',
+        'linear-gradient(120deg, rgba(255,255,255,0.16) 0%, transparent 42%, rgba(255,255,255,0.10) 100%)',
+        'linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px)',
+        'radial-gradient(ellipse at 10% 90%, rgba(255,255,255,0.18) 0%, transparent 52%)',
+        'repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 14px)',
+        'conic-gradient(from 210deg at 88% 20%, rgba(255,255,255,0.14), transparent 32%, rgba(255,255,255,0.06) 68%, transparent)',
+        'radial-gradient(circle at 14% 20%, rgba(255,255,255,0.16) 0%, transparent 38%), radial-gradient(circle at 86% 86%, rgba(255,255,255,0.12) 0%, transparent 42%)',
+        'repeating-linear-gradient(-45deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 12px)',
+        'linear-gradient(160deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.02) 38%, transparent 55%, rgba(255,255,255,0.12) 100%)',
+        'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.18) 0%, transparent 55%), repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 16px)'
       ];
+      const DK_WALLET_BGSIZE = ['', '', '16px 16px', '', '24px 24px', '', '', '', '', '', '', ''];
+      const dkMkMotifs = (pairs) => pairs.map(([a, b, c, accent], i) => ({
+        bg: `linear-gradient(135deg, ${a} 0%, ${b} 54%, ${c} 100%)`,
+        overlay: `background-image: ${DK_WALLET_TEXTURES[i % 12]};${DK_WALLET_BGSIZE[i % 12] ? ` background-size: ${DK_WALLET_BGSIZE[i % 12]};` : ''}`,
+        accent: accent || 'rgba(255,255,255,0.22)'
+      }));
+      const THEME_WALLET_MOTIFS = {
+        default: dkMkMotifs([
+          ['#002c60', '#004e98', '#0077c8', '#7dd3fc'],
+          ['#00356b', '#005caa', '#0284c7', '#bae6fd'],
+          ['#0f172a', '#1e3a8a', '#2563eb', '#93c5fd'],
+          ['#003a75', '#0066ae', '#0ea5e9', '#e0f2fe'],
+          ['#1e293b', '#334155', '#475569', '#cbd5e1'],
+          ['#0c4a6e', '#0369a1', '#0891b2', '#67e8f9'],
+          ['#001e42', '#003e7e', '#005b9f', '#7dd3fc'],
+          ['#134e4a', '#0f766e', '#0d9488', '#5eead4'],
+          ['#172554', '#1d4ed8', '#3b82f6', '#bfdbfe'],
+          ['#0f2942', '#1b4965', '#2a6f97', '#90e0ef'],
+          ['#1e1b4b', '#312e81', '#4338ca', '#a5b4fc'],
+          ['#002244', '#004488', '#006bb3', '#7dd3fc']
+        ]),
+        tahun_baru: dkMkMotifs([
+          ['#0a1628', '#003f82', '#026aa2', '#fbbf24'],
+          ['#111827', '#1e293b', '#92400e', '#fcd34d'],
+          ['#0b1f3a', '#1e3a8a', '#b45309', '#fde68a'],
+          ['#172554', '#1d4ed8', '#0369a1', '#fef08a'],
+          ['#1f2937', '#374151', '#4b5563', '#fbbf24'],
+          ['#091426', '#162d50', '#78350f', '#f59e0b'],
+          ['#0f172a', '#0c4a6e', '#0284c7', '#fde047'],
+          ['#1e1b4b', '#3730a3', '#6d28d9', '#fcd34d'],
+          ['#18181b', '#27272a', '#a16207', '#fde68a'],
+          ['#042f2e', '#0f766e', '#1e3a8a', '#fbbf24'],
+          ['#31102f', '#4c1d4b', '#854d0e', '#fde68a'],
+          ['#1c1917', '#44403c', '#b45309', '#fef08a']
+        ]),
+        imlek: dkMkMotifs([
+          ['#5c0a0a', '#991b1b', '#dc2626', '#fbbf24'],
+          ['#7f1d1d', '#b91c1c', '#d97706', '#fde68a'],
+          ['#450a0a', '#881337', '#be123c', '#fcd34d'],
+          ['#064e3b', '#065f46', '#b45309', '#fde68a'],
+          ['#78350f', '#b45309', '#d97706', '#fef08a'],
+          ['#6b0f1a', '#a4161a', '#e5383b', '#fbbf24'],
+          ['#18181b', '#450a0a', '#991b1b', '#f59e0b'],
+          ['#831843', '#9d174d', '#be123c', '#fde68a'],
+          ['#3b0764', '#581c87', '#991b1b', '#fcd34d'],
+          ['#92400e', '#c2410c', '#dc2626', '#fef08a'],
+          ['#4c0519', '#881337', '#b45309', '#fbbf24'],
+          ['#0f3d3e', '#115e59', '#991b1b', '#fde68a']
+        ]),
+        ramadan: dkMkMotifs([
+          ['#022c22', '#065f46', '#047857', '#fbbf24'],
+          ['#064e3b', '#0f766e', '#b45309', '#fde68a'],
+          ['#0f172a', '#064e3b', '#0d9488', '#fcd34d'],
+          ['#14532d', '#166534', '#4d7c0f', '#fef08a'],
+          ['#134e4a', '#0e7490', '#0369a1', '#fde68a'],
+          ['#365314', '#3f6212', '#854d0e', '#fef08a'],
+          ['#0c2d48', '#145374', '#065f46', '#fbbf24'],
+          ['#115e59', '#0f766e', '#10b981', '#fde68a'],
+          ['#1c1917', '#292524', '#065f46', '#f59e0b'],
+          ['#1f2937', '#064e3b', '#78350f', '#fde68a'],
+          ['#083344', '#0e7490', '#155e75', '#fcd34d'],
+          ['#3b2314', '#6b4226', '#065f46', '#fde68a']
+        ]),
+        kemerdekaan: dkMkMotifs([
+          ['#7f1d1d', '#b91c1c', '#dc2626', '#fef2f2'],
+          ['#881337', '#be123c', '#e11d48', '#fde68a'],
+          ['#450a0a', '#991b1b', '#b91c1c', '#ffffff'],
+          ['#1e293b', '#475569', '#991b1b', '#fde68a'],
+          ['#5c0a0a', '#7f1d1d', '#9f1239', '#ffffff'],
+          ['#991b1b', '#c81e1e', '#ef4444', '#fef2f2'],
+          ['#18181b', '#27272a', '#991b1b', '#fca5a5'],
+          ['#78350f', '#92400e', '#991b1b', '#fde68a'],
+          ['#4c0519', '#881337', '#be123c', '#fecdd3'],
+          ['#7c2d12', '#b91c1c', '#ea580c', '#fef3c7'],
+          ['#0f172a', '#1e3a8a', '#991b1b', '#fef2f2'],
+          ['#1c1917', '#7f1d1d', '#b45309', '#fde68a']
+        ]),
+        natal: dkMkMotifs([
+          ['#052e16', '#14532d', '#166534', '#fbbf24'],
+          ['#7f1d1d', '#991b1b', '#14532d', '#fde68a'],
+          ['#0f172a', '#1e3a5f', '#14532d', '#e2e8f0'],
+          ['#78350f', '#a16207', '#14532d', '#fef08a'],
+          ['#1e293b', '#334155', '#0f766e', '#e2e8f0'],
+          ['#064e3b', '#103d27', '#92400e', '#fde68a'],
+          ['#4c0519', '#7f1d1d', '#881337', '#fde68a'],
+          ['#083344', '#155e75', '#0f766e', '#e0f2fe'],
+          ['#0a2e1f', '#1b5e3a', '#15803d', '#fef08a'],
+          ['#334155', '#475569', '#64748b', '#f8fafc'],
+          ['#3b1d14', '#7f1d1d', '#b45309', '#fde68a'],
+          ['#2e1065', '#4c1d95', '#14532d', '#fde68a']
+        ])
+      };
+      const WALLET_MOTIFS = THEME_WALLET_MOTIFS.default;
+      function getActiveWalletMotifs() {
+        const k = (window.dkActiveThemeKey || document.documentElement.getAttribute('data-theme') || 'default').toLowerCase();
+        return THEME_WALLET_MOTIFS[k] || THEME_WALLET_MOTIFS.default;
+      }
 
       const MONTH_NAMES = [
         'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -3081,6 +3211,7 @@
         },
         showToast: (msg, type) => showToast(msg, type),
         openConfirm: (title, msg, onOk) => openConfirm(title, msg, onOk),
+        refreshWallets: () => { if (typeof renderWallets === 'function') { renderWallets(); if (window.lucide) lucide.createIcons(); } },
         resetToEmpty: () => {
           state = buildEmptyState(); dkSnapshot(state);
           try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
@@ -4066,28 +4197,36 @@
           grid.innerHTML = `<div class="col-span-full py-10 text-center text-sm text-slate-400">Belum ada dompet.</div>`;
           return;
         }
+        const activeMotifs = getActiveWalletMotifs();
         grid.innerHTML = state.wallets.map((w, idx) => {
           const bal = getWalletBalance(w.id);
-          const motifIdx = typeof w.motifIndex === 'number' ? w.motifIndex % WALLET_MOTIFS.length : idx % WALLET_MOTIFS.length;
-          const motif = WALLET_MOTIFS[motifIdx] || WALLET_MOTIFS[0];
+          const motifIdx = (typeof w.motifIndex === 'number' ? w.motifIndex : idx) % activeMotifs.length;
+          const safeIdx = (motifIdx + activeMotifs.length) % activeMotifs.length;
+          const motif = activeMotifs[safeIdx] || activeMotifs[0];
 
           return `
-            <div class="dk-wallet rounded-2xl p-5 text-white bg-gradient-to-br ${motif.grad} shadow-md flex flex-col justify-between min-h-[150px] relative overflow-hidden">
+            <div class="dk-wallet rounded-2xl p-5 text-white flex flex-col justify-between min-h-[156px] relative overflow-hidden border border-white/15" style="background-image:${motif.bg}">
               <div class="absolute inset-0 pointer-events-none" style="${motif.overlay}"></div>
-              <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10 pointer-events-none"></div>
+              <div class="absolute -right-7 -top-7 w-28 h-28 rounded-full pointer-events-none" style="background:radial-gradient(circle,${motif.accent}33 0%,transparent 70%)"></div>
               <div class="flex items-start justify-between relative z-10">
                 <div>
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-sky-100/90">${escapeHtml(w.type)}</span>
-                  <h4 class="text-lg font-extrabold mt-0.5">${escapeHtml(w.name)}</h4>
+                  <div class="flex items-center gap-2">
+                    <span class="dk-wallet-chip" aria-hidden="true"></span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-white/85">${escapeHtml(w.type)}</span>
+                  </div>
+                  <h4 class="text-lg font-extrabold mt-1.5 leading-tight drop-shadow-sm">${escapeHtml(w.name)}</h4>
                 </div>
                 <div class="flex items-center gap-1">
                   <button type="button" data-edit-wallet="${w.id}" title="Edit" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                   <button type="button" data-del-wallet="${w.id}" title="Hapus" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                 </div>
               </div>
-              <div class="relative z-10 mt-6">
-                <p class="text-xs text-sky-100/90">Saldo Realtime</p>
-                <p class="text-2xl font-extrabold tabular-nums tracking-tight">${displayMoney(bal)}</p>
+              <div class="relative z-10 mt-5 flex items-end justify-between gap-2">
+                <div>
+                  <p class="text-[11px] text-white/80 font-medium">Saldo Realtime</p>
+                  <p class="text-2xl font-extrabold tabular-nums tracking-tight drop-shadow-sm">${displayMoney(bal)}</p>
+                </div>
+                <span class="text-[10px] font-bold tracking-widest uppercase text-white/60">#${String(safeIdx + 1).padStart(2, '0')}</span>
               </div>
             </div>
           `;
