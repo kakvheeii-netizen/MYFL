@@ -1127,7 +1127,7 @@
         </div>
 
         <div id="scanPreviewWrap" class="hidden rounded-xl overflow-hidden border border-blue-100 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 max-h-48 flex items-center justify-center">
-          <img id="scanPreviewImg" alt="Pratinjau nota" class="max-h-48 w-auto object-contain" />
+          <img id="scanPreviewImg" alt="Pratinjau nota" style="display:none" class="max-h-48 w-auto object-contain" />
         </div>
 
         <div id="scanProgressWrap" class="hidden space-y-1.5">
@@ -1673,7 +1673,7 @@
             <span id="appModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 text-bca-700 dark:text-sky-300 shrink-0">Browser</span>
           </div>
           <div id="loggedUserCard" class="hidden rounded-xl bg-white/85 dark:bg-slate-900/75 border border-blue-200/80 dark:border-slate-700 px-3 py-2 flex items-center gap-2.5">
-            <img id="loggedUserPhoto" alt="" style="display:none" onerror="this.style.display='none';var f=document.getElementById('loggedUserFallbackIcon');if(f)f.classList.remove('hidden');" class="w-8 h-8 rounded-full object-cover shrink-0 border border-blue-200 dark:border-slate-700" />
+            <img id="loggedUserPhoto" alt="" style="display:none" onerror="this.removeAttribute('src');this.style.display='none';var f=document.getElementById('loggedUserFallbackIcon');if(f)f.classList.remove('hidden');" class="w-8 h-8 rounded-full object-cover shrink-0 border border-blue-200 dark:border-slate-700" />
             <div id="loggedUserFallbackIcon" class="w-8 h-8 rounded-full bg-bca-600/15 text-bca-700 dark:text-sky-300 flex items-center justify-center shrink-0">
               <i data-lucide="user" class="w-4 h-4"></i>
             </div>
@@ -1943,6 +1943,7 @@
             <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Gambar pratinjau nota dan foto profil dibersihkan dengan benar, dan cache offline diperbarui.</li>
             <li>Kategori item <em>Talangi (Piutang)</em> kini bisa dipilih dan tercatat di catatan transaksi.</li>
             <li>Perbaikan: item yang dikunci tidak menanggung admin/pajak, dan biayanya dibagi ulang ke item lain.</li>
             <li>Panduan Scan Nota dilengkapi cara memakai status item dan kunci admin.</li>
@@ -4602,7 +4603,7 @@
           lastScanPreviewUrl = null;
         }
         const img = document.getElementById('scanPreviewImg');
-        if (img) img.removeAttribute('src');
+        if (img) { img.removeAttribute('src'); img.style.display = 'none'; }
         document.getElementById('scanPreviewWrap').classList.add('hidden');
         document.getElementById('scanProgressWrap').classList.add('hidden');
         document.getElementById('scanResultBox').classList.add('hidden');
@@ -4948,6 +4949,7 @@
         if (lastScanPreviewUrl) { try { URL.revokeObjectURL(lastScanPreviewUrl); } catch (e) {} }
         lastScanPreviewUrl = URL.createObjectURL(file);
         document.getElementById('scanPreviewImg').src = lastScanPreviewUrl;
+        document.getElementById('scanPreviewImg').style.display = '';
         document.getElementById('scanPreviewWrap').classList.remove('hidden');
         document.getElementById('scanProgressWrap').classList.remove('hidden');
         document.getElementById('scanResultBox').classList.add('hidden');
@@ -8160,6 +8162,7 @@
         const fallbackEl = document.getElementById('loggedUserFallbackIcon');
         if (!card || !nameEl || !emailEl) return;
         if (!user || !user.emailAddress) {
+          if (photoEl) { photoEl.removeAttribute('src'); photoEl.style.display = 'none'; }
           card.classList.add('hidden');
           return;
         }
