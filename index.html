@@ -1852,7 +1852,7 @@
             <li>Tekan <strong>Scan Nota</strong> lalu foto struk langsung atau pilih gambar. Bawaannya diproses lokal di perangkat; centang <strong>Gunakan AI Vision (Opt-in)</strong> hanya jika ingin memakai Gemini Flash.</li>
             <li>Nyalakan <strong>Pisahkan Item per Kategori</strong>. Jika ada <strong>Biaya Admin / Pajak</strong>, pilih <em>Proporsional Harga</em> atau <em>Bagi Rata</em> lalu tekan <strong>Bagikan ke Item</strong> (item terakhir menyerap sisa pembulatan).</li>
             <li><strong>Campur dalam satu nota:</strong> tiap item bisa <em>Bayar Sendiri</em>, <em>Talangi (Piutang)</em>, atau <em>Dibayari (Utang)</em>.</li>
-            <li><strong>Menalangi Teman (Piutang):</strong> Pilih status <strong>Talangi (Piutang)</strong> pada item milik teman. <em>Analogi:</em> Uangmu keluar dulu di kasir → saldo dompetmu berkurang sekarang, dan tagihan teman masuk ke daftar <strong>Piutang</strong> (jatuh tempo +7 hari).</li>
+            <li><strong>Menalangi Teman (Piutang):</strong> Pilih status <strong>Talangi (Piutang)</strong> pada item milik teman. Kategori yang dipilih tampil di catatan, sedangkan di histori tetap <em>Piutang</em> agar tidak dihitung sebagai pengeluaranmu. <em>Analogi:</em> Uangmu keluar dulu di kasir → saldo dompetmu berkurang sekarang, dan tagihan teman masuk ke daftar <strong>Piutang</strong> (jatuh tempo +7 hari).</li>
             <li><strong>Ditalangi Teman (Utang):</strong> Pada item yang dibayarkan teman, pilih status <strong>Dibayari (Utang)</strong> dan isi namanya. <em>Analogi:</em> Temanmu yang bayar kasir dulu → saldo dompetmu hari ini tidak berkurang, jajanmu tetap dihitung sebagai <strong>Pengeluaran</strong>, dan kewajiban bayar ke teman masuk ke daftar <strong>Utang</strong> (jatuh tempo +7 hari).</li>
             <li><strong>Kunci admin</strong> (muncul bila ada biaya admin/pajak): item yang dikunci tidak menanggung admin, baik dikunci sebelum maupun sesudah dibagi. Biayanya langsung dibagi ulang ke item lain. Minimal 1 item tetap menanggung admin.</li>
             <li><strong>Contoh kunci:</strong> admin Rp4.000, item Rp10.000 (dikunci), Rp10.000, dan Rp30.000. Dengan <em>Proporsional Harga</em>, hasilnya Rp0, Rp1.000, dan Rp3.000.</li>
@@ -1943,6 +1943,7 @@
             <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Kategori item <em>Talangi (Piutang)</em> kini bisa dipilih dan tercatat di catatan transaksi.</li>
             <li>Perbaikan: item yang dikunci tidak menanggung admin/pajak, dan biayanya dibagi ulang ke item lain.</li>
             <li>Panduan Scan Nota dilengkapi cara memakai status item dan kunci admin.</li>
             <li>Pilihan ganda di atas daftar item dihapus. Status dan nama teman kini diatur di tiap item. Tombol <em>Kunci status</em> dihapus.</li>
@@ -5345,7 +5346,7 @@
                 <div class="grid grid-cols-12 gap-1.5 items-center">
                   <input data-si-idx="${i}" data-si-field="name" type="text" value="${escapeHtml(it.name)}" placeholder="Nama item" class="col-span-4 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
                   <input data-si-idx="${i}" data-si-field="amount" type="text" inputmode="decimal" data-money="true" value="${baseAmt ? formatMoneyDots(baseAmt) : ''}" placeholder="Harga" class="col-span-3 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold tabular-nums" />
-                  <select data-si-idx="${i}" data-si-field="category" ${it.payer === 'piutang' ? 'disabled title="Dicatat sebagai Piutang"' : ''} class="col-span-4 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-50">${cats.map(c => `<option value="${escapeHtml(c)}" ${c === it.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select>
+                  <select data-si-idx="${i}" data-si-field="category" class="col-span-4 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">${cats.map(c => `<option value="${escapeHtml(c)}" ${c === it.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select>
                   <button type="button" data-si-del="${i}" title="Hapus item" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-center">✕</button>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
@@ -5573,7 +5574,7 @@
             const detail = itemName + (shareAmt > 0 ? ` (${formatIDR(baseAmt)} + Admin/Pajak ${formatIDR(shareAmt)})` : '');
             if (it.payer === 'piutang') {
               const debtId = addDebt('piutang', nameOf(it), subtotal, `Talangan Scan Nota: ${detail}`);
-              addTx({ type: 'expense', amount: subtotal, category: 'Piutang', debtId, debtRole: 'origin', note: `Meminjamkan ke ${nameOf(it)} - ${detail}` });
+              addTx({ type: 'expense', amount: subtotal, category: 'Piutang', itemCategory: it.category, debtId, debtRole: 'origin', note: `Meminjamkan ke ${nameOf(it)} - ${detail} [${it.category}]` });
               piutangCount++;
             } else if (it.payer === 'utang') {
               const key = nameOf(it).toLowerCase();
