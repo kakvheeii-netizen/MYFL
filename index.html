@@ -143,12 +143,24 @@
   const dkKey=(n)=>String(n||'').toLowerCase().replace(/\b(rp|idr|rb|ribu|jt|juta|k|kemarin|besok|lusa|hari ini|tgl|admin|pajak|bca|gopay|ovo|dana|mandiri|bri|bni|tunai|cash)\b|[\d.,%\/-]+(rb|k|jt)?/g,' ').replace(/\s+/g,' ').trim();
   function dkLearn(n,c){const k=dkKey(n);if(!k)return;const m=dkJSON('dompetku_learn');m[k]=c;dkSet('dompetku_learn',JSON.stringify(m))}
   function dkLearned(n,valid){const c=dkJSON('dompetku_learn')[dkKey(n)];return valid.includes(c)?c:''}
-  const DK_LISTS=['wallets','transactions','goals','debts','recurring'];
-  const dkIds=(s)=>DK_LISTS.flatMap(l=>(s[l]||[]).map(x=>x.id));
-  let dkPrev=null;
-  function dkSnapshot(s){dkPrev=new Set(dkIds(s))}
-  function dkTrackDeletes(s){const now=new Set(dkIds(s));s.deleted=s.deleted||{};if(dkPrev)dkPrev.forEach(id=>{if(!now.has(id))s.deleted[id]=new Date().toISOString()});now.forEach(id=>delete s.deleted[id]);dkPrev=now}
-  function dkDropDeleted(s){DK_LISTS.forEach(l=>s[l]=(s[l]||[]).filter(x=>!s.deleted[x.id]));return s}
+  const DK_LISTS=['wallets','transactions','goals','debts','recurring','categories'];
+  const dkSig=(x)=>JSON.stringify({...x,updatedAt:undefined});
+  const dkItems=(s)=>DK_LISTS.flatMap(l=>s[l]||[]);
+  let dkPrev=null,dkBud={};
+  function dkSnapshot(s){dkPrev=new Map(dkItems(s).map(x=>[x.id,dkSig(x)]));dkBud={...(s.budgets||{})}}
+  function dkTrackDeletes(s){const t=new Date().toISOString(),now=new Set();s.deleted=s.deleted||{};s.budgetAt=s.budgetAt||{};
+    dkItems(s).forEach(x=>{now.add(x.id);if(dkPrev&&(s.deleted[x.id]||(dkPrev.has(x.id)&&dkPrev.get(x.id)!==dkSig(x))))x.updatedAt=t;delete s.deleted[x.id]});
+    if(dkPrev){dkPrev.forEach((_,id)=>{if(!now.has(id))s.deleted[id]=t});new Set([...Object.keys(dkBud),...Object.keys(s.budgets||{})]).forEach(k=>{if(dkBud[k]!==(s.budgets||{})[k])s.budgetAt[k]=t})}
+    dkSnapshot(s)}
+  function dkDropDeleted(s){DK_LISTS.forEach(l=>s[l]=(s[l]||[]).filter(x=>!s.deleted[x.id]||(x.updatedAt||'')>s.deleted[x.id]));return s}
+  function dkMergeMeta(local,remote){const deleted={...(remote.deleted||{})},budgets={},budgetAt={};
+    Object.entries(local.deleted||{}).forEach(([k,v])=>{if(v>(deleted[k]||''))deleted[k]=v});
+    const L=local.budgetAt||{},R=remote.budgetAt||{};
+    new Set([local.budgets,remote.budgets,L,R].flatMap(o=>Object.keys(o||{}))).forEach(k=>{
+      const useR=(R[k]||'')>(L[k]||''),src=useR?remote:local,other=useR?local:remote,at=useR?R[k]:L[k];
+      if(at)budgetAt[k]=at;
+      const v=(src.budgets||{})[k]??(at?undefined:(other.budgets||{})[k]);if(v!==undefined)budgets[k]=v});
+    return {deleted,budgets,budgetAt}}
   function dkMapCols(headers,auto){
     const sig='dompetku_map_'+headers.join('|'),saved=dkJSON(sig),cols=auto.map((a,i)=>i in saved?saved[i]:a);
     let box=document.getElementById('dkMap');
@@ -1736,7 +1748,7 @@
             </div>
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">Catatan Pembaruan</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.2.0</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.2.2</span>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
@@ -7319,9 +7331,9 @@
           ? Object.entries(contrib).map(([m, v]) => `<div class="flex justify-between"><span>${escapeHtml(m)}</span><strong class="tabular-nums">${displayMoney(v)} (${totalDep ? Math.round((v / totalDep) * 100) : 0}%)</strong></div>`).join('')
           : '<p class="text-slate-400">Belum ada setoran anggota.</p>';
         const cntEl = document.getElementById('swTxCount');
-        if (cntEl) cntEl.textContent = `${sw.transactions.length} catatan`;
-        document.getElementById('swTxList').innerHTML = sw.transactions.length
-          ? [...sw.transactions].reverse().map(t => `
+        if (cntEl) cntEl.textContent = `${sw.transactions.filter(t => !t.deletedAt).length} catatan`;
+        document.getElementById('swTxList').innerHTML = sw.transactions.some(t => !t.deletedAt)
+          ? sw.transactions.filter(t => !t.deletedAt).reverse().map(t => `
               <div class="px-5 py-3 flex justify-between items-center gap-3 hover:bg-bca-50/40 dark:hover:bg-slate-800/40">
                 <div class="min-w-0">
                   <p class="font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(t.member || 'Anggota')} • ${escapeHtml(t.note || (t.kind === 'deposit' ? 'Setor Dana' : 'Pengeluaran Bersama'))}</p>
@@ -7341,7 +7353,8 @@
         const id = del.dataset.delSw;
         openConfirm('Hapus Catatan Kas Bersama?', 'Catatan ini akan dihapus dari Dompet Bersama.', () => {
           const sw = loadSharedWallet();
-          sw.transactions = sw.transactions.filter(t => t.id !== id);
+          const gone = new Date().toISOString();
+          sw.transactions = sw.transactions.map(t => t.id === id ? { ...t, deletedAt: gone, updatedAt: gone } : t);
           saveSharedWallet(sw); renderSharedWallet();
           if (window.lucide) lucide.createIcons();
           showToast('Catatan kas bersama dihapus.');
@@ -7499,7 +7512,7 @@
         const sw = loadSharedWallet();
         const wb = XLSX.utils.book_new();
         const rows = [['Tanggal', 'Jenis', 'Anggota', 'Nominal (Rp)', 'Keterangan']];
-        (sw.transactions || []).forEach(t => rows.push([t.date, t.kind === 'deposit' ? 'Setor Dana' : 'Pengeluaran', t.member || '-', Number(t.amount) || 0, t.note || '']));
+        (sw.transactions || []).filter(t => !t.deletedAt).forEach(t => rows.push([t.date, t.kind === 'deposit' ? 'Setor Dana' : 'Pengeluaran', t.member || '-', Number(t.amount) || 0, t.note || '']));
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Kas Bersama');
         const payload = JSON.stringify(sw);
         const chunks = [['DOMPETKU_SW_BACKUP_V1']];
@@ -7528,7 +7541,7 @@
         doc.text(`${sw.name || 'Kas Bersama'} — Rekap Dompet Bersama`, tx, 36);
         doc.setFontSize(9); doc.setFont('helvetica', 'normal');
         doc.text(`Dicetak: ${formatDateID(todayISO())} • Anggaran: ${formatIDR(sw.budget || 0)}`, tx, 53);
-        const body = (sw.transactions || []).map(t => [
+        const body = (sw.transactions || []).filter(t => !t.deletedAt).map(t => [
           formatDateID(t.date),
           t.kind === 'deposit' ? 'Setor' : 'Keluar',
           t.member || '-',
@@ -7612,6 +7625,7 @@
       let isInitialSyncComplete = false;
       function isStateTrulyEmpty(st) {
         if (!st) return true;
+        if (Object.keys(st.deleted || {}).length) return false; // kosong karena dihapus pengguna: wajib diunggah
         return (!st.transactions || st.transactions.length === 0) &&
           (!st.debts || st.debts.length === 0) &&
           (!st.recurring || st.recurring.length === 0) &&
@@ -7814,21 +7828,12 @@
       }
 
       function mergeStatesById(localState, remoteState) {
-        const mergedBudgets = { ...(remoteState.budgets || {}), ...(localState.budgets || {}) };
-        const deleted = { ...(remoteState.deleted || {}), ...(localState.deleted || {}) };
-        return dkDropDeleted({
-          ...remoteState,
-          ...localState,
-          deleted,
-          categories: mergeArraysById(localState.categories, remoteState.categories),
-          wallets: mergeArraysById(localState.wallets, remoteState.wallets),
-          transactions: mergeArraysById(localState.transactions, remoteState.transactions),
-          goals: mergeArraysById(localState.goals, remoteState.goals),
-          debts: mergeArraysById(localState.debts, remoteState.debts),
-          recurring: mergeArraysById(localState.recurring, remoteState.recurring),
-          budgets: mergedBudgets,
-          last_updated: new Date().toISOString()
-        });
+        const out = { ...remoteState, ...localState, ...dkMergeMeta(localState, remoteState) };
+        DK_LISTS.forEach((l) => { out[l] = mergeArraysById(localState[l], remoteState[l]); });
+        const names = new Set();
+        out.categories = out.categories.filter((c) => { const k = String(c.name).toLowerCase() + '|' + c.type; if (names.has(k)) return false; names.add(k); return true; });
+        out.last_updated = out.dataUpdatedAt = new Date().toISOString();
+        return dkDropDeleted(out);
       }
 
       function formatStateStats(st) {
@@ -7853,7 +7858,7 @@
         };
         document.getElementById('btnScMerge').onclick = () => finish(mergeStatesById(localState, remoteState), true);
         document.getElementById('btnScUseDrive').onclick = () => finish(remoteState, false);
-        document.getElementById('btnScUseLocal').onclick = () => finish(localState, true);
+        document.getElementById('btnScUseLocal').onclick = () => { window.__dkOverwrite = true; finish(localState, true); };
       }
 
       function isSignedIn() {
@@ -7988,7 +7993,23 @@
         }
         try {
           const waiting0 = dkGet('dompetku_waiting');
-          await writeToDrive(accessToken, stamped);
+          const overwrite = window.__dkOverwrite === true;
+          let outgoing = stamped, pulled = false;
+          if (!overwrite) {
+            const { fileId, data: remote } = await readFromDrive(accessToken);
+            if (fileId) driveFileId = fileId;
+            if (remote) { outgoing = mergeStatesById(stamped, remote); pulled = true; }
+          }
+          await writeToDrive(accessToken, outgoing);
+          window.__dkOverwrite = false;
+          if (pulled) {
+            // gabungkan lagi dengan keadaan layar, agar ketikan selama unggah tidak hilang
+            const cur = window.__dompetkuBridge.getState();
+            const view = mergeStatesById(cur, outgoing);
+            view.last_updated = view.dataUpdatedAt = outgoing.last_updated;
+            window.__dompetkuBridge.applyRemoteState(view);
+            await idbSave(view);
+          }
           dkSet('dompetku_waiting', Math.max(0, dkGet('dompetku_waiting') - waiting0)); dkSet('dompetku_saved_at', Date.now());
           pendingSync = false;
           try { localStorage.removeItem('dompetku_pending_sync'); } catch (_) {}
@@ -8080,7 +8101,7 @@
             return;
           }
           if (remote && currentLocal) {
-            const localIsEmpty = (!currentLocal.transactions || currentLocal.transactions.length === 0) &&
+            const localIsEmpty = !Object.keys(currentLocal.deleted || {}).length && (!currentLocal.transactions || currentLocal.transactions.length === 0) &&
               (!currentLocal.debts || currentLocal.debts.length === 0) &&
               (!currentLocal.recurring || currentLocal.recurring.length === 0) &&
               (currentLocal.wallets || []).every(w => (Number(w.initialBalance) || 0) === 0);
@@ -8659,7 +8680,7 @@
           merged = {
             fileId: meta.id,
             name: useRemoteMeta ? (remoteSw.name || localSw.name || 'Kas Bersama') : (localSw.name || remoteSw.name || 'Kas Bersama'),
-            budget: useRemoteMeta ? (Number(remoteSw.budget) ?? Number(localSw.budget) ?? 0) : (Number(localSw.budget) ?? Number(remoteSw.budget) ?? 0),
+            budget: Number(useRemoteMeta ? (remoteSw.budget ?? localSw.budget) : (localSw.budget ?? remoteSw.budget)) || 0,
             metaUpdatedAt: new Date(Math.max(lMeta, rMeta) || Date.now()).toISOString(),
             transactions: mergedTx,
             last_updated: new Date().toISOString()
