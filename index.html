@@ -1748,7 +1748,7 @@
             </div>
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">Catatan Pembaruan</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.2.2</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.2.3</span>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
@@ -1811,6 +1811,7 @@
             <li>Tekan <strong>Scan Nota</strong> di atas, lalu foto struk secara langsung atau pilih foto dari galeri.</li>
             <li>Secara bawaan, total belanja digabung menjadi 1 transaksi dengan rincian barang di bagian catatan.</li>
             <li>Ingin memisahkan kategori (misal makanan &amp; minuman)? Nyalakan saklar <strong>Pisahkan Item per Kategori</strong>, hapus item yang tidak diperlukan, lalu simpan sekaligus.</li>
+            <li>Bawaannya nota dibaca di perangkat. Centang <strong>Gunakan AI Vision</strong> hanya jika setuju foto dikirim ke Gemini.</li>
           </ol>
         </details>
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
@@ -1833,7 +1834,7 @@
           <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">8. Dompet Bersama (Pasangan / Keluarga)</summary>
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
             <li><strong>Untuk pembuat:</strong> Buka <strong>Menu Lainnya → Dompet Bersama</strong>, klik <strong>Sinkron Drive Bersama</strong>, lalu buka file di Google Drive dan bagikan akses <em>Editor</em> ke email pasangan Anda.</li>
-            <li><strong>Untuk anggota:</strong> Tempel link file dari pembuat ke kolom tautan, klik <strong>Tautkan File</strong>, lalu tekan <strong>Sinkron Drive Bersama</strong>.</li>
+            <li><strong>Untuk anggota:</strong> Biarkan kolom tautan kosong, klik <strong>Tautkan File</strong>, pilih file yang dibagikan lewat pemilih Google, lalu tekan <strong>Sinkron Drive Bersama</strong>.</li>
             <li>Catatan kas bersama <strong>terpisah penuh</strong> dari dompet pribadi dan tidak memotong saldo rekening pribadi secara otomatis. Gunakan tombol <strong>Unduh Rekap</strong> untuk menyimpan laporan khusus kas bersama.</li>
             <li>Menekan <strong>Putuskan Tautan</strong> hanya melepas sambungan di HP/PC Anda sendiri tanpa menghapus catatan milik anggota lain.</li>
           </ol>
@@ -1877,6 +1878,44 @@
             <li>Tombol merah <strong>Reset Aplikasi ke Kondisi Awal</strong> akan mengosongkan seluruh catatan di perangkat dan di Google Drive pribadi, <strong>kecuali</strong> file Dompet Bersama di Google Drive.</li>
           </ol>
         </details>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">15. Status Sinkron &amp; Tombol Sinkron Sekarang</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Baris di bawah header menampilkan waktu terakhir tersimpan dan jumlah perubahan yang menunggu.</li>
+            <li>Tekan <strong>Sinkron sekarang</strong> setelah kembali online atau jika data antar perangkat belum sama.</li>
+            <li>Data Drive digabungkan dulu sebelum disimpan. Pilihan <strong>Pakai Data Lokal</strong> tetap menimpa Drive.</li>
+            <li>Perbarui aplikasi di semua perangkat dan gunakan jam otomatis.</li>
+          </ol>
+        </details>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">16. Memilih Kolom Saat Impor Mutasi</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Setelah file dipilih, periksa pilihan <strong>Tanggal, Keterangan, Jenis, Debit, Kredit, Nominal</strong>.</li>
+            <li>Ganti kolom yang salah. Daftar dibaca ulang dan pilihan diingat untuk judul kolom yang sama di perangkat ini.</li>
+          </ol>
+        </details>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">17. Kategori yang Belajar</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Perbaiki kategori di Smart Paste lalu simpan. Catatan serupa berikutnya memakai kategori itu.</li>
+            <li>Ingatan ini hanya di perangkat ini, tanpa kuota AI, dan hilang saat aplikasi direset.</li>
+          </ol>
+        </details>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">18. Menghapus Data di Beberapa Perangkat</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Hapus seperti biasa dan tunggu status tersimpan. Perangkat lain mengikuti saat tersinkron.</li>
+            <li>Untuk kas bersama, kedua pihak perlu menekan <strong>Sinkron Drive Bersama</strong>.</li>
+            <li>Penanda hapus kas bersama disimpan 30 hari, jadi sinkronkan secara berkala.</li>
+          </ol>
+        </details>
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
+          <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">19. Tema Acara</summary>
+          <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Tema dan ornamen mengikuti pengaturan pengelola aplikasi, dan nama tema aktif tampil di Pengaturan.</li>
+            <li>Pengelola dapat mengganti nilai <code>activeTheme</code> di <code>theme-config.json</code>, atau memakai <code>auto</code> untuk acara bertanggal tetap.</li>
+          </ol>
+        </details>
         <button id="btnFaqBackBottom" type="button" class="w-full mt-2 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-bca-50 text-bca-700 dark:text-sky-300 text-xs font-bold transition">
           ← Kembali ke Pengaturan
         </button>
@@ -1885,18 +1924,60 @@
       <!-- DEDICATED CATATAN PEMBARUAN / CHANGELOG SUB-VIEW -->
       <div id="settingsChangelogView" class="hidden p-4 space-y-2.5 overflow-y-auto scrollbar-thin flex-1">
         <div class="rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/60 dark:bg-slate-800/60 p-3 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-          <p class="font-bold text-bca-900 dark:text-white mb-1">Arti Angka Versi (contoh: <code>v3.1.0</code>)</p>
+          <p class="font-bold text-bca-900 dark:text-white mb-1">Arti Angka Versi (contoh: <code>v3.2.3</code>)</p>
           <p>• <strong>Angka 1 (3)</strong>: Update Besar / perombakan arsitektur &amp; tampilan.<br/>
-          • <strong>Angka 2 (1)</strong>: Penambahan fitur baru atau peningkatan besar.<br/>
-          • <strong>Angka 3 (0)</strong>: Perbaikan bug kecil, ejaan, atau penyempurnaan ringan.</p>
+          • <strong>Angka 2 (2)</strong>: Penambahan fitur baru atau peningkatan besar.<br/>
+          • <strong>Angka 3 (3)</strong>: Perbaikan bug kecil, ejaan, atau penyempurnaan ringan.</p>
         </div>
 
-        <details open class="group rounded-2xl border-2 border-bca-500 bg-bca-50/60 dark:bg-slate-800/70 p-3 text-xs transition">
+        <details open class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.2.3</span><span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Panduan Fitur Baru &amp; Perbaikan Pemilih File</span><span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500 text-white shrink-0">Terbaru</span></div>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Panduan untuk fitur terbaru dan riwayat pembaruan dilengkapi.</li>
+            <li>Tombol <em>Tautkan File</em> dengan kolom kosong kini memuat Google Picker sebelum membukanya.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.2.2</span><span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Gabungkan Sebelum Unggah</span></div>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Data Drive dibaca dan digabungkan sebelum setiap unggahan.</li>
+            <li>Perubahan data dan anggaran diberi cap waktu agar versi lama tidak menimpa versi baru.</li>
+            <li>Hapus transaksi Dompet Bersama kini memakai penanda hapus.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.2.1</span><span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Perbaikan Hapus Transaksi Terakhir</span></div>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Data yang kosong karena dihapus kini ikut tersinkron ke Drive dan perangkat lain.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.2.0</span><span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Tampilan Baru, Tema Acara &amp; Impor Fleksibel</span></div>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Pilih sendiri kolom mutasi saat impor, diingat per format file.</li>
+            <li>Kategori yang Anda simpan dipakai lagi pada catatan serupa.</li>
+            <li>Status sinkron dan tombol <em>Sinkron sekarang</em>.</li>
+            <li>Tampilan biru yang lebih ringkas dan tema acara dengan ornamen.</li>
+            <li>Penanda hapus untuk data pribadi.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border-2 border-bca-500 bg-bca-50/60 dark:bg-slate-800/70 p-3 text-xs transition">
           <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.1.1</span>
               <span class="font-bold text-bca-900 dark:text-white leading-snug">Hotfix Kritis Sync, Logout, Picker, Soft-Delete &amp; Smart Paste</span>
-              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500 text-white shrink-0">Terbaru</span>
             </div>
             <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
@@ -1904,7 +1985,6 @@
             <li>Membuka kunci <code>isInitialSyncComplete</code> di seluruh jalur sinkronisasi awal &amp; dialog Merge vs Timpa.</li>
             <li>Proteksi data belum terunggah saat <strong>Keluar Akun Google</strong> (tawarkan simpan di Mode Lokal).</li>
             <li>Integrasi <strong>Google Picker</strong> pada tombol <em>Tautkan File</em> Dompet Bersama &amp; cegah penimpaan file saat tautan tidak dapat diakses.</li>
-            <li><strong>v3.2.0:</strong> pemetaan kolom impor, kategori yang belajar, status sinkron, tampilan baru, tema acara, dan penanda hapus data pribadi.</li>
             <li>Soft-delete (<code>deletedAt</code> + pembersihan 30 hari) pada fungsi merge pribadi &amp; Kas Bersama.</li>
             <li>Perbaikan deteksi kolom <em>Nominal</em> &amp; tahun 2 digit (<code>DD/MM/YY</code>) pada Impor e-Statement; perbaikan arah transfer, <code>5jt</code> vs <code>jt</code>, dan kata kunci kategori (<code>kursus</code>) di Smart Paste.</li>
             <li>Penyeragaman kunci <code>dompetku_byok_gemini</code>, penegakan <em>opt-in</em> AI Vision di Scan Nota (default OCR lokal), laporan gagal hapus Drive saat Reset, update <strong>SheetJS 0.20.3</strong>, <code>orientation: any</code>, dan teks footer.</li>
@@ -7448,12 +7528,13 @@
         }
         // Gunakan Google Picker API jika tersedia dan kolom kosong
         try {
-          if (window.gapi && window.google && window.google.picker && typeof getSharedDriveToken === 'function') {
+          if (window.gapi && typeof getSharedDriveToken === 'function') {
             const token = await getSharedDriveToken();
             window.gapi.load('picker', () => {
               const picker = new window.google.picker.PickerBuilder()
                 .addView(new window.google.picker.DocsView(window.google.picker.ViewId.DOCS).setIncludeFolders(false))
                 .setOAuthToken(token)
+                .setAppId('862702533693')
                 .setCallback((data) => {
                   if (data.action === window.google.picker.Action.PICKED && data.docs && data.docs[0]) {
                     const pickedId = data.docs[0].id;
