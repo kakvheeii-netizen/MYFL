@@ -1,5 +1,5 @@
 /* DompetKu Service Worker — Full Offline Support (Local + CDN Cache + Seasonal Theme) */
-const CACHE_NAME = 'dompetku-offline-v12';
+const CACHE_NAME = 'dompetku-offline-v3.2.4';
 
 const CORE_ASSETS = [
   './',
