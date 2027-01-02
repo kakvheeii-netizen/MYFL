@@ -136,6 +136,34 @@
   html[data-theme=batik]{--dk-accent:#92400e;--dk-header-1:#3b2413;--dk-header-2:#7a4a22;--dk-header-3:#7a4a22;--dk-hero-1:#3b2413;--dk-hero-2:#7a4a22;--dk-hero-3:#7a4a22;--dk-orn:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2780%27%20height%3D%2744%27%20viewBox%3D%270%200%2080%2044%27%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%2711%27%20rx%3D%276%27%20ry%3D%2710%27%20fill%3D%27none%27%20stroke%3D%27%23f5c451%27%20stroke-width%3D%271.5%27/%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%2733%27%20rx%3D%276%27%20ry%3D%2710%27%20fill%3D%27none%27%20stroke%3D%27%23f5c451%27%20stroke-width%3D%271.5%27/%3E%3Cellipse%20cx%3D%2729%27%20cy%3D%2722%27%20rx%3D%2710%27%20ry%3D%276%27%20fill%3D%27none%27%20stroke%3D%27%23f5c451%27%20stroke-width%3D%271.5%27/%3E%3Cellipse%20cx%3D%2751%27%20cy%3D%2722%27%20rx%3D%2710%27%20ry%3D%276%27%20fill%3D%27none%27%20stroke%3D%27%23f5c451%27%20stroke-width%3D%271.5%27/%3E%3C/svg%3E")}
   html[data-theme] header.bca-header-gradient::after{content:"";position:absolute;left:0;right:0;top:0;height:44px;background:var(--dk-orn,none) repeat-x;opacity:.5;pointer-events:none}
   html[data-theme] .bca-gradient::after{content:"";position:absolute;right:-8px;bottom:-8px;width:240px;height:132px;background:var(--dk-orn,none) 0 0/80px 44px;opacity:.22;pointer-events:none}
+  #dkFx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden;color:var(--dk-accent);opacity:.35}
+  .dark #dkFx{color:#f5c451}
+  #dkFx span{position:absolute;top:-24px;animation:dkFall linear infinite}
+  #dkFx.up span{top:auto;bottom:-24px;animation-name:dkRise}
+  @keyframes dkFall{to{transform:translate(24px,105vh) rotate(240deg)}}
+  @keyframes dkRise{to{transform:translate(-24px,-105vh)}}
+  @media (prefers-reduced-motion:reduce){#dkFx{display:none}}
+  #dkFxBtn{font-weight:700;padding:4px 10px;border-radius:8px;border:1px solid var(--dk-border)}
+  html[data-theme]:not([data-theme=default]) #dkGreet:not(:empty){padding:3px 14px;border-radius:999px;background:linear-gradient(90deg,var(--dk-hero-1),var(--dk-hero-2));color:#fff;border:1px solid #f5c451}
+  #dkGreet:not(:empty)::before{content:var(--dk-icon,"");margin-right:6px}
+  html[data-theme]:not([data-theme=default]) main .rounded-2xl{border-top:2px solid var(--dk-accent)}
+  html[data-theme]:not([data-theme=default]) #btnAddTxHeader{background:linear-gradient(135deg,var(--dk-hero-1),var(--dk-hero-2))}
+  html[data-theme]:not([data-theme=default]) #btnAddTxHeader::after{content:var(--dk-icon,"")}
+  #dkHero{position:relative;overflow:hidden;border-radius:20px;margin-bottom:16px;padding:18px;color:#fff;background:linear-gradient(135deg,var(--dk-hero-1),var(--dk-hero-2));display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;min-height:150px}
+  #dkHero>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+  #dkHero>div{position:relative;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+  #dkHero h2{font-size:22px;font-weight:800;line-height:1.15}#dkHero p{font-size:12px}#dkHero em{font-size:11px;color:#ffe29a}
+  #dkHero>img{position:absolute;right:8px;top:8px;height:72px}
+  #dkStreak{background:rgba(0,0,0,.35);border:1px solid rgba(245,196,81,.6);border-radius:14px;padding:8px 12px;display:grid;gap:4px;font-size:12px}
+  #dkStreak .dots{display:flex;gap:4px}#dkStreak i{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;border:1px dashed rgba(255,255,255,.5);font-style:normal}
+  #dkStreak i.on{border:1px solid #f5c451;background:rgba(255,255,255,.2)}
+  #dkBurst{position:fixed;left:50%;top:45%;z-index:70;pointer-events:none;color:#f5c451;font-size:20px}
+  #dkBurst span{position:absolute;animation:dkPop 1s ease-out forwards}
+  @keyframes dkPop{to{transform:translate(var(--x),var(--y)) scale(1.4);opacity:0}}
+  #dkHero .sway{animation:dkSway 4s ease-in-out infinite alternate;transform-origin:center top;transform-box:fill-box}
+  #dkHero .blink{animation:dkBlink 1.8s ease-in-out infinite alternate}
+  @keyframes dkSway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}@keyframes dkBlink{to{opacity:.25}}
+  @media (prefers-reduced-motion:reduce){#dkHero *{animation:none!important}#dkBurst{display:none}}
   </style>
   <script>
   const dkJSON=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(_){return {}}};
@@ -177,6 +205,59 @@
     const at=dkGet('dompetku_saved_at'),n=dkGet('dompetku_waiting');
     $('dkGreet').textContent=DK_GREET[document.documentElement.dataset.theme]||'';
     $('dkSync').textContent=(at?'Terakhir tersimpan '+new Date(at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Belum pernah tersimpan ke Drive')+(n?', '+n+' perubahan menunggu':'')}
+  // dekorasi tema: [ikon utama, partikel, arah jatuh/naik]
+  const DK_FX={ramadan:['🌙','✦'],idulfitri:['🕌','✦'],imlek:['🏮','✿'],natal:['🎄','❄'],tahunbaru:['🎆','✦'],kemerdekaan:['🎈','■'],valentine:['💝','♥',1],batik:['🪷','❖']};
+  function dkDecorate(k){
+    document.getElementById('dkFx')?.remove();document.getElementById('dkFxBtn')?.remove();
+    const f=DK_FX[k];document.documentElement.style.setProperty('--dk-icon',f?'"'+f[0]+'"':'""');
+    if(!f)return;
+    const draw=()=>{document.getElementById('dkFx')?.remove();if(localStorage.getItem('dompetku_fx')==='off')return;
+      const box=document.createElement('div');box.id='dkFx';box.setAttribute('aria-hidden','true');if(f[2])box.className='up';
+      for(let i=0;i<12;i++){const p=document.createElement('span');p.textContent=f[1];p.style.cssText=`left:${(i*8.3+3)%100}%;animation-delay:${-i*1.7}s;animation-duration:${11+i%5*2}s;font-size:${10+i%3*4}px`;box.append(p)}
+      document.body.append(box)};
+    const b=document.createElement('button');b.type='button';b.id='dkFxBtn';
+    const label=()=>b.textContent=localStorage.getItem('dompetku_fx')==='off'?'Efek: mati':'Efek: nyala';
+    b.onclick=()=>{dkSet('dompetku_fx',localStorage.getItem('dompetku_fx')==='off'?'on':'off');label();draw()};
+    label();document.getElementById('dkSyncBtn')?.after(b);draw()}
+  // ---- mesin paket tema: data dari theme-config.json ----
+  const dkDay=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  function dkPackToday(p){const t=dkDay();return Object.keys(p||{}).find(k=>p[k].start<=t&&t<=p[k].end)||''}
+  const dkRep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  const DK_SCENE={
+    lantern:()=>dkRep(5,i=>{const x=40+i*80,y=22+(i%2)*18;return `<g class="sway"><path d="M${x} 0V${y}" stroke="#f5c451"/><ellipse cx="${x}" cy="${y+18}" rx="17" ry="18" fill="#e5383b" stroke="#f5c451" stroke-width="2"/><path d="M${x} ${y+36}v14" stroke="#f5c451" stroke-width="4"/></g>`}),
+    mosque:()=>'<path d="M0 100V74h60V58q25-34 50 0v16h30V40l8-14 8 14v34h34V52q50-62 100 0v22h34V40l8-14 8 14v34h60v26z" fill="#000" opacity=".28"/><path d="M345 12a20 20 0 1 0 22 30 24 24 0 0 1-22-30z" fill="#f5c451"/>'+dkRep(9,i=>`<circle class="blink" cx="${18+i*44}" cy="${12+(i*23)%30}" r="2" fill="#fff"/>`),
+    snow:()=>'<path d="M0 100V80q100-24 200 0t200-4v24z" fill="#fff" opacity=".22"/>'+dkRep(6,i=>{const x=30+i*68;return `<path d="M${x} 34l16 24h-8l14 24h-44l14-24h-8z" fill="#2f9e5b"/><circle class="blink" cx="${x}" cy="34" r="4" fill="#f5c451"/>`}),
+    firework:()=>dkRep(5,i=>{const x=35+i*82,y=26+(i%2)*30,c=['#f5c451','#7dd3fc','#f9a8d4'][i%3];return `<g class="blink" style="animation-delay:${i*.4}s" stroke="${c}" stroke-width="3" stroke-linecap="round">`+dkRep(8,j=>{const a=j*.785;return `<path d="M${x+Math.cos(a)*8} ${y+Math.sin(a)*8}L${x+Math.cos(a)*22} ${y+Math.sin(a)*22}"/>`})+'</g>'}),
+    bunting:()=>'<path d="M0 8q200 40 400 0" fill="none" stroke="#fff"/>'+dkRep(11,i=>{const x=14+i*36,y=12+Math.sin((i+.5)/11*Math.PI)*17;return `<path class="sway" d="M${x} ${y}h24l-12 28z" fill="${i%2?'#fff':'#ef233c'}"/>`})};
+  function dkStreak(){const set=new Set((window.__dompetkuBridge.getState().transactions||[]).map(t=>t.date)),d=new Date();
+    if(!set.has(dkDay(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(dkDay(d))){n++;d.setDate(d.getDate()-1)}
+    const week=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);return set.has(dkDay(x))});return {n,week,today:set.has(dkDay())}}
+  let dkPack=null;
+  function dkHeroStreak(){const el=document.getElementById('dkStreak');if(!el)return;const r=dkStreak(),icon=dkPack.icon||'⭐';
+    el.replaceChildren();const t=document.createElement('strong');t.textContent=r.n?`${r.n} hari beruntun mencatat`:'Mulai rangkaian catatanmu';
+    const dots=document.createElement('span');dots.className='dots';r.week.forEach(on=>{const i=document.createElement('i');i.textContent=on?icon:'·';if(on)i.className='on';dots.append(i)});
+    const h=document.createElement('small');h.textContent=r.today?'Hari ini sudah tercatat. Mantap!':'Catat 1 transaksi hari ini untuk mengisi cap.';el.append(t,dots,h)}
+  function dkApplyPack(k,p){document.getElementById('dkHero')?.remove();dkPack=p||null;if(!p)return;
+    const r=document.documentElement.style,c=p.colors||[];
+    if(c[0]){r.setProperty('--dk-hero-1',c[0]);r.setProperty('--dk-header-1',c[0])}
+    if(c[1])['--dk-hero-2','--dk-hero-3','--dk-header-2','--dk-header-3'].forEach(v=>r.setProperty(v,c[1]));
+    if(c[2])r.setProperty('--dk-accent',c[2]);
+    if(p.icon&&p.particle)DK_FX[k]=[p.icon,p.particle,p.rise?1:0];
+    if(p.greet)DK_GREET[k]=p.greet;
+    const h=document.createElement('section');h.id='dkHero';
+    h.innerHTML=`<svg viewBox="0 0 400 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(DK_SCENE[p.scene]||(()=>''))()}</svg><div><h2></h2><p></p><em></em></div><div id="dkStreak"></div>`;
+    h.querySelector('h2').textContent=p.title||p.label||'';h.querySelector('p').textContent=p.subtitle||'';
+    const left=p.end?Math.round((new Date(p.end+'T00:00')-new Date(dkDay()+'T00:00'))/864e5):-1;
+    h.querySelector('em').textContent=left>=0&&left<=60?(left?`Tema berakhir ${left} hari lagi`:'Hari terakhir tema ini'):'';
+    if(/^[\w\-.\/]+\.(svg|png|webp)$/.test(p.image||'')){const im=document.createElement('img');im.alt='';im.src=p.image;im.onerror=()=>im.remove();h.append(im)}
+    document.querySelector('main')?.prepend(h);dkHeroStreak()}
+  function dkBurst(){if(!dkPack||localStorage.getItem('dompetku_fx')==='off')return;
+    const box=document.createElement('div');box.id='dkBurst';box.setAttribute('aria-hidden','true');
+    for(let i=0;i<18;i++){const s=document.createElement('span'),a=i/18*6.283;s.textContent=i%3?dkPack.particle||'✦':dkPack.icon||'⭐';s.style.setProperty('--x',Math.cos(a)*(90+i%4*30)+'px');s.style.setProperty('--y',Math.sin(a)*(90+i%4*30)+'px');box.append(s)}
+    document.body.append(box);setTimeout(()=>box.remove(),1100)}
+  document.addEventListener('submit',e=>{if(!['formTx','formTransfer'].includes(e.target.id))return;
+    const count=()=>window.__dompetkuBridge.getState().transactions.length,before=count();
+    setTimeout(()=>{if(count()>before){dkBurst();dkHeroStreak()}},150)},true);
   addEventListener('DOMContentLoaded',()=>{dkSnapshot(window.__dompetkuBridge.getState());dkBar();setInterval(dkBar,2000)});
   </script>
 </head>
@@ -295,12 +376,15 @@
           <h2 id="pageTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight text-bca-900 dark:text-white">Ringkasan Keuangan</h2>
           <p id="pageSubtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Pantau saldo realtime, rekening, serta arus kas pribadimu.</p>
         </div>
+        <div class="shrink-0 flex flex-col items-stretch gap-1">
         <button id="btnAddTxHeader" type="button" class="shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl bg-bca-600 hover:bg-bca-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-900/15 border border-bca-700 transition-all active:scale-[0.98]">
           <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i>
           </span>
           <span>Catat Transaksi</span>
         </button>
+        <button id="btnQuickTransfer" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-blue-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-bold text-bca-700 dark:text-blue-300"><i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Pindah Dana</button>
+        </div>
       </div>
 
       <!-- TAB 1: DASHBOARD -->
@@ -1774,7 +1858,7 @@
             </div>
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">Catatan Pembaruan</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.2.4</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bca-900 text-white shrink-0">v3.3.0</span>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
@@ -1810,6 +1894,7 @@
         <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-bca-50/40 dark:bg-slate-800/40 p-3.5 text-xs">
           <summary class="font-bold text-bca-900 dark:text-white cursor-pointer">2. Transaksi &amp; Filter Riwayat</summary>
           <ol class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+            <li>Tombol <strong>Pindah Dana</strong> di bawahnya memindahkan saldo antar dompet.</li>
             <li>Tekan tombol <strong>Catat Transaksi</strong> untuk mencatat Pemasukan atau Pengeluaran baru lengkap dengan kolom <strong>Biaya Admin / Pajak</strong>.</li>
             <li>Gunakan pencarian, filter jenis/kategori/dompet, atau pilih tampilan <strong>Per Bulan</strong> maupun <strong>Rentang Tanggal</strong> (maks. 1 tahun).</li>
             <li>Setiap transaksi memiliki lencana kecil asal pencatatan (<em>Manual, Scan Nota, Smart Paste, Mutasi,</em> atau <em>Langganan</em>).</li>
@@ -1931,15 +2016,26 @@
       <!-- DEDICATED CATATAN PEMBARUAN / CHANGELOG SUB-VIEW -->
       <div id="settingsChangelogView" class="hidden p-4 space-y-2.5 overflow-y-auto scrollbar-thin flex-1">
         <div class="rounded-xl border border-blue-200 dark:border-slate-700 bg-bca-50/60 dark:bg-slate-800/60 p-3 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-          <p class="font-bold text-bca-900 dark:text-white mb-1">Arti Angka Versi (contoh: <code>v3.2.4</code>)</p>
+          <p class="font-bold text-bca-900 dark:text-white mb-1">Arti Angka Versi (contoh: <code>v3.3.0</code>)</p>
           <p>• <strong>Angka 1 (3)</strong>: Update Besar / perombakan arsitektur &amp; tampilan.<br/>
-          • <strong>Angka 2 (2)</strong>: Penambahan fitur baru atau peningkatan besar.<br/>
-          • <strong>Angka 3 (4)</strong>: Perbaikan bug kecil, ejaan, atau penyempurnaan ringan.</p>
+          • <strong>Angka 2 (3)</strong>: Penambahan fitur baru atau peningkatan besar.<br/>
+          • <strong>Angka 3 (0)</strong>: Perbaikan bug kecil, ejaan, atau penyempurnaan ringan.</p>
         </div>
 
-        <details open class="group rounded-2xl border-2 border-bca-500 bg-bca-50/60 dark:bg-slate-800/70 p-3 text-xs transition">
+        <details open class="group rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-3 text-xs">
           <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
-            <div class="flex items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.2.4</span><span class="font-bold text-bca-900 dark:text-white leading-snug">Pembagi Admin/Pajak, Piutang &amp; Utang Patungan, serta Panduan Inti Terbaru</span><span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500 text-white shrink-0">Terbaru</span></div>
+            <div class="flex items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.3.0</span><span class="font-bold text-slate-800 dark:text-slate-100 leading-snug">Paket Tema Acara &amp; Tombol Pindah Dana</span><span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500 text-white shrink-0">Terbaru</span></div>
+          </summary>
+          <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Paket tema dari <code>theme-config.json</code>: banner bergerak, cap catat harian 7 hari, hitung mundur tema, dan percikan saat menyimpan.</li>
+            <li>Tombol cepat <em>Pindah Dana</em> di bawah <em>Catat Transaksi</em>.</li>
+            <li>Tema acara kini memberi efek bergerak, pita ucapan, ikon, dan aksen kartu. Efek bisa dimatikan.</li>
+          </ul>
+        </details>
+
+        <details class="group rounded-2xl border-2 border-bca-500 bg-bca-50/60 dark:bg-slate-800/70 p-3 text-xs transition">
+          <summary class="list-none flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bca-950 text-white shrink-0">v3.2.4</span><span class="font-bold text-bca-900 dark:text-white leading-snug">Pembagi Admin/Pajak, Piutang &amp; Utang Patungan, serta Panduan Inti Terbaru</span></div>
             <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -5990,6 +6086,8 @@
         }
       });
 
+      document.getElementById('btnQuickTransfer')?.addEventListener('click', () => openTransferModal());
+
       function openTransferModal() {
         if (state.wallets.length < 2) { showToast('Tambahkan minimal 2 dompet untuk pemindahan dana.', 'error'); return; }
         const opts = state.wallets.map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`).join('');
@@ -8080,12 +8178,14 @@
           if (!res.ok) return;
           const cfg = await res.json();
           const key = (cfg && cfg.activeTheme) ? String(cfg.activeTheme).toLowerCase() : 'default';
-          const key2 = key === 'auto' ? dkAutoTheme() : key;
+          const key2 = key === 'auto' ? (dkPackToday(cfg.packs) || dkAutoTheme()) : key;
           document.documentElement.setAttribute('data-theme', key2);
           const orn = document.getElementById('themeHeaderOrnament');
           if (orn) orn.innerHTML = ornaments[key2] || '';
           const lbl = document.getElementById('seasonalThemeLabel');
           if (lbl && cfg.themes && cfg.themes[key2]) lbl.textContent = 'Tema Event: ' + cfg.themes[key2].label;
+          dkApplyPack(key2, (cfg.packs || {})[key2]);
+          dkDecorate(key2);
         } catch (_) {}
       })();
       window.addEventListener('appinstalled', () => {
