@@ -1,151 +1,118 @@
 {
   "activeTheme": "auto",
-  "note": "Ganti nilai activeTheme: auto, default, ramadan, idulfitri, imlek, natal, tahunbaru, kemerdekaan, valentine, batik.",
+  "note": "Ganti activeTheme: auto, default, tahun_baru, imlek, ramadan, kemerdekaan, natal.",
   "themes": {
     "default": {
-      "label": "BCA Klasik",
-      "description": "Biru minimalis elegan khas myBCA."
+      "name": "BCA Klasik",
+      "greetingTitle": "",
+      "greetingSubtitle": "Pantau saldo realtime, rekening, serta arus kas pribadimu.",
+      "actionIcon": "plus",
+      "countdownTarget": null,
+      "colors": {
+        "primaryLight": "#00529C",
+        "accentLight": "#0072CE",
+        "primaryDark": "#1E3A8A",
+        "accentDark": "#38BDF8",
+        "cardBorderGradient": "linear-gradient(135deg, rgba(0,82,156,0.25), rgba(56,189,248,0.15))"
+      },
+      "bgPattern": "geometric",
+      "modalOrnament": "minimal-wave",
+      "walletMotif": "classic-blue"
     },
-    "ramadan": {
-      "label": "Ramadan & Idulfitri",
-      "description": "Nuansa hijau zamrud lembut & ornamen bulan sabit tipis."
-    },
-    "imlek": {
-      "label": "Tahun Baru Imlek",
-      "description": "Aksen merah marun elegan & sentuhan emas lembut."
-    },
-    "natal": {
-      "label": "Natal & Akhir Tahun",
-      "description": "Nuansa hijau pinus gelap & aksen emas hangat."
-    },
-    "kemerdekaan": {
-      "label": "Hari Kemerdekaan RI",
-      "description": "Nuansa merah putih minimalis yang tenang."
-    },
-    "idulfitri": {
-      "label": "Idulfitri"
-    },
-    "tahunbaru": {
-      "label": "Tahun Baru"
-    },
-    "valentine": {
-      "label": "Hari Kasih Sayang"
-    },
-    "batik": {
-      "label": "Hari Batik"
-    },
-    "auto": {
-      "label": "Otomatis sesuai tanggal"
-    }
-  },
-  "packs": {
-    "tahunbaru": {
-      "label": "Tahun Baru",
+    "tahun_baru": {
+      "name": "Tahun Baru",
+      "greetingTitle": "Selamat Tahun Baru 2027",
+      "greetingSubtitle": "Awali tahun baru dengan target tabungan dan arus kas yang lebih sehat.",
+      "actionIcon": "sparkles",
+      "countdownTarget": null,
+      "colors": {
+        "primaryLight": "#00468B",
+        "accentLight": "#D97706",
+        "primaryDark": "#0F172A",
+        "accentDark": "#FBBF24",
+        "cardBorderGradient": "linear-gradient(135deg, rgba(251,191,36,0.45), rgba(56,189,248,0.25))"
+      },
+      "bgPattern": "fireworks",
+      "modalOrnament": "corner-firework",
+      "walletMotif": "midnight-gold",
       "start": "2026-12-30",
-      "end": "2027-01-07",
-      "scene": "firework",
-      "colors": [
-        "#0b1640",
-        "#3a2d8f",
-        "#4338ca"
-      ],
-      "icon": "🎆",
-      "particle": "✦",
-      "rise": false,
-      "title": "Lembar Baru 2027",
-      "subtitle": "Satu catatan kecil, satu langkah ke target tahun ini.",
-      "greet": "Selamat Tahun Baru",
-      "image": ""
+      "end": "2027-01-07"
     },
     "imlek": {
-      "label": "Imlek",
+      "name": "Tahun Baru Imlek",
+      "greetingTitle": "Gong Xi Fa Cai",
+      "greetingSubtitle": "Atur alokasi angpao dan pengeluaran keluarga tetap terkendali.",
+      "actionIcon": "lantern",
+      "countdownTarget": null,
+      "colors": {
+        "primaryLight": "#991B1B",
+        "accentLight": "#D97706",
+        "primaryDark": "#7F1D1D",
+        "accentDark": "#FBBF24",
+        "cardBorderGradient": "linear-gradient(135deg, rgba(239,68,68,0.45), rgba(251,191,36,0.4))"
+      },
+      "bgPattern": "cloud-knot",
+      "modalOrnament": "corner-red-lantern",
+      "walletMotif": "crimson-gold",
       "start": "2027-01-30",
-      "end": "2027-02-07",
-      "scene": "lantern",
-      "colors": [
-        "#6d0f16",
-        "#b11d27",
-        "#b91c1c"
-      ],
-      "icon": "🧧",
-      "particle": "✿",
-      "rise": true,
-      "title": "Tahun Kambing Api",
-      "subtitle": "Rapikan angpau dan belanja, rezeki lebih terarah.",
-      "greet": "Gong Xi Fa Cai",
-      "image": ""
+      "end": "2027-02-07"
     },
     "ramadan": {
-      "label": "Ramadan",
+      "name": "Ramadan & Idulfitri",
+      "greetingTitle": "Marhaban ya Ramadan",
+      "greetingSubtitle": "Kelola anggaran buka puasa, zakat, dan THR dengan tenang.",
+      "actionIcon": "crescent",
+      "countdownTarget": "2027-03-09T00:00:00+07:00",
+      "colors": {
+        "primaryLight": "#065F46",
+        "accentLight": "#D97706",
+        "primaryDark": "#064E3B",
+        "accentDark": "#34D399",
+        "cardBorderGradient": "linear-gradient(135deg, rgba(16,185,129,0.4), rgba(251,191,36,0.35))"
+      },
+      "bgPattern": "ketupat-lantern",
+      "modalOrnament": "corner-lantern",
+      "walletMotif": "emerald-gold",
       "start": "2027-02-08",
-      "end": "2027-03-08",
-      "scene": "mosque",
-      "colors": [
-        "#06302b",
-        "#0f6b57",
-        "#0f766e"
-      ],
-      "icon": "🌙",
-      "particle": "✦",
-      "rise": false,
-      "title": "Ramadan Penuh Berkah",
-      "subtitle": "Catat sahur, takjil, dan sedekahmu.",
-      "greet": "Selamat berpuasa",
-      "image": ""
-    },
-    "idulfitri": {
-      "label": "Idulfitri",
-      "start": "2027-03-09",
-      "end": "2027-03-17",
-      "scene": "mosque",
-      "colors": [
-        "#14432a",
-        "#2f7d46",
-        "#15803d"
-      ],
-      "icon": "🕌",
-      "particle": "✦",
-      "rise": false,
-      "title": "Selamat Idulfitri",
-      "subtitle": "Pantau THR, mudik, dan zakat agar tetap lega.",
-      "greet": "Mohon maaf lahir dan batin",
-      "image": ""
+      "end": "2027-03-17"
     },
     "kemerdekaan": {
-      "label": "Hari Kemerdekaan",
+      "name": "HUT Kemerdekaan RI",
+      "greetingTitle": "Dirgahayu Republik Indonesia",
+      "greetingSubtitle": "Wujudkan merdeka finansial mulai dari catatan harian yang rapi.",
+      "actionIcon": "flag",
+      "countdownTarget": "2027-08-17T00:00:00+07:00",
+      "colors": {
+        "primaryLight": "#B91C1C",
+        "accentLight": "#00529C",
+        "primaryDark": "#991B1B",
+        "accentDark": "#F87171",
+        "cardBorderGradient": "linear-gradient(135deg, rgba(220,38,38,0.45), rgba(255,255,255,0.35))"
+      },
+      "bgPattern": "bamboo-ribbon",
+      "modalOrnament": "corner-ribbon",
+      "walletMotif": "merah-putih",
       "start": "2027-08-01",
-      "end": "2027-08-31",
-      "scene": "bunting",
-      "colors": [
-        "#7f0d14",
-        "#c1121f",
-        "#b91c1c"
-      ],
-      "icon": "🎈",
-      "particle": "■",
-      "rise": true,
-      "title": "Merdeka Finansial",
-      "subtitle": "Bebaskan dompet dari pengeluaran tak tercatat.",
-      "greet": "Dirgahayu Republik Indonesia",
-      "image": ""
+      "end": "2027-08-31"
     },
     "natal": {
-      "label": "Natal",
+      "name": "Natal",
+      "greetingTitle": "Selamat Natal",
+      "greetingSubtitle": "Rencanakan hadiah dan liburan tanpa membebani dompet.",
+      "actionIcon": "tree",
+      "countdownTarget": "2027-12-25T00:00:00+07:00",
+      "colors": {
+        "primaryLight": "#166534",
+        "accentLight": "#B91C1C",
+        "primaryDark": "#103D27",
+        "accentDark": "#86EFAC",
+        "cardBorderGradient": "linear-gradient(135deg, rgba(22,101,52,0.4), rgba(185,28,28,0.3))"
+      },
+      "bgPattern": "snow",
+      "modalOrnament": "corner-firework",
+      "walletMotif": "pine-gold",
       "start": "2027-12-01",
-      "end": "2027-12-29",
-      "scene": "snow",
-      "colors": [
-        "#0c3320",
-        "#8f1d2c",
-        "#166534"
-      ],
-      "icon": "🎄",
-      "particle": "❄",
-      "rise": false,
-      "title": "Hangatnya Natal",
-      "subtitle": "Rencanakan kado tanpa bikin dompet beku.",
-      "greet": "Selamat Natal",
-      "image": ""
+      "end": "2027-12-29"
     }
   }
 }
