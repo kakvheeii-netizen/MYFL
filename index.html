@@ -1854,8 +1854,8 @@
             <li><strong>Campur dalam satu nota:</strong> tiap item bisa <em>Bayar Sendiri</em>, <em>Talangi (Piutang)</em>, atau <em>Dibayari (Utang)</em>.</li>
             <li><strong>Menalangi Teman (Piutang):</strong> Pilih status <strong>Talangi (Piutang)</strong> pada item milik teman. <em>Analogi:</em> Uangmu keluar dulu di kasir → saldo dompetmu berkurang sekarang, dan tagihan teman masuk ke daftar <strong>Piutang</strong> (jatuh tempo +7 hari).</li>
             <li><strong>Ditalangi Teman (Utang):</strong> Pada item yang dibayarkan teman, pilih status <strong>Dibayari (Utang)</strong> dan isi namanya. <em>Analogi:</em> Temanmu yang bayar kasir dulu → saldo dompetmu hari ini tidak berkurang, jajanmu tetap dihitung sebagai <strong>Pengeluaran</strong>, dan kewajiban bayar ke teman masuk ke daftar <strong>Utang</strong> (jatuh tempo +7 hari).</li>
-            <li><strong>Kunci admin</strong> (muncul bila ada biaya admin/pajak): kunci item <em>sebelum</em> dibagi agar porsinya tetap Rp0, atau kunci <em>sesudah</em> dibagi agar porsinya tidak berubah. Lalu tekan <strong>Bagikan ke Item</strong> lagi.</li>
-            <li><strong>Contoh kunci:</strong> admin Rp4.000, item Rp10.000 (dikunci sebelum dibagi), Rp10.000, dan Rp30.000. Dengan <em>Proporsional Harga</em>, hasilnya Rp0, Rp1.000, dan Rp3.000.</li>
+            <li><strong>Kunci admin</strong> (muncul bila ada biaya admin/pajak): item yang dikunci tidak menanggung admin, baik dikunci sebelum maupun sesudah dibagi. Biayanya langsung dibagi ulang ke item lain. Minimal 1 item tetap menanggung admin.</li>
+            <li><strong>Contoh kunci:</strong> admin Rp4.000, item Rp10.000 (dikunci), Rp10.000, dan Rp30.000. Dengan <em>Proporsional Harga</em>, hasilnya Rp0, Rp1.000, dan Rp3.000.</li>
             <li><strong>Contoh campur:</strong> bakso Rp10.000 (Bayar Sendiri), es Rp5.000 (Talangi Ani), camilan Rp7.000 (Dibayari Budi). Saldo berkurang Rp15.000, Ani berutang Rp5.000 padamu, dan kamu berutang Rp7.000 pada Budi.</li>
             <li>Tekan <strong>Simpan Rincian Item</strong>. Nama wajib diisi untuk item <em>Dibayari (Utang)</em>; item piutang tanpa nama dicatat sebagai “Teman”. Status utang dan piutang hanya untuk nota <strong>Pengeluaran</strong>.</li>
             <li>Untuk membatalkan utang atau piutang dari nota, hapus lewat menu <strong>Utang Piutang</strong>. Menghapus utang ikut menghapus pengeluaran pasangannya (nota yang disimpan sejak v3.2.4).</li>
@@ -1943,6 +1943,7 @@
             <i data-lucide="chevron-down" class="w-4 h-4 text-bca-700 dark:text-sky-300 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
           <ul class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Perbaikan: item yang dikunci tidak menanggung admin/pajak, dan biayanya dibagi ulang ke item lain.</li>
             <li>Panduan Scan Nota dilengkapi cara memakai status item dan kunci admin.</li>
             <li>Pilihan ganda di atas daftar item dihapus. Status dan nama teman kini diatur di tiap item. Tombol <em>Kunci status</em> dihapus.</li>
             <li>Satu Scan Nota kini bisa memuat <em>Bayar Sendiri</em>, <em>Piutang</em>, dan <em>Utang</em> per item.</li>
@@ -5230,21 +5231,14 @@
           renderScanSplitItems();
           return;
         }
-        const lockedSum = Math.round(
-          scanSplitItems.filter(it => it.locked).reduce((a, b) => a + (Number(b.adminShare) || 0), 0) * 100
-        ) / 100;
-        if (lockedSum > totalAdmin) {
-          if (showFeedback) showToast(`Porsi yang dikunci (${formatIDR(lockedSum)}) melebihi total admin/pajak (${formatIDR(totalAdmin)}). Buka kunci sebagian item.`, 'error');
-          renderScanSplitItems();
-          return;
-        }
+        scanSplitItems.forEach(it => { if (it.locked) it.adminShare = 0; });
         const targets = scanSplitItems.filter(it => !it.locked);
         if (!targets.length) {
           if (showFeedback) showToast('Semua item sedang dikunci. Buka kunci minimal 1 item untuk membagi ulang.', 'info');
           renderScanSplitItems();
           return;
         }
-        const pool = Math.round((totalAdmin - lockedSum) * 100) / 100;
+        const pool = totalAdmin;
         const baseSum = targets.reduce((a, b) => a + (Number(b.amount) || 0), 0);
         const useEqual = (method === 'equal') || baseSum <= 0;
 
@@ -5267,6 +5261,18 @@
         scanHasDistributedAdmin = true;
         renderScanSplitItems();
         if (showFeedback) showToast(`Admin/pajak ${formatIDR(totalAdmin)} dibagi (${useEqual ? 'Bagi Rata' : 'Proporsional Harga'}).`);
+      }
+
+      function toggleScanAdminLock(idx) {
+        const it = scanSplitItems[idx];
+        const total = getScanAdminFeeTarget();
+        if (!it.locked && total > 0 && !scanSplitItems.some(o => o !== it && !o.locked)) {
+          showToast('Minimal 1 item harus menanggung biaya admin.', 'info');
+          return;
+        }
+        it.locked = !it.locked;
+        it.adminShare = 0; // item terkunci tidak menanggung admin
+        distributeAdminFeeToItems(document.getElementById('scanAdminSplitMethod')?.value || 'proportional', false);
       }
 
       function populateScanItemsFromResult(aiItems, noteText, defaultCat) {
@@ -5347,9 +5353,9 @@
                     <select data-si-idx="${i}" data-si-field="payer" aria-label="Status pembayaran item" class="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">${[['self','Bayar Sendiri'],['piutang','Talangi (Piutang)'],['utang','Dibayari (Utang)']].map(([v, l]) => `<option value="${v}" ${(it.payer || 'self') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
                     ${it.payer === 'piutang' || it.payer === 'utang' ? `<input data-si-idx="${i}" data-si-field="friendName" type="text" list="scanDebtPeopleList" value="${escapeHtml(it.friendName || '')}" placeholder="${it.payer === 'utang' ? 'Dibayari siapa?' : 'Nama teman'}" class="w-28 px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" />` : ''}
                     ${totalAdminTarget > 0 || shareAmt > 0 ? `
-                      <button type="button" data-si-lock="${i}" title="${it.locked ? 'Porsi admin dikunci (klik untuk buka)' : 'Kunci porsi admin item ini'}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-bold transition ${lockCls}">
+                      <button type="button" data-si-lock="${i}" title="${it.locked ? 'Item ini tanpa admin (klik untuk buka)' : 'Bebaskan item ini dari admin'}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-bold transition ${lockCls}">
                         <i data-lucide="${it.locked ? 'lock' : 'unlock'}" class="w-3 h-3"></i>
-                        <span>${it.locked ? 'Admin dikunci' : 'Kunci admin'}</span>
+                        <span>${it.locked ? 'Tanpa admin' : 'Kunci admin'}</span>
                       </button>
                     ` : ''}
                   </div>
@@ -5510,8 +5516,7 @@
         if (lockBtn) {
           const idx = Number(lockBtn.dataset.siLock);
           if (scanSplitItems[idx]) {
-            scanSplitItems[idx].locked = !scanSplitItems[idx].locked;
-            renderScanSplitItems();
+            toggleScanAdminLock(idx);
           }
           return;
         }
@@ -5538,8 +5543,11 @@
           const totalAdminReceipt = getScanAdminFeeTarget();
           const allocatedAdminSum = Math.round(validItems.reduce((a, b) => a + (Number(b.adminShare) || 0), 0) * 100) / 100;
 
-          // Jika admin/pajak > 0 dan belum pernah dibagi ke item, otomatis bagi terlebih dahulu ke item pertama sebagai fallback aman
-          const fallbackAdminOnFirst = (totalAdminReceipt > 0 && allocatedAdminSum === 0) ? totalAdminReceipt : 0;
+          // Sisa admin/pajak yang belum terbagi tidak boleh hilang: masukkan ke item pertama yang tidak dikunci
+          const adminRest = Math.round((totalAdminReceipt - allocatedAdminSum) * 100) / 100;
+          if (adminRest < 0) { showToast('Porsi admin melebihi total. Buka kunci item lalu tekan Bagikan ke Item.', 'error'); return; }
+          const restIdx = validItems.findIndex(it => !it.locked);
+          if (adminRest > 0 && restIdx < 0) { showToast('Buka kunci minimal 1 item agar biaya admin tercatat.', 'error'); return; }
           const duePlus7 = new Date(date + 'T00:00:00');
           duePlus7.setDate(duePlus7.getDate() + 7);
           const defaultDue = `${duePlus7.getFullYear()}-${String(duePlus7.getMonth() + 1).padStart(2, '0')}-${String(duePlus7.getDate()).padStart(2, '0')}`;
@@ -5559,7 +5567,7 @@
 
           validItems.forEach((it, idx) => {
             const baseAmt = Number(it.amount) || 0;
-            const shareAmt = (Number(it.adminShare) || 0) + (idx === 0 ? fallbackAdminOnFirst : 0);
+            const shareAmt = (Number(it.adminShare) || 0) + (idx === restIdx ? adminRest : 0);
             const subtotal = Math.round((baseAmt + shareAmt) * 100) / 100;
             const itemName = (it.name || 'Item Scan Nota').trim();
             const detail = itemName + (shareAmt > 0 ? ` (${formatIDR(baseAmt)} + Admin/Pajak ${formatIDR(shareAmt)})` : '');
